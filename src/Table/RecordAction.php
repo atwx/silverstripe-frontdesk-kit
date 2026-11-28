@@ -81,6 +81,12 @@ class RecordAction
      */
     private string $menu = '';
 
+    /**
+     * Sub-controller class whose list head shows the action (instead of the
+     * record header); '' = not bound to a list.
+     */
+    private string $sublist = '';
+
     public function __construct(private readonly string $name, private readonly string $label)
     {
         if (!preg_match('/^[A-Za-z0-9_-]+$/', $name)) {
@@ -238,6 +244,24 @@ class RecordAction
     public function getMenu(): string
     {
         return $this->menu;
+    }
+
+    /**
+     * Shows the action as a button in the head of the sub-list of this
+     * sub-controller class (or a subclass), next to "New", instead of in the
+     * record header, e.g. "Create letter" at the list of letters.
+     *
+     * @param class-string $subControllerClass
+     */
+    public function sublist(string $subControllerClass): static
+    {
+        $this->sublist = $subControllerClass;
+        return $this;
+    }
+
+    public function getSublist(): string
+    {
+        return $this->sublist;
     }
 
     /**

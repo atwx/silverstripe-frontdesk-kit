@@ -22,6 +22,7 @@ use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\SingleSelectField;
 use SilverStripe\Model\List\PaginatedList;
 use SilverStripe\ORM\DataList;
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\ORM\DataObject;
 
 abstract class FrontdeskSubController extends FrontdeskController
@@ -67,6 +68,26 @@ abstract class FrontdeskSubController extends FrontdeskController
 
     protected ?FrontdeskController $parentController = null;
     protected int $parentID = 0;
+
+    /**
+     * Actions of the parent record bound to this list (RecordAction::sublist(),
+     * record_action_sublists, view actions with 'Sublist'), shown in its head.
+     *
+     * @return ArrayList<\SilverStripe\Model\ArrayData>
+     */
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- template method
+    public function ParentSublistActions(): ArrayList
+    {
+        $this->parentSublistActions ??= $this->parentController
+            ? $this->parentController->sublistActionsForID($this->parentID, static::class)
+            : ArrayList::create();
+        return $this->parentSublistActions;
+    }
+
+    /**
+     * @var ArrayList<\SilverStripe\Model\ArrayData>|null
+     */
+    private ?ArrayList $parentSublistActions = null;
 
     public function setParentContext(FrontdeskController $parent, int $parentId): static
     {

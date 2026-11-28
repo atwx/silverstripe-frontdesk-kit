@@ -171,6 +171,18 @@ class FrontdeskController extends Controller implements PermissionProvider
     private static array $record_action_pages = [];
 
     /**
+     * Record actions and view actions (by their name) shown in the head of a
+     * sub-list instead of the record header:
+     *
+     *   record_action_sublists:
+     *     flowdocument: 'Atwx\Flow\Controller\CaseDocumentSubController'
+     *
+     * @var array<string, string>
+     */
+    private static array $record_action_sublists = [];
+
+
+    /**
      * Further entries (administration, settings), same keys as main_navigation:
      * in the user menu on large screens and in the burger menu on small ones.
      */
@@ -1807,6 +1819,22 @@ class FrontdeskController extends Controller implements PermissionProvider
             return false;
         }
         return !static::config()->get('check_record_permissions') || $record->canView($member);
+    }
+
+    /**
+     * Actions bound to a sub-list for the record with the ID, as the list
+     * finds it (see sublistActionsFor()); empty if the member may not see it.
+     *
+     * @param class-string $subControllerClass
+     * @return ArrayList<ArrayData>
+     */
+    public function sublistActionsForID(int $id, string $subControllerClass): ArrayList
+    {
+        $record = $this->canView() && $id ? $this->getBaseList()->byID($id) : null;
+        if (!$record || (static::config()->get('check_record_permissions') && !$record->canView())) {
+            return ArrayList::create();
+        }
+        return $this->sublistActionsFor($record, $subControllerClass);
     }
 
     protected function findRecord(int $id, string $permission = 'canView'): ?DataObject
