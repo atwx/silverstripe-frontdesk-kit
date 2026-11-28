@@ -83,6 +83,32 @@ $actions->push(ArrayData::create(['Title' => 'PDF', 'Link' => $pdfLink, 'Pages' 
 $actions->push(ArrayData::create(['Title' => 'Vorschau Elternportal', 'Link' => $portal, 'Name' => 'portal']));
 ```
 
+### Actions at sub-lists
+
+A record action or view action can belong to a sub-list instead of the
+record header: its button is in the head of that list, next to the count,
+"New" and "Edit several" (on any page or card that shows the list, also in
+the layout without pages). Running it does not change (`recordaction`).
+
+```php
+RecordAction::create('letter', 'Schreiben erstellen')->sublist(CaseDocumentSubController::class);
+$actions->push(ArrayData::create([
+    'Title' => 'Schulen hinzufügen', 'Link' => $link, 'Sublist' => SchoolChoiceSubController::class,
+]));
+```
+
+or by name in the config (also for the actions of modules, e.g. flow):
+
+```yaml
+App\Controllers\StudentController:
+  record_action_sublists:
+    flowdocument: 'Atwx\Flow\Controller\CaseDocumentSubController'
+    flowmail: 'Atwx\Flow\Controller\CaseMailSubController'
+```
+
+A subclass of the configured sub-controller matches too. The dialogs of
+these actions are on every page of the record.
+
 ## Layout "cards and tabs"
 
 `layout('tabs')` shows the pages as tabs (the first visible one is the start
@@ -101,6 +127,10 @@ return RecordPages::create()
     ->card(RecordCard::create('checklist', 'Unterlagen')->sublist(ChecklistSubController::class)->open(false));
 ```
 
+- **Actions:** in this layout actions bound to pages (`pages()`,
+  `record_action_pages`, view actions with `Pages`) are a row of buttons on
+  top of their tab, below the tab bar; the header keeps the actions of all
+  pages (e.g. status, responsibility) and the "⋯" menu.
 - **Blocks:** cards take the same blocks as pages (`groups()`, `sublist()`,
   `related()`, `timeline()`, `content()`), so any block can be a card or a tab.
   An empty title (`sublist(X::class, '')`) leaves out the heading in a tab.

@@ -177,7 +177,14 @@ trait RecordPagesTrait
         }
 
         $viewActions = $this->viewActionsOnPage($item, $current->getSegment());
-        $recordActions = $this->recordActionsFor($item, $current->getSegment());
+        $recordActions = $this->recordActionsFor($item, $current->getSegment(), $pages->isTabs());
+        // Layout 'tabs': actions bound to pages in a row on top of the page, not in the header
+        $pageViewActions = $pages->isTabs()
+            ? $this->buttonViewActions($viewActions->filterByCallback(fn ($action) => $this->viewActionPages($action) !== []))
+            : ArrayList::create();
+        if ($pages->isTabs()) {
+            $viewActions = $viewActions->filterByCallback(fn ($action) => $this->viewActionPages($action) === []);
+        }
         $data = [
             'Item'             => $item,
             'Title'            => $title,
@@ -191,11 +198,15 @@ trait RecordPagesTrait
             'HeaderFields'     => $this->defineHeaderFields($item),
             'RecordImage'      => $this->defineRecordImage($item),
             'ViewActions'      => $this->buttonViewActions($viewActions),
+            'PageViewActions'  => $pageViewActions,
+            'PageRecordActions' => $recordActions->filter('OnPage', true),
             'RecordActions'    => $recordActions,
             'MoreMenu'         => $this->recordMoreMenu($item, $viewActions, $recordActions),
             'SubControllerData' => ArrayList::create(),
             'TabsLayout'       => $pages->isTabs(),
         ];
+        $data['HasHeaderActions'] = $recordActions->filter('InHeader', true)->count() > 0
+            || $data['ViewActions']->count() > 0 || $data['MoreMenu'] !== null;
         if ($pages->isTabs()) {
             $switchers = ArrayList::create();
             foreach ($pages->getSwitchers() as $switcher) {
@@ -220,19 +231,31 @@ trait RecordPagesTrait
      */
     protected function viewActionsOnPage(DataObject $item, string $segment): ArrayList
     {
-        $configured = (array) static::config()->get('record_action_pages');
         return $this->defineViewActions($item)->exclude('Primary', true)->filterByCallback(
-            function ($action) use ($configured, $segment): bool {
-                $map = $action instanceof ArrayData ? $action->toMap() : [];
-                $pages = $map['Pages'] ?? null;
-                $name = (string) ($map['Name'] ?? '');
-                if (!$pages && $name !== '' && isset($configured[$name])) {
-                    $pages = $configured[$name];
-                }
-                $pages = is_array($pages) ? $pages : array_filter(array_map('trim', explode(',', (string) $pages)));
-                return !$pages || in_array($segment, array_map('strval', $pages), true);
+            function ($action) use ($segment): bool {
+                $pages = $this->viewActionPages($action);
+                return !$pages || in_array($segment, $pages, true);
             }
         );
+    }
+
+    /**
+     * Pages a view action is bound to ('Pages', or by its 'Name' in
+     * record_action_pages); empty: all.
+     *
+     * @return array<int, string>
+     */
+    protected function viewActionPages(mixed $action): array
+    {
+        $configured = (array) static::config()->get('record_action_pages');
+        $map = $action instanceof ArrayData ? $action->toMap() : [];
+        $pages = $map['Pages'] ?? null;
+        $name = (string) ($map['Name'] ?? '');
+        if (!$pages && $name !== '' && isset($configured[$name])) {
+            $pages = $configured[$name];
+        }
+        $pages = is_array($pages) ? $pages : array_filter(array_map('trim', explode(',', (string) $pages)));
+        return array_values(array_map('strval', $pages));
     }
 
     /**

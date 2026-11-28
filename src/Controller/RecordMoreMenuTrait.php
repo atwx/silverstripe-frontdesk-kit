@@ -46,11 +46,13 @@ trait RecordMoreMenuTrait
     }
 
     /**
-     * View actions shown as buttons (those of the menu left out).
+     * View actions shown as buttons (those of the menu and of sub-lists left out).
      */
     protected function buttonViewActions(ArrayList $actions): ArrayList
     {
-        return $actions->filterByCallback(fn ($action) => !$this->isMenuViewAction($action));
+        return $actions->filterByCallback(
+            fn ($action) => !$this->isMenuViewAction($action) && $this->viewActionSublist($action) === ''
+        );
     }
 
     /**

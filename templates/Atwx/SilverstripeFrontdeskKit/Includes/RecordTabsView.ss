@@ -19,7 +19,7 @@
     </dl>
     <% end_if %>
 </div>
-<% if $RecordActions || $ViewActions %>
+<% if $HasHeaderActions %>
 <div class="fdk-page-actions flex-wrap justify-end mb-4">
     <% include Atwx\\SilverstripeFrontdeskKit\\Includes\\RecordActionButtons %>
     <% loop $ViewActions %>
@@ -69,6 +69,16 @@
                 <% end_if %>
             <% end_loop %>
         </nav>
+        <% if $PageRecordActions || $PageViewActions %>
+        <div class="fdk-page-row-actions flex flex-wrap gap-2 mb-3">
+            <% loop $PageRecordActions %>
+            <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('fdk-record-action-$Name').showModal()">$Label</button>
+            <% end_loop %>
+            <% loop $PageViewActions %>
+            <a href="$Link" class="btn btn-sm btn-ghost"<% if $Target %> target="$Target"<% end_if %>>$Title</a>
+            <% end_loop %>
+        </div>
+        <% end_if %>
         <% if $CurrentPage.EditLink %>
         <div class="flex justify-end mb-2">
             <a href="$CurrentPage.EditLink" class="btn btn-sm btn-primary"><%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.ACTION_EDIT 'Edit' %></a>

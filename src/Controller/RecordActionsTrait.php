@@ -76,25 +76,50 @@ trait RecordActionsTrait
     }
 
     /**
+     * The record actions with the configured menu, pages and sub-list
+     * (record_action_menu, record_action_pages, record_action_sublists).
+     *
+     * @return array<int, RecordAction>
+     */
+    protected function configuredRecordActions(DataObject $record): array
+    {
+        $pages = (array) static::config()->get('record_action_pages');
+        $menus = (array) static::config()->get('record_action_menu');
+        $sublists = (array) static::config()->get('record_action_sublists');
+        $actions = $this->defineRecordActions($record);
+        foreach ($actions as $action) {
+            $name = $action->getName();
+            if ($action->getMenu() === '' && isset($menus[$name])) {
+                $action->menu((string) $menus[$name]);
+            }
+            if (!$action->getPages() && isset($pages[$name])) {
+                $action->pages(...array_map('strval', (array) $pages[$name]));
+            }
+            if ($action->getSublist() === '' && isset($sublists[$name])) {
+                $action->sublist((string) $sublists[$name]);
+            }
+        }
+        return $actions;
+    }
+
+    /**
      * Template data for the record actions of a record; with a record page
      * only the actions of that page (RecordAction::pages() or the config
-     * record_action_pages).
+     * record_action_pages). Each entry says where its button is: InHeader
+     * (record header), OnPage (with $pageRow: the row on top of the page,
+     * layout 'tabs'), InSublist (head of a sub-list) or InMenu ("⋯"). The
+     * dialogs of all of them are on the page.
      */
-    protected function recordActionsFor(DataObject $record, ?string $page = null): ArrayList
+    protected function recordActionsFor(DataObject $record, ?string $page = null, bool $pageRow = false): ArrayList
     {
         $result = ArrayList::create();
-        $configured = (array) static::config()->get('record_action_pages');
-        $menus = (array) static::config()->get('record_action_menu');
-        foreach ($this->defineRecordActions($record) as $action) {
-            if ($action->getMenu() === '' && isset($menus[$action->getName()])) {
-                $action->menu((string) $menus[$action->getName()]);
-            }
-            if ($page !== null && !$action->getPages() && isset($configured[$action->getName()])) {
-                $action->pages(...array_map('strval', (array) $configured[$action->getName()]));
-            }
-            if (!$action->isOnPage($page)) {
+        foreach ($this->configuredRecordActions($record) as $action) {
+            $inSublist = $action->getSublist() !== '';
+            if (!$inSublist && $page !== null && !$action->isOnPage($page)) {
                 continue;
             }
+            $inMenu = !$inSublist && $action->getMenu() !== '';
+            $onPage = !$inSublist && !$inMenu && $pageRow && $page !== null && $action->getPages() !== [];
             $options = ArrayList::create();
             foreach ($action->getOptions() as $value => $label) {
                 $options->push(ArrayData::create(['Value' => $value, 'Label' => $label]));
@@ -157,10 +182,65 @@ trait RecordActionsTrait
                 'SubmitLabel'     => $action->getSubmitLabel(),
                 'Url'             => $this->recordActionUrl($record),
                 'RecordID'        => $record->ID,
-                'InMenu'          => $action->getMenu() !== '',
+                'InMenu'          => $inMenu,
+                'InSublist'       => $inSublist,
+                'OnPage'          => $onPage,
+                'InHeader'        => !$inSublist && !$inMenu && !$onPage,
             ]));
         }
         return $result;
+    }
+
+    /**
+     * Buttons of the actions bound to a sub-list (RecordAction::sublist(),
+     * record_action_sublists, view actions with 'Sublist'): record actions
+     * (Name, Label: open their dialog on the page) and links (Title, Link,
+     * Target).
+     *
+     * @param class-string $subControllerClass
+     * @return ArrayList<ArrayData>
+     */
+    public function sublistActionsFor(DataObject $record, string $subControllerClass): ArrayList
+    {
+        $result = ArrayList::create();
+        foreach ($this->configuredRecordActions($record) as $action) {
+            if ($action->getSublist() !== '' && is_a($subControllerClass, $action->getSublist(), true)) {
+                $result->push(ArrayData::create([
+                    'IsRecordAction' => true,
+                    'Name' => $action->getName(),
+                    'Label' => $action->getLabel(),
+                ]));
+            }
+        }
+        $viewActions = method_exists($this, 'defineViewActions') ? $this->defineViewActions($record) : [];
+        foreach ($viewActions as $action) {
+            $sublist = $this->viewActionSublist($action);
+            if ($sublist !== '' && is_a($subControllerClass, $sublist, true)) {
+                $map = $action->toMap();
+                $result->push(ArrayData::create([
+                    'IsRecordAction' => false,
+                    'Label' => $map['Title'] ?? '',
+                    'Link' => $map['Link'] ?? '',
+                    'Target' => $map['Target'] ?? null,
+                ]));
+            }
+        }
+        return $result;
+    }
+
+    /**
+     * Sub-controller class a view action is bound to ('Sublist', or by its
+     * 'Name' in record_action_sublists); '' = none.
+     */
+    protected function viewActionSublist(mixed $action): string
+    {
+        $map = $action instanceof ArrayData ? $action->toMap() : [];
+        $sublist = (string) ($map['Sublist'] ?? '');
+        $name = (string) ($map['Name'] ?? '');
+        if ($sublist === '' && $name !== '') {
+            $sublist = (string) (((array) static::config()->get('record_action_sublists'))[$name] ?? '');
+        }
+        return $sublist;
     }
 
     /**

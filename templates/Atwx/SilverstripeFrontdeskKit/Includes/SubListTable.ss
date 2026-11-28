@@ -30,6 +30,7 @@
         <% end_if %>
     </p>
     <div class="flex items-center gap-2">
+    <% include Atwx\\SilverstripeFrontdeskKit\\Includes\\SubListActions Actions=$Top.ParentSublistActions %>
     <% if $Top.canBulkEdit && $Items.TotalItems > 1 %>
     <button type="button"
             class="btn btn-ghost btn-sm"
