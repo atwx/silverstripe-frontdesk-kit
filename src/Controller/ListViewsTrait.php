@@ -6,6 +6,7 @@ use Atwx\SilverstripeFrontdeskKit\Filter\DateRangeFilter;
 use Atwx\SilverstripeFrontdeskKit\Filter\MultiSelectFilter;
 use Atwx\SilverstripeFrontdeskKit\Model\ListColumnChoice;
 use Atwx\SilverstripeFrontdeskKit\Model\RecentView;
+use Atwx\SilverstripeFrontdeskKit\Model\ReportImport;
 use Atwx\SilverstripeFrontdeskKit\Model\SavedListView;
 use Atwx\SilverstripeFrontdeskKit\Table\ColumnCollection;
 use Atwx\SilverstripeFrontdeskKit\Table\ListView;
@@ -23,6 +24,10 @@ use SilverStripe\Security\SecurityToken;
  */
 trait ListViewsTrait
 {
+    /**
+     * @var array<string, int>|null
+     */
+    private ?array $importedReportKeys = null;
 
     /**
      * Views of the list defined in code ("Ansichten"), shown above the filter bar.
@@ -43,13 +48,121 @@ trait ListViewsTrait
     }
 
     /**
+     * Key under which the reports of the list are saved (see listKey()).
+     */
+    public function ReportListKey(): string
+    {
+        return $this->listKey();
+    }
+
+    /**
+     * Reports defined in code (views with report()), imported or not.
+     *
+     * @return array<int, ListView>
+     */
+    public function codeReports(): array
+    {
+        return array_values(array_filter($this->defineListViews(), fn (ListView $view) => $view->isReport()));
+    }
+
+    /**
+     * Code reports imported as saved reports (ReportImporter), by view key:
+     * the ID of the saved report, 0 if it was deleted since. Imports of a
+     * list this one extends (same model) count as well.
+     *
+     * @return array<string, int>
+     */
+    protected function importedReportKeys(): array
+    {
+        if ($this->importedReportKeys === null) {
+            $keys = [$this->listKey()];
+            $class = get_parent_class($this);
+            while ($class && is_subclass_of($class, FrontdeskController::class)) {
+                $segment = (string) $class::config()->get('url_segment');
+                if ($segment !== '' && $class::config()->get('managed_model') === static::config()->get('managed_model')) {
+                    $keys[] = $segment;
+                }
+                $class = get_parent_class($class);
+            }
+            $this->importedReportKeys = ReportImport::viewKeysOf(array_values(array_unique($keys)));
+        }
+        return $this->importedReportKeys;
+    }
+
+    /**
+     * The key of a view, with imported code reports as their saved report
+     * (old links ?view=<key> keep working).
+     */
+    protected function resolveListViewKey(string $key): string
+    {
+        if ($key === '' || str_starts_with($key, 'saved-')) {
+            return $key;
+        }
+        $id = $this->importedReportKeys()[$key] ?? 0;
+        return $id && SavedListView::forList($this->listKey())->byID($id) ? 'saved-' . $id : $key;
+    }
+
+    /**
+     * Field values of a saved report for a view defined in code (see
+     * ReportImporter); throws \InvalidArgumentException with the reason when
+     * the view cannot be saved (a query() of its own, a sort() that is not a
+     * sortable column).
+     *
+     * @return array<string, mixed>
+     */
+    public function savedReportValues(ListView $view): array
+    {
+        if ($view->hasQuery()) {
+            throw new \InvalidArgumentException('it has a query() of its own; use filters instead');
+        }
+        $columns = $this->defineColumns();
+        $sortable = [];
+        $known = [];
+        foreach ($columns as $column) {
+            $known[] = $column->getName();
+            if ($column->isSortable()) {
+                $sortable[] = $column->getName();
+            }
+        }
+        $sortColumn = $view->getColumnSort();
+        $sortDir = $view->getColumnSortDir();
+        if ($view->getSort() !== null) {
+            if ($sortColumn !== null || !preg_match('/^"?([\w.]+)"?(?:\s+(ASC|DESC))?$/i', trim($view->getSort()), $match)
+                || !in_array($match[1], $sortable, true)) {
+                throw new \InvalidArgumentException(sprintf('its sort() "%s" is no sortable column', $view->getSort()));
+            }
+            $sortColumn = $match[1];
+            $sortDir = strtolower($match[2] ?? 'asc');
+        }
+        $chosen = array_values(array_intersect($view->getColumns() ?? [], $known));
+        return [
+            'ListKey' => $this->listKey(),
+            'Title' => $view->getTitle(),
+            'Description' => $view->getDescription(),
+            'ReportGroup' => $view->getReportGroup(),
+            'FilterQuery' => http_build_query($view->getFilters()),
+            'Columns' => $chosen ? json_encode($chosen) : null,
+            'Search' => $view->getSearch(),
+            'SearchScope' => $view->getSearch() !== '' ? $view->getSearchScope() : '',
+            'SortColumn' => $sortColumn && in_array($sortColumn, $sortable, true) ? $sortColumn : '',
+            'SortDir' => $sortDir === 'desc' ? 'desc' : 'asc',
+            'GroupBy' => (string) $view->getGroupBy(),
+            'Pinned' => $view->isPinned(),
+        ];
+    }
+
+    /**
      * Views defined in code, then saved views (shared and own).
      *
      * @return array<int, ListView>
      */
     protected function allListViews(): array
     {
-        $views = $this->defineListViews();
+        $imported = $this->importedReportKeys();
+        $views = array_values(array_filter(
+            $this->defineListViews(),
+            fn (ListView $view) => !$view->isReport() || !array_key_exists($view->getKey(), $imported)
+        ));
         if (static::config()->get('recent_views')) {
             array_unshift($views, ListView::create(
                 'recent',
@@ -64,9 +177,7 @@ trait ListViewsTrait
                 ->columnSort($saved->SortColumn, (string) $saved->SortDir)
                 ->groupBy($saved->GroupBy)
                 ->description((string) $saved->Description)
-                ->report($saved->Shared
-                    ? _t(FrontdeskController::class . '.REPORTS_SHARED', 'Shared reports')
-                    : _t(FrontdeskController::class . '.REPORTS_OWN', 'My reports'))
+                ->report($saved->reportGroupTitle())
                 ->pinned((bool) $saved->Pinned)
                 ->setSaved((int) $saved->ID, $saved->canManageIn($this->canEdit()));
         }
@@ -93,7 +204,7 @@ trait ListViewsTrait
         if ($key === 'all') {
             return '';
         }
-        return $key !== '' ? $key : $this->defaultListViewKey();
+        return $this->resolveListViewKey($key !== '' ? $key : $this->defaultListViewKey());
     }
 
     /**
@@ -161,7 +272,7 @@ trait ListViewsTrait
      */
     protected function listViewByKey(string $key): ?ListView
     {
-        $key = $key === '' ? $this->defaultListViewKey() : ($key === 'all' ? '' : $key);
+        $key = $this->resolveListViewKey($key === '' ? $this->defaultListViewKey() : ($key === 'all' ? '' : $key));
         foreach ($key !== '' ? $this->allListViews() : [] as $view) {
             if ($view->getKey() === $key) {
                 return $view;
@@ -325,6 +436,64 @@ trait ListViewsTrait
             }
         }
         return $result;
+    }
+
+    /**
+     * Groups of the reports of the list (code and saved), offered in the save
+     * dialog; the member may enter a new one.
+     *
+     * @return ArrayList<ArrayData>
+     */
+    public function ListReportGroups(): ArrayList
+    {
+        $groups = [];
+        foreach ($this->defineListViews() as $view) {
+            if ($view->isReport() && $view->getReportGroup() !== '') {
+                $groups[$view->getReportGroup()] = true;
+            }
+        }
+        foreach (SavedListView::forList($this->listKey())->exclude('ReportGroup', ['', null])->column('ReportGroup') as $group) {
+            $groups[(string) $group] = true;
+        }
+        $names = array_keys($groups);
+        sort($names, SORT_NATURAL | SORT_FLAG_CASE);
+        return ArrayList::create(array_map(fn ($name) => ArrayData::create(['Title' => $name]), $names));
+    }
+
+    /**
+     * Notes ?newreport=1 (coming from "New report" on the reports page: the
+     * list shows a hint to filter and save) or ?newreport=0 (hint closed).
+     */
+    protected function noteNewReportRequest(): void
+    {
+        $request = $this->getRequest();
+        $value = $request->getVar('newreport');
+        if ($value === null || !$request->hasSession()) {
+            return;
+        }
+        if ($value && $this->canSaveListViews()) {
+            $request->getSession()->set('FrontdeskNewReport', $this->listKey());
+        } else {
+            $request->getSession()->clear('FrontdeskNewReport');
+        }
+    }
+
+    /**
+     * Whether the hint "Filter, then save as a report" is shown.
+     */
+    public function NewReportHint(): bool
+    {
+        $request = $this->getRequest();
+        return $request->hasSession() && $request->getSession()->get('FrontdeskNewReport') === $this->listKey()
+            && $this->canSaveListViews();
+    }
+
+    /**
+     * Link that closes the hint.
+     */
+    public function NewReportCloseLink(): string
+    {
+        return $this->Link() . '?newreport=0';
     }
 
     public function canSaveListViews(): bool
@@ -567,10 +736,14 @@ trait ListViewsTrait
             'SortColumn' => $sortable ? $sortColumn : '',
             'SortDir' => $sortable && strtolower((string) ($vars['dir'] ?? '')) === 'desc' ? 'desc' : 'asc',
             'GroupBy' => in_array($groupBy, $known, true) ? $groupBy : '',
+            'ReportGroup' => mb_substr(trim((string) $request->postVar('ReportGroup')), 0, 100),
             'Shared' => $this->CanShareListViews() && $request->postVar('Shared'),
             'Pinned' => (bool) $request->postVar('Pinned'),
         ]);
         $view->write();
+        if ($request->hasSession()) {
+            $request->getSession()->clear('FrontdeskNewReport');
+        }
         return $this->redirect($this->Link() . '?view=saved-' . $view->ID);
     }
 

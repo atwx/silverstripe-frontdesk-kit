@@ -20,6 +20,12 @@
                 <span class="block mb-1 text-sm font-medium"><%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.VIEW_DESCRIPTION 'Description' %></span>
                 <input type="text" name="Description" class="input w-full" value="$UpdatableListView.Description.ATT">
             </label>
+            <label class="block">
+                <span class="block mb-1 text-sm font-medium"><%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.VIEW_REPORT_GROUP 'Group' %></span>
+                <input type="text" name="ReportGroup" class="input w-full" list="fdk-report-groups" maxlength="100" value="$UpdatableListView.ReportGroup.ATT"
+                       placeholder="<%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.VIEW_REPORT_GROUP_HINT 'Choose or enter a new one' %>">
+                <datalist id="fdk-report-groups"><% loop $ListReportGroups %><option value="$Title.ATT"></option><% end_loop %></datalist>
+            </label>
             <label class="flex items-center gap-2">
                 <input type="checkbox" name="Pinned" value="1" class="checkbox checkbox-sm"<% if $UpdatableListView.Pinned %> checked<% end_if %>>
                 <span><%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.VIEW_PINNED 'Show in the view bar' %></span>
@@ -55,6 +61,15 @@
             </div>
         </form>
 </template>
+<script>
+function fdkOpenSaveView() {
+    var d = document.getElementById('fdk-save-view');
+    var box = d.querySelector('.modal-box');
+    box.replaceChildren(document.getElementById('fdk-save-view-form').content.cloneNode(true));
+    box.querySelector('[name=Query]').value = window.location.search.substring(1);
+    d.showModal();
+}
+</script>
 <dialog id="fdk-save-view" class="modal">
     <div class="modal-box"></div>
     <form method="dialog" class="modal-backdrop"><button>close</button></form>

@@ -248,6 +248,8 @@ class FrontdeskController extends Controller implements PermissionProvider
     public function init()
     {
         parent::init();
+        // "New report" (reports page): hint above the list until saved
+        $this->noteNewReportRequest();
 
         $this->templates['index'] = [
             static::class,
@@ -1381,6 +1383,14 @@ class FrontdeskController extends Controller implements PermissionProvider
     public function Title(): string
     {
         return (string) self::config()->get('title');
+    }
+
+    /**
+     * Content below the list (override, e.g. a note or a second section).
+     */
+    public function ListFooter(): ?DBHTMLText
+    {
+        return null;
     }
 
     public function Actions(): ArrayList

@@ -136,6 +136,20 @@ class ListView
         return $this;
     }
 
+    public function getSort(): ?string
+    {
+        return $this->sort;
+    }
+
+    /**
+     * Whether the view has a query() of its own (it cannot be saved as a
+     * SavedListView, see ReportImporter).
+     */
+    public function hasQuery(): bool
+    {
+        return $this->query !== null;
+    }
+
     /**
      * Columns of the list and the export, by column name and in this order.
      *

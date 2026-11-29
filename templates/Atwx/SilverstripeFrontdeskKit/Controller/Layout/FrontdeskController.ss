@@ -77,6 +77,7 @@
     <div id="fdk-list-region">
         <% include Atwx\\SilverstripeFrontdeskKit\\Includes\\ListTable %>
     </div>
+    <% if $ListFooter %>$ListFooter<% end_if %>
 </div>
 
 <!-- Edit modal: content loaded via HTMX -->
