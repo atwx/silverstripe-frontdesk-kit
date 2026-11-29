@@ -1,6 +1,35 @@
 <%-- Compact list toolbar (config filter_panel): search with search area, button "Filter (n)",
-     view select, save view, columns; below the filter panel (a drawer on phones).
+     view select, save view, columns; below the filter panel (a drawer on phones). With config
+     list_views_style: tabs the views are a row of tabs above, with reports, save view, columns.
      The filter form uses "display: contents", so the view controls (own forms) are not nested in it. --%>
+<% if $ListViewsAsTabs %>
+<div class="fdk-list-view-tabs flex flex-wrap items-center gap-x-2 gap-y-1 mb-2">
+    <nav class="fdk-list-view-tabs-scroll flex flex-nowrap items-center gap-1 overflow-x-auto min-w-0 w-full lg:w-auto lg:flex-1"
+         aria-label="<%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.VIEW 'View' %>">
+        <% loop $ListViews %>
+        <a href="$Link" class="btn btn-sm shrink-0 whitespace-nowrap<% if $Active %> btn-primary<% else %> btn-ghost<% end_if %>"<% if $Active %> aria-current="page"<% end_if %>>$Title</a>
+        <% if $Active && $DeleteLink %>
+        <form method="post" action="$DeleteLink" class="inline shrink-0"
+              onsubmit="return confirm('<%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.VIEW_CONFIRM_DELETE 'Delete this view?' %>')">
+            <input type="hidden" name="SecurityID" value="$Top.SecurityTokenValue">
+            <button type="submit" class="btn btn-xs btn-ghost" title="<%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.VIEW_DELETE 'Delete view' %>">✕</button>
+        </form>
+        <% end_if %>
+        <% end_loop %>
+    </nav>
+    <div class="fdk-list-view-tools flex flex-wrap items-center gap-2 ms-auto">
+        <% include Atwx\SilverstripeFrontdeskKit\Includes\ReportsMenu %>
+        <% if $CanSaveListViews %>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="fdkOpenSaveView()">
+            + <%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.VIEW_SAVE 'Save view' %>
+        </button>
+        <% end_if %>
+        <% if $CanChooseColumns %>
+            <% include Atwx\SilverstripeFrontdeskKit\Includes\ColumnChoice %>
+        <% end_if %>
+    </div>
+</div>
+<% end_if %>
 <div class="fdk-list-toolbar flex flex-wrap items-center gap-2 mb-3">
     <form id="fdk-filter-form" class="contents"
           hx-get="$Link"
@@ -29,7 +58,7 @@
         <button type="button" class="btn btn-sm fdk-filter-button" data-fdk-filter-toggle aria-controls="fdk-filter-panel"
                 aria-expanded="<% if $ActiveFilterCount %>true<% else %>false<% end_if %>">
             <i data-lucide="filter" class="size-4" aria-hidden="true"></i>
-            <%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.ACTION_FILTER 'Filter' %>
+            $FilterButtonLabel
             <span class="badge badge-sm badge-primary" data-fdk-filter-count<% if not $ActiveFilterCount %> hidden<% end_if %>>$ActiveFilterCount</span>
         </button>
         <div id="fdk-filter-panel" class="fdk-filter-panel basis-full order-last<% if $ActiveFilterCount %> lg-open<% end_if %>"
@@ -54,6 +83,7 @@
         </div>
         <% end_if %>
     </form>
+    <% if not $ListViewsAsTabs %>
     <% if $ListViews.Count %>
     <label class="fdk-list-view-select flex items-center gap-2" data-fdk-no-submit>
         <span class="text-sm"><%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.VIEW 'View' %></span>
@@ -78,6 +108,7 @@
     <% end_if %>
     <% if $CanChooseColumns %>
         <% include Atwx\\SilverstripeFrontdeskKit\\Includes\\ColumnChoice %>
+    <% end_if %>
     <% end_if %>
 </div>
 <div class="fdk-filter-backdrop" data-fdk-filter-toggle hidden></div>

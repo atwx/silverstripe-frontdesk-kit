@@ -204,6 +204,30 @@ trait ListSearchTrait
     }
 
     /**
+     * Views as a row of tabs above the toolbar (config list_views_style: tabs).
+     */
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- template method
+    public function ListViewsAsTabs(): bool
+    {
+        return static::config()->get('list_views_style') === 'tabs';
+    }
+
+    /**
+     * Text of the filter button (config filter_button_label).
+     */
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- template method
+    public function FilterButtonLabel(): string
+    {
+        $label = (string) static::config()->get('filter_button_label');
+        if ($label !== '') {
+            return $label;
+        }
+        return $this->ListViewsAsTabs()
+            ? _t(FrontdeskController::class . '.FILTER_ADD', 'Add filter')
+            : _t(FrontdeskController::class . '.ACTION_FILTER', 'Filter');
+    }
+
+    /**
      * Search field of the toolbar: name, value and the search areas.
      */
     // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- template method

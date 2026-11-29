@@ -481,6 +481,9 @@ class ReportsTest extends SapphireTest
         $controller = $this->controller();
         $values = $controller->savedReportValues(ListView::create('x', 'By form')->report('G')->sort('Form DESC')->columns(['Name', 'Nope']));
         $this->assertSame(['Form', 'desc', '["Name"]', 'G'], [$values['SortColumn'], $values['SortDir'], $values['Columns'], $values['ReportGroup']]);
+        $this->assertFalse(ListView::create('a', 'A')->columns(['Name'])->hasOwnExportColumns(), 'columns() only');
+        $this->assertFalse(ListView::create('b', 'B')->columns(['Name'])->exportColumns(['Name'])->hasOwnExportColumns());
+        $this->assertTrue(ListView::create('c', 'C')->columns(['Name'])->exportColumns(['Name', 'Kind'])->hasOwnExportColumns());
         $this->expectException(\InvalidArgumentException::class);
         $controller->savedReportValues(ListView::create('y', 'By kind')->report()->sort('Kind ASC'));
     }
@@ -488,7 +491,7 @@ class ReportsTest extends SapphireTest
     public function testImportOfCodeReports(): void
     {
         $lines = ReportImporter::create()->import();
-        $this->assertContains('imported: reports-people:returners "Returners"', $lines);
+        $this->assertContains('imported: reports-people:returners "Returners"', $lines, 'no note on export columns');
         $this->assertContains(
             'skipped: reports-people:cleanup "Clean-up" – it has a query() of its own; use filters instead',
             $lines
