@@ -81,6 +81,21 @@ Instead of the view chips and the bar with all filters, the list gets:
   `filtered=1` keeps a removed preset removed). Views with own logic keep
   `ListView::query()`.
 
+### Views as tabs
+
+```php
+private static string $list_views_style = 'tabs';      // default 'select'
+private static string $filter_button_label = '';       // optional own text
+```
+
+With `tabs` the list head reads top-down: **views** as a row of tabs above
+the toolbar (all views, pinned saved ones and the current report; ✕ deletes
+the active saved view), on its right "Berichte ▾", "+ Ansicht speichern" and
+"Spalten"; below the toolbar with the search and the button **Filter
+hinzufügen (n)**. The panel works as before. On phones the tabs scroll
+horizontally, the page does not. `filter_button_label` replaces the text of
+the button in both styles.
+
 Without `filter_panel` the list looks as before, and a list with
 `defineSearch()` gets the search field (and the search area, if there are
 scopes) at the start of the classic filter bar – unless it has an own filter

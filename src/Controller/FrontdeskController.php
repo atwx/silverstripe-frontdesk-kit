@@ -123,6 +123,20 @@ class FrontdeskController extends Controller implements PermissionProvider
     private static bool $filter_panel = false;
 
     /**
+     * Views in the toolbar (filter_panel): 'select' (default, a select
+     * "View" behind search and filter button) or 'tabs' (a row of tabs above
+     * the toolbar with "Reports", "Save view" and "Columns" on its right; the
+     * filter button then reads "Add filter").
+     */
+    private static string $list_views_style = 'select';
+
+    /**
+     * Text of the filter button of the toolbar ('' = by list_views_style:
+     * "Filter" or, with tabs, "Add filter").
+     */
+    private static string $filter_button_label = '';
+
+    /**
      * Filters shown in the panel even without a value (filter names).
      *
      * @var array<int, string>

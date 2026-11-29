@@ -241,6 +241,29 @@ class SearchTest extends SapphireTest
         $this->assertStringNotContainsString('class="fdk-filter-bar"', $html, 'no bar with all filters');
     }
 
+    public function testViewsAsTabsAboveTheToolbar(): void
+    {
+        \SilverStripe\Core\Config\Config::modify()->set(SearchTestController::class, 'list_views_style', 'tabs');
+        $this->logInWithPermission('SOMETHING');
+        $controller = $this->controller(['view' => 'active']);
+        $this->assertSame('Add filter', $controller->FilterButtonLabel());
+        $html = (string) $controller->renderWith('Atwx\\SilverstripeFrontdeskKit\\Controller\\Layout\\FrontdeskController');
+        $this->assertStringNotContainsString('data-fdk-navigate', $html, 'no view select');
+        $tabs = strpos($html, 'fdk-list-view-tabs');
+        $toolbar = strpos($html, 'fdk-list-toolbar');
+        $this->assertNotFalse($tabs);
+        $this->assertLessThan($toolbar, $tabs, 'tabs above the toolbar');
+        $this->assertMatchesRegularExpression('/btn-primary"\s+aria-current="page">Active</', $html);
+        $this->assertStringContainsString('Save view', substr($html, $tabs, $toolbar - $tabs), 'save view in the tab row');
+        $this->assertMatchesRegularExpression('/fdk-filter-button[^>]*>.*?Add filter/s', $html);
+
+        \SilverStripe\Core\Config\Config::modify()->set(SearchTestController::class, 'filter_button_label', 'More filters');
+        $this->assertSame('More filters', $this->controller()->FilterButtonLabel());
+        \SilverStripe\Core\Config\Config::modify()->set(SearchTestController::class, 'list_views_style', 'select');
+        \SilverStripe\Core\Config\Config::modify()->set(SearchTestController::class, 'filter_button_label', '');
+        $this->assertSame('Filter', $this->controller()->FilterButtonLabel(), 'default as before');
+    }
+
     public function testGlobalSearchGroupsHitsAndJson(): void
     {
         $this->logInWithPermission('ADMIN');
