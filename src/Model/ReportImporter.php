@@ -40,7 +40,7 @@ class ReportImporter
                     $lines[] = 'skipped: ' . $label . ' – ' . $e->getMessage();
                     continue;
                 }
-                if ($view->getExportColumns() !== null) {
+                if ($view->hasOwnExportColumns()) {
                     $label .= ' (its export columns are not kept)';
                 }
                 if (!$dryRun) {

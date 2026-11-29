@@ -189,6 +189,14 @@ class ListView
     }
 
     /**
+     * Whether exportColumns() sets other columns than columns().
+     */
+    public function hasOwnExportColumns(): bool
+    {
+        return $this->exportColumns !== null && $this->exportColumns !== $this->columns;
+    }
+
+    /**
      * Marks a view saved by a member (see SavedListView).
      */
     public function setSaved(int $id, bool $deletable): static
