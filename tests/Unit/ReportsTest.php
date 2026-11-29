@@ -7,6 +7,8 @@ use Atwx\SilverstripeFrontdeskKit\Controller\ReportsController;
 use Atwx\SilverstripeFrontdeskKit\Filter\DateRangeFilter;
 use Atwx\SilverstripeFrontdeskKit\Filter\FilterCollection;
 use Atwx\SilverstripeFrontdeskKit\Filter\SelectFilter;
+use Atwx\SilverstripeFrontdeskKit\Model\ReportImport;
+use Atwx\SilverstripeFrontdeskKit\Model\ReportImporter;
 use Atwx\SilverstripeFrontdeskKit\Model\SavedListView;
 use Atwx\SilverstripeFrontdeskKit\Search\SearchDefinition;
 use Atwx\SilverstripeFrontdeskKit\Table\ColumnCollection;
@@ -38,7 +40,7 @@ class ReportsTestController extends FrontdeskController implements TestOnly
 
     public static bool $visible = true;
 
-    public bool $editor = false;
+    public static bool $editor = false;
 
     public function canView($member = null): bool
     {
@@ -47,7 +49,7 @@ class ReportsTestController extends FrontdeskController implements TestOnly
 
     public function canEdit($member = null): bool
     {
-        return $this->editor;
+        return self::$editor;
     }
 
     /**
@@ -111,6 +113,7 @@ class ReportsTest extends SapphireTest
         parent::setUp();
         DBDatetime::set_mock_now('2026-11-28 10:00:00');
         ReportsTestController::$visible = true;
+        ReportsTestController::$editor = false;
         $rows = [
             ['Anna', 'a', 10, '2026-10-01'],
             ['Bert', 'b', 11, '2026-11-30'],
@@ -321,31 +324,210 @@ class ReportsTest extends SapphireTest
         $this->assertSame('Shared reports', $this->controller()->ListReports()->last()->Title);
     }
 
-    public function testReportsPage(): void
+    private function page(array $get = []): ReportsController
     {
-        SavedListView::create([
-            'ListKey' => 'reports-people', 'Title' => 'Mine', 'OwnerID' => Security::getCurrentUser()->ID,
-        ])->write();
-        SavedListView::create(['ListKey' => 'reports-people', 'Title' => 'Foreign private', 'OwnerID' => 999])->write();
         $page = ReportsController::create();
-        $request = new HTTPRequest('GET', 'reports');
+        $request = new HTTPRequest('GET', 'reports', $get);
         $request->setSession(new Session([]));
         $page->setRequest($request);
-        $list = $page->reportLists()->find('Title', 'People');
-        $this->assertNotNull($list);
-        $this->assertSame('reports-people', $list->Link);
-        $titles = [];
-        foreach ($list->Groups as $group) {
-            foreach ($group->Reports as $report) {
-                $titles[] = $report->Title;
-            }
+        return $page;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function pageTitles(ReportsController $page): array
+    {
+        return array_map(fn ($row) => $row->Record->Title, $page->ItemRows()->toArray());
+    }
+
+    private function report(array $data): SavedListView
+    {
+        $report = SavedListView::create(array_merge(['ListKey' => 'reports-people', 'Pinned' => false], $data));
+        $report->write();
+        return $report;
+    }
+
+    public function testReportsPageIsAList(): void
+    {
+        $me = Security::getCurrentUser()->ID;
+        $mine = $this->report(['Title' => 'Mine', 'OwnerID' => $me, 'Description' => 'Only forms', 'ReportGroup' => 'Placement']);
+        $this->report(['Title' => 'Foreign private', 'OwnerID' => 999]);
+        $this->report(['Title' => 'Foreign shared', 'OwnerID' => 999, 'Shared' => true]);
+        $this->report(['Title' => 'Of a gone list', 'OwnerID' => $me, 'ListKey' => 'gone']);
+
+        $page = $this->page();
+        $this->assertSame(['Foreign shared', 'Mine'], $this->sorted($this->pageTitles($page)));
+        $this->assertSame(['Placement', 'Without group'], array_values(array_filter($page->ItemRows()->column('GroupTitle'))), 'grouped by group');
+        $this->assertStringContainsString('reports/open/' . $mine->ID, $page->ItemRows()->find('ID', $mine->ID)->Cells->first()->Link);
+        $this->assertSame(['Mine'], $this->pageTitles($this->page(['Owner' => 'mine'])));
+        $this->assertSame(['Foreign shared'], $this->pageTitles($this->page(['Owner' => 'shared'])));
+        $this->assertSame(['Mine'], $this->pageTitles($this->page(['ReportGroup' => 'Placement'])));
+        $this->assertSame(['Mine'], $this->pageTitles($this->page(['Query' => 'forms'])), 'search in the description');
+        $this->assertSame('New report', $page->Actions()->first()->Title);
+
+        $this->assertSame(['Returners', 'Clean-up'], $page->codeReportList()->filter('List', 'People')->column('Title'));
+        $this->assertStringContainsString('Built-in reports', (string) $page->ListFooter());
+
+        try {
+            $this->page()->open(new HTTPRequest('GET', 'reports/open'));
+        } catch (HTTPResponse_Exception $e) {
+            $this->assertSame(404, $e->getResponse()->getStatusCode());
         }
-        $this->assertSame(['Returners', 'Clean-up', 'Mine'], $titles);
-        $this->assertStringContainsString('reports-people?view=returners', $list->Groups->first()->Reports->first()->Link);
+        $request = new HTTPRequest('GET', 'reports/open/' . $mine->ID);
+        $request->setRouteParams(['ID' => $mine->ID]);
+        $response = $page->open($request);
+        $this->assertStringContainsString('reports-people?view=saved-' . $mine->ID, $response->getHeader('Location'));
+
+        $new = $this->page()->new(new HTTPRequest('GET', 'reports/new'));
+        $this->assertStringContainsString('reports-people?newreport=1', (string) $new['Form']);
 
         ReportsTestController::$visible = false;
-        $this->assertNull($page->reportLists()->find('Title', 'People'), 'lists the member cannot see are left out');
+        $this->assertSame([], $this->pageTitles($this->page()), 'lists the member cannot see are left out');
         $this->logOut();
         $this->assertFalse($page->canView());
+    }
+
+    public function testEditingAndDeletingOnlyWhereAllowed(): void
+    {
+        $me = Security::getCurrentUser()->ID;
+        $mine = $this->report(['Title' => 'Mine', 'OwnerID' => $me]);
+        $shared = $this->report(['Title' => 'Foreign shared', 'OwnerID' => 999, 'Shared' => true]);
+
+        $page = $this->page();
+        $this->assertTrue($page->canManage($mine));
+        $this->assertFalse($page->canManage($shared), 'shared, no editor of the list');
+        $this->assertSame(['Edit', 'Open', 'Delete'], $this->actionLabels($page, $mine));
+        $this->assertSame(['Open'], $this->actionLabels($page, $shared));
+        $request = new HTTPRequest('GET', 'reports/edit/' . $shared->ID);
+        $request->setRouteParams(['ID' => $shared->ID]);
+        try {
+            $page->edit($request);
+            $this->fail('403 expected');
+        } catch (HTTPResponse_Exception $e) {
+            $this->assertSame(403, $e->getResponse()->getStatusCode());
+        }
+
+        ReportsTestController::$editor = true;
+        $this->assertTrue($this->page()->canManage($shared), 'editors of the list, as before');
+        Config::modify()->set(SavedListView::class, 'manage_permission', 'FDK_REPORTS_MANAGE');
+        $this->assertFalse($this->page()->canManage($shared), 'with manage_permission only members with it');
+        $this->assertTrue($this->page()->canManage($mine), 'own ones always');
+        $this->logInWithPermission('FDK_REPORTS_MANAGE');
+        $this->assertTrue($this->page()->canManage($shared));
+
+        // The edit form: name, description, group, pinned, shared for editors
+        $this->logInWithPermission('SOMETHING');
+        $mine->OwnerID = Security::getCurrentUser()->ID;
+        $mine->write();
+        $request = new HTTPRequest('GET', 'reports/edit/' . $mine->ID);
+        $request->setSession(new Session([]));
+        $request->setRouteParams(['Action' => 'edit', 'ID' => $mine->ID]);
+        $page = ReportsController::create();
+        $page->setRequest($request);
+        (new \ReflectionProperty($page, 'action'))->setValue($page, 'edit');
+        $fields = $page->EditForm()->Fields()->dataFields();
+        $this->assertSame(['Title', 'Description', 'ReportGroup', 'Pinned', 'Shared', 'ID', 'BackURL'], array_keys($fields));
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function actionLabels(ReportsController $page, SavedListView $report): array
+    {
+        $actions = $page->RowActionsFor($report);
+        return array_merge($actions->DirectActions->column('Label'), $actions->DropdownActions->column('Label'));
+    }
+
+    public function testGroupInTheSaveDialogAndMenu(): void
+    {
+        $controller = $this->controller([], 'POST', [
+            'SecurityID' => 'tok', 'Title' => 'Form 10', 'Query' => 'Kind=a', 'ReportGroup' => ' Placement ',
+        ]);
+        $this->save($controller);
+        $saved = SavedListView::get()->find('Title', 'Form 10');
+        $this->assertSame('Placement', $saved->ReportGroup);
+        $groups = $this->controller()->ListReports();
+        $this->assertSame(['Placement', 'Data'], $groups->column('Title'), 'joins the group of the code report');
+        $this->assertSame(['Returners', 'Form 10'], $groups->first()->Reports->column('Title'));
+        $this->report(['Title' => 'Other', 'OwnerID' => Security::getCurrentUser()->ID, 'ReportGroup' => 'Archive']);
+        $this->assertSame(['Archive', 'Data', 'Placement'], $this->controller()->ListReportGroups()->column('Title'));
+        $html = (string) $this->controller()->renderWith('Atwx\\SilverstripeFrontdeskKit\\Includes\\SaveViewDialog');
+        $this->assertStringContainsString('name="ReportGroup"', $html);
+        $this->assertStringContainsString('<option value="Archive">', $html);
+    }
+
+    public function testNewReportHint(): void
+    {
+        $controller = $this->controller(['newreport' => '1']);
+        (new \ReflectionMethod($controller, 'noteNewReportRequest'))->invoke($controller);
+        $this->assertTrue($controller->NewReportHint());
+        $session = $controller->getRequest()->getSession();
+        $other = $this->controller();
+        $other->getRequest()->setSession($session);
+        $this->assertTrue($other->NewReportHint(), 'stays while filtering');
+        $html = (string) $other->renderWith('Atwx\\SilverstripeFrontdeskKit\\Includes\\ListViews');
+        $this->assertStringContainsString('fdk-new-report-hint', $html);
+
+        $save = $this->controller([], 'POST', ['SecurityID' => 'tok', 'Title' => 'New one', 'Query' => 'Kind=b']);
+        $save->getRequest()->setSession($session);
+        $session->set(SecurityToken::inst()->getName(), 'tok');
+        $this->save($save);
+        $this->assertFalse($other->NewReportHint(), 'gone after saving');
+    }
+
+    public function testSavedReportValuesOfCodeViews(): void
+    {
+        $controller = $this->controller();
+        $values = $controller->savedReportValues(ListView::create('x', 'By form')->report('G')->sort('Form DESC')->columns(['Name', 'Nope']));
+        $this->assertSame(['Form', 'desc', '["Name"]', 'G'], [$values['SortColumn'], $values['SortDir'], $values['Columns'], $values['ReportGroup']]);
+        $this->expectException(\InvalidArgumentException::class);
+        $controller->savedReportValues(ListView::create('y', 'By kind')->report()->sort('Kind ASC'));
+    }
+
+    public function testImportOfCodeReports(): void
+    {
+        $lines = ReportImporter::create()->import();
+        $this->assertContains('imported: reports-people:returners "Returners"', $lines);
+        $this->assertContains(
+            'skipped: reports-people:cleanup "Clean-up" – it has a query() of its own; use filters instead',
+            $lines
+        );
+        $saved = SavedListView::get()->find('SourceKey', 'reports-people:returners');
+        $this->assertNotNull($saved);
+        $this->assertSame(
+            ['Returners', 'Out in the last 12 weeks', 'Placement', 'OutDate_Rel=-12w..1w', 'Form', 0],
+            [$saved->Title, $saved->Description, $saved->ReportGroup, $saved->FilterQuery, $saved->GroupBy, (int) $saved->OwnerID]
+        );
+        $this->assertTrue((bool) $saved->Shared);
+        $this->assertFalse((bool) $saved->Pinned);
+
+        // The code report is replaced by the saved one; old links open it
+        $groups = $this->controller()->ListReports();
+        $this->assertSame(['Data', 'Placement'], $this->sorted($groups->column('Title')));
+        $placement = $groups->find('Title', 'Placement')->Reports;
+        $this->assertSame(['Returners'], $placement->column('Title'));
+        $this->assertTrue((bool) $placement->first()->Saved);
+        $controller = $this->controller(['view' => 'returners']);
+        $this->assertSame((int) $saved->ID, $this->currentSavedID($controller));
+        $this->assertSame(['Anna', 'Bert', 'Dora'], $this->sorted($controller->names()));
+        $this->assertNotContains('Returners', $this->page()->codeReportList()->column('Title'));
+
+        $this->assertContains('already imported: reports-people:returners "Returners"', ReportImporter::create()->import());
+        $this->assertSame(1, SavedListView::get()->filter('SourceKey', 'reports-people:returners')->count());
+
+        // Deleted: does not come back, the code report stays hidden
+        $saved->delete();
+        ReportImporter::create()->import();
+        $this->assertSame(0, SavedListView::get()->filter('SourceKey', 'reports-people:returners')->count());
+        $this->assertSame(1, ReportImport::get()->filter('SourceKey', 'reports-people:returners')->count());
+        $this->assertSame(['Data'], $this->controller()->ListReports()->column('Title'));
+        $this->assertCount(5, $this->controller(['view' => 'returners'])->names(), 'old link: all records');
+    }
+
+    private function currentSavedID(ReportsTestController $controller): ?int
+    {
+        $active = $controller->ListViews()->find('Active', true);
+        return $active && str_starts_with((string) $active->Key, 'saved-') ? (int) substr($active->Key, 6) : null;
     }
 }

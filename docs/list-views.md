@@ -60,9 +60,20 @@ ListView::create('returners', 'Rückkehrer')
 
 ### Reports page
 
-`reports` (`ReportsController`) lists the reports of all lists the member
-may see: views with `report()` and saved views, by list and group, with
-their description. Add it to the navigation:
+`reports` (`ReportsController`) is a list of the saved reports of all lists
+the member may see, own and shared ones, grouped by group: name (opens the
+report in its list), list, group, description, for everyone, created by,
+changed. Search over name and description; filters list, group and
+mine/shared. Reports are edited (name, description, group, show in the view
+bar, for everyone) and deleted right there by those who may (see below).
+Reports defined in code that were not imported are shown below the list
+("Mitgelieferte Berichte", not editable).
+
+"Neuer Bericht" asks for the list; the list then opens with a hint bar
+("filter, search and sort, then save as a report", `?newreport=1`) that stays
+while filtering and goes when the report is saved or the hint is closed.
+
+Add the page to the navigation:
 
 ```yaml
 Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController:
@@ -73,20 +84,58 @@ Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController:
       controller: 'Atwx\SilverstripeFrontdeskKit\Controller\ReportsController'
 ```
 
-A list leaves the page with config `reports: false` on its controller.
+A list leaves the page with config `reports: false` on its controller. Of
+lists for the same model (one extends the other), the most general one is
+shown.
+
+### Importing code reports
+
+To make the reports defined in code editable, import them once:
+
+```bash
+vendor/bin/sake tasks:import-reports [--owner=admin@example.com] [--dry-run]
+```
+
+Each `report()` view of the lists on the reports page becomes a shared saved
+report (owner: none or `--owner`, group, description, filters, search, column
+sort, columns, grouping, pinned as in code) with `SourceKey`
+`"<list key>:<view key>"`. Afterwards:
+
+- the code report is no longer shown (menu, reports page, also in lists that
+  extend the list);
+- old links `?view=<view key>` open the imported report;
+- a deleted imported report does not come back: each code report is imported
+  once (`ReportImport` remembers it), so the task can run on every deploy and
+  only picks up new code reports.
+
+Reports with a `query()` of their own cannot be saved and are skipped (the
+task names them); so are reports with a `sort()` that is not a sortable
+column (`sort('Field DESC')` of a sortable column becomes the column sort).
+Export columns (`exportColumns()`) are not kept.
 
 ## Saved views
 
 Members who can see a list save its current state as a report ("Save view"):
-filters, search, column sort, columns, grouping, name and description.
-"Show in the view bar" pins it to the bar (default: only in the menu
-"Berichte"); views saved before reports existed stay pinned. Members who may
-edit can share a report with everyone. With a saved report open, the dialog
-updates it ("Update …") instead of saving a new one.
+filters, search, column sort, columns, grouping, name, description and group.
+The group is chosen from the groups of the list's reports or entered new;
+without one, reports are in "Meine Berichte" / "Geteilte Berichte". The menu
+"Berichte ▾" and the reports page group by it. "Show in the view bar" pins
+it to the bar (default: only in the menu "Berichte"); views saved before
+reports existed stay pinned. Members who may edit can share a report with
+everyone. With a saved report open, the dialog updates it ("Update …")
+instead of saving a new one.
 
 Saved views are `SavedListView` records keyed by the controller's
-`url_segment` (`listKey()`). Own reports can be updated and deleted, shared
-ones by members who may edit (run `dev/build` for the new fields).
+`url_segment` (`listKey()`). Own reports can be updated and deleted; shared
+ones by members who may edit the list, or, with
+
+```yaml
+Atwx\SilverstripeFrontdeskKit\Model\SavedListView:
+  manage_permission: 'FDK_REPORTS_MANAGE'   # or 'ADMIN'
+```
+
+only by members with that permission ("Geteilte Berichte anderer ändern und
+löschen"). Run `dev/build` for the new fields.
 
 ## Relative periods
 
