@@ -63,10 +63,9 @@ trait SavedExportsTrait
         if (!static::config()->get('saved_exports')) {
             return [];
         }
-        $view = $this->currentListView()?->getKey() ?? '';
         return array_values(array_filter(
             SavedExport::forList($this->listKey())->toArray(),
-            fn (SavedExport $export) => $export->isAvailableIn($view)
+            fn (SavedExport $export) => $this->isOfferedInCurrentView($export)
         ));
     }
 
@@ -87,9 +86,8 @@ trait SavedExportsTrait
             'ExtraQuery' => '',
             'Group' => 'code',
         ]));
-        $view = $this->currentListView()?->getKey();
         foreach ($this->defineExports() as $export) {
-            if (!$export->isAvailableIn($view)) {
+            if (!$this->isOfferedInCurrentView($export)) {
                 continue;
             }
             $extra = http_build_query(['export' => $export->getKey()]);
@@ -288,10 +286,7 @@ trait SavedExportsTrait
         foreach ($this->exportableColumns() as $column) {
             $choices[$column->getName()] = (string) $column->getLabel();
         }
-        $views = ['' => _t(FrontdeskController::class . '.EXPORT_NO_VIEW', 'Without a view')];
-        foreach ($this->allListViews() as $view) {
-            $views[$view->getKey()] = $view->getTitle();
-        }
+        $views = ['' => _t(FrontdeskController::class . '.EXPORT_NO_VIEW', 'Without a view')] + $this->bindableViews();
         $label = fn (string $key, string $default) => _t(FrontdeskController::class . '.' . $key, $default);
         $fields = FieldList::create(
             HiddenField::create('ID'),
@@ -351,7 +346,7 @@ trait SavedExportsTrait
             $form->sessionMessage(_t(FrontdeskController::class . '.EXPORT_NO_COLUMNS', 'Choose at least one column.'), 'bad');
             return $this->redirectBack();
         }
-        $viewKeys = array_merge([''], array_map(fn ($view) => $view->getKey(), $this->allListViews()));
+        $viewKeys = array_merge([''], array_map('strval', array_keys($this->bindableViews())));
         $export->Title = trim((string) $data['Title']);
         $export->FileName = trim((string) ($data['FileName'] ?? ''));
         $export->setColumnList($columns);

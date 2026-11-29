@@ -7,8 +7,10 @@ use Atwx\SilverstripeFrontdeskKit\Filter\MultiSelectFilter;
 use Atwx\SilverstripeFrontdeskKit\Model\ListColumnChoice;
 use Atwx\SilverstripeFrontdeskKit\Model\RecentView;
 use Atwx\SilverstripeFrontdeskKit\Model\ReportImport;
+use Atwx\SilverstripeFrontdeskKit\Model\SavedExport;
 use Atwx\SilverstripeFrontdeskKit\Model\SavedListView;
 use Atwx\SilverstripeFrontdeskKit\Table\ColumnCollection;
+use Atwx\SilverstripeFrontdeskKit\Table\Export;
 use Atwx\SilverstripeFrontdeskKit\Table\ListView;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
@@ -100,6 +102,64 @@ trait ListViewsTrait
         }
         $id = $this->importedReportKeys()[$key] ?? 0;
         return $id && SavedListView::forList($this->listKey())->byID($id) ? 'saved-' . $id : $key;
+    }
+
+    /**
+     * Keys the current view counts as, e.g. for Export::views(): its own key
+     * ('' without a view) and, for a report imported from code, the key of
+     * the code report.
+     *
+     * @return array<int, string>
+     */
+    protected function currentViewKeys(): array
+    {
+        $key = $this->currentListView()?->getKey() ?? '';
+        $keys = [$key];
+        if (str_starts_with($key, 'saved-')) {
+            $id = (int) substr($key, 6);
+            foreach ($this->importedReportKeys() as $viewKey => $savedID) {
+                if ($savedID === $id) {
+                    $keys[] = (string) $viewKey;
+                }
+            }
+        }
+        return $keys;
+    }
+
+    /**
+     * Views to bind an export to (key => title): a report imported from code
+     * under the key of the code report, so bindings made before the import
+     * stay valid.
+     *
+     * @return array<string, string>
+     */
+    protected function bindableViews(): array
+    {
+        $codeKeys = [];
+        foreach ($this->importedReportKeys() as $viewKey => $savedID) {
+            if ($savedID) {
+                $codeKeys['saved-' . $savedID] ??= (string) $viewKey;
+            }
+        }
+        $views = [];
+        foreach ($this->allListViews() as $view) {
+            $views[$codeKeys[$view->getKey()] ?? $view->getKey()] = $view->getTitle();
+        }
+        return $views;
+    }
+
+    /**
+     * Whether an export bound to views (Export::views(), SavedExport) is
+     * offered in the current view.
+     */
+    protected function isOfferedInCurrentView(Export|SavedExport $export): bool
+    {
+        foreach ($this->currentViewKeys() as $key) {
+            if ($export->isAvailableIn($key)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

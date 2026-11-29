@@ -1165,9 +1165,8 @@ class FrontdeskController extends Controller implements PermissionProvider
      */
     protected function currentExport(string $key): ?Export
     {
-        $view = $this->currentListView()?->getKey();
         foreach ($this->defineExports() as $export) {
-            if ($export->getKey() === $key && $export->isAvailableIn($view)) {
+            if ($export->getKey() === $key && $this->isOfferedInCurrentView($export)) {
                 return $export;
             }
         }

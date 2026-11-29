@@ -88,6 +88,11 @@ class ReportsTestController extends FrontdeskController implements TestOnly
         return SearchDefinition::create()->field('Name');
     }
 
+    protected function defineExports(): array
+    {
+        return [\Atwx\SilverstripeFrontdeskKit\Table\Export::create('fees', 'Fees')->columns(['Name'])->views(['returners'])];
+    }
+
     protected function defineListViews(): array
     {
         return [
@@ -526,6 +531,33 @@ class ReportsTest extends SapphireTest
         $this->assertSame(1, ReportImport::get()->filter('SourceKey', 'reports-people:returners')->count());
         $this->assertSame(['Data'], $this->controller()->ListReports()->column('Title'));
         $this->assertCount(5, $this->controller(['view' => 'returners'])->names(), 'old link: all records');
+    }
+
+    public function testExportsBoundToAnImportedReport(): void
+    {
+        $offered = function (array $get): array {
+            $controller = $this->controller($get);
+            $export = (new \ReflectionMethod($controller, 'currentExport'))->invoke($controller, 'fees');
+            $saved = (new \ReflectionMethod($controller, 'savedExportsHere'))->invoke($controller);
+            return [$export?->getKey(), array_map(fn ($e) => $e->Title, $saved)];
+        };
+        \Atwx\SilverstripeFrontdeskKit\Model\SavedExport::create([
+            'ListKey' => 'reports-people', 'Title' => 'Fee list', 'OwnerID' => Security::getCurrentUser()->ID,
+            'Columns' => '[{"name":"Name"}]', 'Views' => '["returners"]',
+        ])->write();
+        $this->assertSame(['fees', ['Fee list']], $offered(['view' => 'returners']), 'code report');
+        $this->assertSame([null, []], $offered([]));
+
+        ReportImporter::create()->import();
+        $saved = SavedListView::get()->find('SourceKey', 'reports-people:returners');
+        $this->assertSame(['fees', ['Fee list']], $offered(['view' => 'returners']), 'old link to the imported report');
+        $this->assertSame(['fees', ['Fee list']], $offered(['view' => 'saved-' . $saved->ID]), 'the imported report');
+        $this->assertSame([null, []], $offered(['view' => 'kind-a']));
+
+        $controller = $this->controller();
+        $views = (new \ReflectionMethod($controller, 'bindableViews'))->invoke($controller);
+        $this->assertSame('Returners', $views['returners'], 'bound under the key of the code report');
+        $this->assertArrayNotHasKey('saved-' . $saved->ID, $views);
     }
 
     private function currentSavedID(ReportsTestController $controller): ?int

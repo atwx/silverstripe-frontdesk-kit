@@ -104,6 +104,9 @@ sort, columns, grouping, pinned as in code) with `SourceKey`
 - the code report is no longer shown (menu, reports page, also in lists that
   extend the list);
 - old links `?view=<view key>` open the imported report;
+- exports bound to the code report (`Export::views(['<view key>'])`, saved
+  exports "only in these views") are offered in the imported report as well;
+  the export dialog binds to it under the code key;
 - a deleted imported report does not come back: each code report is imported
   once (`ReportImport` remembers it), so the task can run on every deploy and
   only picks up new code reports.
