@@ -26,10 +26,17 @@ use SilverStripe\Security\Member;
 use SilverStripe\Security\Security;
 use SilverStripe\Security\SecurityToken;
 
+class ReportsTestStage extends DataObject implements TestOnly
+{
+    private static string $table_name = 'FDK_ReportsTestStage';
+    private static array $db = ['Title' => 'Varchar', 'Sort' => 'Int'];
+}
+
 class ReportsTestModel extends DataObject implements TestOnly
 {
     private static string $table_name = 'FDK_ReportsTestModel';
     private static array $db = ['Name' => 'Varchar', 'Kind' => 'Varchar', 'Form' => 'Int', 'OutDate' => 'Date'];
+    private static array $has_one = ['Stage' => ReportsTestStage::class];
 }
 
 class ReportsTestController extends FrontdeskController implements TestOnly
@@ -65,7 +72,8 @@ class ReportsTestController extends FrontdeskController implements TestOnly
         return ColumnCollection::create()
             ->make('Name', 'Name')->sortable()->end()
             ->make('Kind', 'Kind')->end()
-            ->make('Form', 'Form')->sortable()->end();
+            ->make('Form', 'Form')->sortable()->end()
+            ->make('Stage.Title', 'Stage')->optional()->sortable('Stage.Sort')->end();
     }
 
     protected function defineFilters(): FilterCollection
@@ -111,7 +119,7 @@ class ReportsTest extends SapphireTest
 {
     protected $usesDatabase = true;
 
-    protected static $extra_dataobjects = [ReportsTestModel::class];
+    protected static $extra_dataobjects = [ReportsTestModel::class, ReportsTestStage::class];
 
     protected function setUp(): void
     {
@@ -531,6 +539,43 @@ class ReportsTest extends SapphireTest
         $this->assertSame(1, ReportImport::get()->filter('SourceKey', 'reports-people:returners')->count());
         $this->assertSame(['Data'], $this->controller()->ListReports()->column('Title'));
         $this->assertCount(5, $this->controller(['view' => 'returners'])->names(), 'old link: all records');
+    }
+
+    public function testGroupCountsByARelationAndByValue(): void
+    {
+        $open = ReportsTestStage::create(['Title' => 'Open', 'Sort' => 1]);
+        $open->write();
+        $done = ReportsTestStage::create(['Title' => 'Done', 'Sort' => 2]);
+        $done->write();
+        foreach (['Anna' => $open, 'Bert' => $done, 'Cleo' => $open, 'Dora' => $open] as $name => $stage) {
+            $record = ReportsTestModel::get()->find('Name', $name);
+            $record->StageID = $stage->ID;
+            $record->write();
+        }
+        $saved = SavedListView::create([
+            'ListKey' => 'reports-people', 'Title' => 'By stage', 'OwnerID' => Security::getCurrentUser()->ID,
+            'GroupBy' => 'Stage.Title', 'SortColumn' => 'Stage.Title', 'SortDir' => 'asc',
+        ]);
+        $saved->write();
+        $rows = $this->controller(['view' => 'saved-' . $saved->ID])->ItemRows();
+        $groups = array_values(array_filter(array_map(
+            fn ($row) => $row->GroupTitle !== null ? [$row->GroupTitle, $row->GroupCount] : null,
+            $rows->toArray()
+        )));
+        $this->assertContains(['Open', 3], $groups, 'counted although grouped by a relation');
+        $this->assertContains(['Done', 1], $groups);
+
+        // A value function: counted by reading the records, up to the limit
+        $controller = $this->controller();
+        $columns = ColumnCollection::create()->groupBy('Name', '–', fn ($record) => strlen($record->Name) > 3 ? 'long' : 'short');
+        $method = new \ReflectionMethod($controller, 'groupTitleCounts');
+        $this->assertSame(['long' => 5], $method->invoke($controller, $columns, ReportsTestModel::get()));
+        Config::modify()->set(ReportsTestController::class, 'group_count_limit', 3);
+        $this->assertNull($method->invoke($controller, $columns, ReportsTestModel::get()), 'above the limit');
+        $byStage = ColumnCollection::create()->groupBy('Stage.Title', 'none');
+        $counts = $method->invoke($controller, $byStage, ReportsTestModel::get());
+        ksort($counts);
+        $this->assertSame(['Done' => 1, 'Open' => 3, 'none' => 1], $counts, 'relations always');
     }
 
     public function testExportsBoundToAnImportedReport(): void
