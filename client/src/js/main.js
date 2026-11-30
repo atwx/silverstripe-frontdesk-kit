@@ -10,10 +10,15 @@ import {
     LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
     Settings, Circle, Ellipsis, ChevronsUpDown,
 } from 'lucide';
+import { initToasts, toast, toastSaved, toastsFromResponse } from './toasts.js';
 
 window.Alpine = Alpine;
 window.htmx = htmx;
 window.Chart = Chart;
+// Toasts for the app's own scripts (docs/toasts.md).
+window.fdkToast = toast;
+window.fdkToastSaved = toastSaved;
+window.fdkToastsFromResponse = toastsFromResponse;
 
 htmx.config.defaultSwapStyle = 'innerHTML';
 
@@ -393,13 +398,41 @@ function initFdkSelectAll(root = document) {
     });
 }
 
+// Chart colours may name the theme's colours ("var(--color-warning)"), so a
+// chart matches the icons and badges of the same thing and follows the theme.
+// The canvas does not know CSS variables: they become rgb() here, read back
+// from a painted pixel (theme colours are oklch(), which Chart.js cannot mix).
+const fdkCssVar = /^var\((--[\w-]+)\)$/;
+let fdkColorProbe = null;
+
+function fdkResolveColor(value) {
+    const match = typeof value === 'string' ? value.match(fdkCssVar) : null;
+    if (!match) return value;
+    const css = getComputedStyle(document.documentElement).getPropertyValue(match[1]).trim();
+    if (!css) return value;
+    fdkColorProbe ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    fdkColorProbe.clearRect(0, 0, 1, 1);
+    fdkColorProbe.fillStyle = css;
+    fdkColorProbe.fillRect(0, 0, 1, 1);
+    const [r, g, b] = fdkColorProbe.getImageData(0, 0, 1, 1).data;
+    return `rgb(${r}, ${g}, ${b})`;
+}
+
+function fdkResolveColors(node) {
+    if (Array.isArray(node)) return node.map(fdkResolveColors);
+    if (node && typeof node === 'object') {
+        return Object.fromEntries(Object.entries(node).map(([key, value]) => [key, fdkResolveColors(value)]));
+    }
+    return fdkResolveColor(node);
+}
+
 function initFdkCharts(root = document) {
     root.querySelectorAll('[data-fdk-chart]').forEach((canvas) => {
         if (canvas.__fdkChart) {
             canvas.__fdkChart.destroy();
         }
         try {
-            const config = JSON.parse(canvas.getAttribute('data-fdk-chart'));
+            const config = fdkResolveColors(JSON.parse(canvas.getAttribute('data-fdk-chart')));
             canvas.__fdkChart = new Chart(canvas, config);
         } catch (err) {
             console.error('fdk-chart: invalid config', err, canvas);
@@ -728,6 +761,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initFdkSelectAll();
     initFrontdeskTopbar();
     initFrontdeskFullscreen();
+    initToasts(document.getElementById('fdk-toasts'));
 });
 
 // ─── Bulk bar: selection, counter, "all matches", dialogs ───────────────────

@@ -68,6 +68,14 @@ If you need a custom wrapper — e.g. a filter dropdown alongside the chart — 
 
 Anything the init scanner finds via `[data-fdk-chart]` gets hydrated.
 
+## Theme Colours
+
+Any colour in the config may be a theme colour written as `var(--color-…)`,
+e.g. `'backgroundColor' => 'var(--color-warning)'`. The initialiser turns it
+into the colour the current theme gives it (light or dark), so a chart can use
+the same colours as the icons and badges of the same things. Only whole values
+are replaced; other strings stay as they are.
+
 ## Re-rendering on HTMX Swap
 
 The initialiser destroys the previous `Chart` instance before re-creating it, so swapping a canvas into the DOM via HTMX works out of the box. Each canvas tracks its instance on `canvas.__fdkChart`.

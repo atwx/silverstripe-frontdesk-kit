@@ -9,7 +9,7 @@
      $Tools + $ToolsOpen: collapsible "Administration" block near the bottom.
      $CurrentMember, $MemberName, $FooterExtra: footer avatar + member menu. --%>
 <nav class="fdk-sidebar flex flex-col h-full bg-base-100 border-r border-base-300" aria-label="<%t Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebar.NAVIGATION 'Navigation' %>">
-    <div class="shrink-0 flex items-center gap-2 pl-5 pr-3 pt-4 pb-2">
+    <div class="fdk-sidebar-head shrink-0 flex items-center gap-2 pl-5 pr-3 pt-4 pb-2">
         <% if $Switcher %>
             <% if $Icon %><a href="/" class="shrink-0 flex items-center" aria-label="<%t Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebar.HOME 'Home' %>">$Icon.RAW</a><% end_if %>
             <div class="flex-1 min-w-0">

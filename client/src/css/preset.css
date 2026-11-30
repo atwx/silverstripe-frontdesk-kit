@@ -513,6 +513,14 @@ details[open] > summary .fdk-chevron,
     }
 }
 
+/* The switcher in the sidebar's head names the current area: as large as an
+   app name next to the logo (18px, semibold, like friendlyboard's brand);
+   switchers further down (a section's) stay at the menu's size. */
+.fdk-sidebar-head .fdk-sidebar-switcher > summary {
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
 /* ── MobileBar (Includes/FrontdeskMobileBar) ──────────────────────────────── */
 @media (max-width: 1023.98px) {
     .fdk-mobilebar {
@@ -598,4 +606,119 @@ details[open] > summary .fdk-chevron,
     display: flex;
     align-items: center;
     padding: 0 1rem;
+}
+
+/* ── Toasts (Includes/FrontdeskToasts, js/toasts.js) ──────────────────────── */
+/* Fixed to the bottom right edge, above everything, without moving the page;
+   new ones push the older ones up. A bar along the lower edge runs down the
+   time a message has left (stops while hovered or focused); leaving, a message
+   fades and slides out, then its gap closes. */
+.fdk-toasts {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 2147483000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    width: min(24rem, calc(100vw - 2rem));
+    pointer-events: none;
+}
+
+.fdk-toast {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.5rem;
+    overflow: hidden;
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        height 0.2s ease 0.25s,
+        padding 0.2s ease 0.25s;
+}
+
+.fdk-toast-box {
+    position: relative;
+    overflow: hidden;
+    pointer-events: auto;
+    width: auto;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.5rem 0.625rem 1rem;
+}
+
+.fdk-toast-box > span {
+    flex: 1;
+    min-width: 0;
+}
+
+.fdk-toast-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background-color: var(--color-primary);
+    opacity: 0.6;
+    transform-origin: left center;
+    transition: opacity 0.2s ease;
+}
+
+.fdk-toast-paused .fdk-toast-progress {
+    opacity: 0.25;
+}
+
+/* Marked messages (FrontdeskToast::add(…, type: 'error' | 'info')): a
+   coloured edge on the left, the bar in the same colour. */
+.fdk-toast-error .fdk-toast-box,
+.fdk-toast-info .fdk-toast-box {
+    border-left-width: 4px;
+}
+
+.fdk-toast-error .fdk-toast-box {
+    border-left-color: var(--color-error);
+}
+
+.fdk-toast-error .fdk-toast-progress {
+    background-color: var(--color-error);
+}
+
+.fdk-toast-info .fdk-toast-box {
+    border-left-color: var(--color-info);
+}
+
+.fdk-toast-info .fdk-toast-progress {
+    background-color: var(--color-info);
+}
+
+.fdk-toast-enter {
+    opacity: 0;
+    transform: translateY(0.75rem);
+}
+
+.fdk-toast-leave {
+    opacity: 0;
+    transform: translateX(1.5rem) scale(0.96);
+    padding-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fdk-toast {
+        transition: opacity 0.25s ease;
+    }
+    .fdk-toast-enter,
+    .fdk-toast-leave {
+        transform: none;
+    }
+}
+
+/* Phones and tablets: above the MobileBar, where the page has one (not in
+   focus mode, which hides it). */
+@media (max-width: 1023.98px) {
+    :root:not(.fdk-focus) body:has(.fdk-mobilebar) .fdk-toasts {
+        bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
 }

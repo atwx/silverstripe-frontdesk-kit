@@ -48,6 +48,7 @@ See **[docs/quickstart.md](docs/quickstart.md)** for a step-by-step guide to set
 | [docs/avatar.md](docs/avatar.md) | Member avatar extension: uploaded image, Gravatar, initials fallback |
 | [docs/mobilebar.md](docs/mobilebar.md) | Bottom tab bar for phones/tablets |
 | [docs/statusbar.md](docs/statusbar.md) | Bottom status bar (scaffold for a future feature) |
+| [docs/toasts.md](docs/toasts.md) | Messages at the bottom right with countdown bar, undo/open buttons, HTMX trigger |
 | [docs/templates.md](docs/templates.md) | Overriding templates, HTMX partial rendering |
 | [docs/charts.md](docs/charts.md) | Declarative Chart.js rendering via `Chart` include |
 | [docs/frontend.md](docs/frontend.md) | Building CSS/JS, theming via CSS custom properties |

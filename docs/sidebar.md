@@ -130,7 +130,9 @@ and/or `ManageLink` are set) below it.
 
 As the sidebar's own header (`$Switcher`), it replaces `$Brand`'s text, but a
 small fixed `$Icon` (the app's own icon, linking home) still sits to its
-left — "top left, next to the icon" is exactly where the switcher goes:
+left — "top left, next to the icon" is exactly where the switcher goes. There
+its title is as large as an app name (18px, semibold, `.fdk-sidebar-head` in
+`preset.css`); a section's switcher keeps the menu's size:
 
 ```php
 $data = ArrayData::create([

@@ -1,5 +1,11 @@
 de:
   Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController:
+    TOAST_CREATED: '{type} „{title}“ angelegt.'
+    TOAST_CREATED_UNTITLED: '{type} angelegt.'
+    TOAST_SAVED: '{type} „{title}“ gespeichert.'
+    TOAST_SAVED_UNTITLED: '{type} gespeichert.'
+    TOAST_DELETED: '{type} „{title}“ gelöscht.'
+    TOAST_DELETED_UNTITLED: '{type} gelöscht.'
     EXPORTS_TITLE: 'Exporte: {list}'
     EXPORT_EDIT: 'Export bearbeiten'
     EXPORT_NEW: 'Export anlegen'
@@ -251,3 +257,8 @@ de:
   Atwx\SilverstripeFrontdeskKit\Model\SavedListView:
     PERMISSION_MANAGE: 'Geteilte Berichte anderer ändern und löschen'
     PERMISSION_MANAGE_HELP: 'Nur wirksam, wenn SavedListView.manage_permission auf diesen Code gesetzt ist.'
+  Atwx\SilverstripeFrontdeskKit\View\FrontdeskToast:
+    UNDO: 'Rückgängig'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskToasts:
+    SAVED: 'Gespeichert.'
+    CLOSE: 'Schließen'
