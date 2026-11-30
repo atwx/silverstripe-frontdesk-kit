@@ -262,3 +262,10 @@ de:
   Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskToasts:
     SAVED: 'Gespeichert.'
     CLOSE: 'Schließen'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskThemeToggle:
+    LABEL: 'Farben'
+    SYSTEM: 'Wie das System'
+    LIGHT: 'Hell'
+    DARK: 'Dunkel'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileHeader:
+    OPEN_MENU: 'Menü öffnen'

@@ -240,3 +240,10 @@ en:
   Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskToasts:
     SAVED: 'Saved.'
     CLOSE: 'Close'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskThemeToggle:
+    LABEL: 'Colours'
+    SYSTEM: 'Like the system'
+    LIGHT: 'Light'
+    DARK: 'Dark'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileHeader:
+    OPEN_MENU: 'Open menu'

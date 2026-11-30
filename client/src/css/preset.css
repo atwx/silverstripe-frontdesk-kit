@@ -439,6 +439,7 @@ details[open] > summary .fdk-chevron,
 /* .fdk-focus hides Sidebar, MobileBar and Statusbar — deliberately NEVER the
    Topbar, which stays visible in focus mode. */
 .fdk-focus .fdk-sidebar,
+.fdk-focus .fdk-mobile-header,
 .fdk-focus .fdk-mobilebar,
 .fdk-focus .fdk-statusbar {
     display: none;

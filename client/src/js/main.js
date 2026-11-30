@@ -11,6 +11,7 @@ import {
     Settings, Circle, Ellipsis, ChevronsUpDown,
 } from 'lucide';
 import { initToasts, toast, toastSaved, toastsFromResponse } from './toasts.js';
+import { initTheme, setTheme } from './theme.js';
 
 window.Alpine = Alpine;
 window.htmx = htmx;
@@ -19,6 +20,8 @@ window.Chart = Chart;
 window.fdkToast = toast;
 window.fdkToastSaved = toastSaved;
 window.fdkToastsFromResponse = toastsFromResponse;
+// Light/dark for the app's own scripts (docs/theme.md).
+window.fdkSetTheme = setTheme;
 
 htmx.config.defaultSwapStyle = 'innerHTML';
 
@@ -762,6 +765,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initFrontdeskTopbar();
     initFrontdeskFullscreen();
     initToasts(document.getElementById('fdk-toasts'));
+    initTheme();
 });
 
 // ─── Bulk bar: selection, counter, "all matches", dialogs ───────────────────
