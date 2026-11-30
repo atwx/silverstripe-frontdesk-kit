@@ -7,6 +7,8 @@ import {
     Phone, Mail, School, Calendar, CalendarDays, Bell, SquareCheck, Square, MessageSquare, MessageCircle, Users, User,
     AlarmClock, Pin, Reply, Undo2, Star, Paperclip, ListTodo, Inbox, Clock, Tag, Info, TriangleAlert, CircleCheck,
     StickyNote, Plus, Filter, House, Building2, GraduationCap, Plane, Euro, Handshake, Briefcase, Flag, Check, Search,
+    LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
+    Settings, Circle, Ellipsis,
 } from 'lucide';
 
 window.Alpine = Alpine;
@@ -69,6 +71,10 @@ const fdkIcons = {
     Phone, Mail, School, Calendar, CalendarDays, Bell, SquareCheck, Square, MessageSquare, MessageCircle, Users, User,
     AlarmClock, Pin, Reply, Undo2, Star, Paperclip, ListTodo, Inbox, Clock, Tag, Info, TriangleAlert, CircleCheck,
     StickyNote, Plus, Filter, House, Building2, GraduationCap, Plane, Euro, Handshake, Briefcase, Flag, Check, Search,
+    // Sidebar/topbar/mobilebar icon mapping (overview/games, games, statistics, signals, rounds, achievements,
+    // languages, wiki, players, leaderboards, playspace, playspaces, members, admin users, settings, project bullet).
+    LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
+    Settings, Circle, Ellipsis,
     ...(window.fdkExtraIcons || {}),
 };
 window.fdkIcons = fdkIcons;
@@ -165,6 +171,100 @@ document.addEventListener('keydown', (e) => {
     fdkCloseNavGroups();
     if (open) open.querySelector('summary').focus();
 });
+
+// ─── Topbar ([data-topbar], Includes/FrontdeskTopbar) ───────────────────────
+// Opens/closes the search panel below the topbar (one at a time; a click
+// outside or Escape closes it); a ResizeObserver exposes the topbar's height
+// as --fdk-bar (the dynamic counterpart of the static --fdk-topbar layout var,
+// e.g. for a sticky element positioned right below the topbar).
+
+function fdkCloseTopbarPanels(bar, except, keepFiltering = false) {
+    bar.querySelectorAll('[data-topbar-panel]').forEach((panel) => {
+        if (panel === except || panel.hidden) return;
+        if (keepFiltering && panel.querySelector('[data-topbar-filter]')?.value) return;
+        fdkSetTopbarPanel(bar, panel, false);
+    });
+}
+
+function fdkSetTopbarPanel(bar, panel, open, focusToggle = false) {
+    const toggle = bar.querySelector(`[data-topbar-toggle="${panel.dataset.topbarPanel}"]`);
+    panel.hidden = !open;
+    toggle?.setAttribute('aria-expanded', String(open));
+    if (open) {
+        panel.querySelector('input:not([type="hidden"]), select')?.focus();
+    } else if (focusToggle) {
+        toggle?.focus();
+    }
+}
+
+function initFrontdeskTopbar() {
+    const bar = document.querySelector('[data-topbar]');
+    if (!bar || bar.__fdkTopbar) return;
+    bar.__fdkTopbar = true;
+
+    if ('ResizeObserver' in window) {
+        new ResizeObserver(() => {
+            document.documentElement.style.setProperty('--fdk-bar', bar.offsetHeight + 'px');
+        }).observe(bar);
+    }
+
+    document.addEventListener('click', (event) => {
+        const toggle = event.target.closest('[data-topbar-toggle]');
+        if (toggle && bar.contains(toggle)) {
+            const panel = bar.querySelector(`[data-topbar-panel="${toggle.dataset.topbarToggle}"]`);
+            if (panel) {
+                const open = panel.hidden;
+                fdkCloseTopbarPanels(bar, panel);
+                fdkSetTopbarPanel(bar, panel, open);
+            }
+            return;
+        }
+        if (!bar.contains(event.target)) fdkCloseTopbarPanels(bar, null, true);
+    });
+
+    document.addEventListener('keydown', (event) => {
+        const input = event.target.closest?.('[data-topbar-filter]');
+        if (event.key !== 'Escape' || !input) return;
+        if (input.value) {
+            input.value = '';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        } else {
+            fdkSetTopbarPanel(bar, input.closest('[data-topbar-panel]'), false, true);
+        }
+        event.stopPropagation();
+    });
+}
+
+// ─── Fullscreen toggle ([data-fullscreen-toggle], Includes/FrontdeskFullscreenButton) ──
+// Toggles .fdk-focus on <html> (hides Sidebar/MobileBar/Statusbar via CSS,
+// never the Topbar) and, where supported, the browser's Fullscreen API. A
+// failed/unavailable Fullscreen API call (common on iOS Safari) must not
+// block the CSS-only toggle.
+
+function fdkSetFocusMode(button, on) {
+    document.documentElement.classList.toggle('fdk-focus', on);
+    button.setAttribute('aria-pressed', String(on));
+    button.title = on ? button.dataset.labelOff : button.dataset.labelOn;
+    button.setAttribute('aria-label', on ? button.dataset.labelOff : button.dataset.labelOn);
+}
+
+function initFrontdeskFullscreen() {
+    document.addEventListener('click', (event) => {
+        const button = event.target instanceof Element ? event.target.closest('[data-fullscreen-toggle]') : null;
+        if (!button) return;
+        const on = button.getAttribute('aria-pressed') !== 'true';
+        fdkSetFocusMode(button, on);
+        try {
+            if (on && document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (!on && document.exitFullscreen && document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+        } catch (e) {
+            // Fullscreen API unsupported/denied: the CSS-only toggle above already ran.
+        }
+    });
+}
 
 // ─── Row action menus in scrolling tables ───────────────────────────────────
 // Wide tables scroll horizontally inside .fdk-table-wrapper, which would clip
@@ -626,6 +726,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initFdkCheckboxTrees();
     initFdkToggleAll();
     initFdkSelectAll();
+    initFrontdeskTopbar();
+    initFrontdeskFullscreen();
 });
 
 // ─── Bulk bar: selection, counter, "all matches", dialogs ───────────────────

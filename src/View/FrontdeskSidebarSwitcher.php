@@ -1,0 +1,61 @@
+<?php
+
+namespace Atwx\SilverstripeFrontdeskKit\View;
+
+/**
+ * The standard "current area, switchable" component of Includes/FrontdeskSidebar:
+ * a big-button dropdown showing the current area (tenant, space, playspace,
+ * game, …) with an optional icon, its options (searchable from RecordSwitcher's
+ * searchable_from on), and a footer with an "add" link (withAddLink(), e.g.
+ * "New playspace") and/or a "manage" link (withManageLink(), e.g. "Manage
+ * playspaces"). Used both as the sidebar's header (replacing $Brand) and as a
+ * section's own switcher.
+ */
+class FrontdeskSidebarSwitcher extends RecordSwitcher
+{
+    private ?string $icon = null;
+
+    private ?string $manageLink = null;
+
+    private string $manageTitle = '';
+
+    /**
+     * Lucide icon shown next to the current title in the trigger button.
+     *
+     * Named withIcon() (not icon(), which the spec's naming scheme would
+     * suggest) because PHP method names are case-insensitive: icon() and the
+     * getter Icon() cannot both be declared. withIcon() also matches the
+     * withAddLink()/withManageLink() naming of the other optional slots.
+     */
+    public function withIcon(string $icon): static
+    {
+        $this->icon = $icon;
+        return $this;
+    }
+
+    public function Icon(): ?string
+    {
+        return $this->icon;
+    }
+
+    /**
+     * A second footer link, distinct from the inherited AddLink (e.g. "New
+     * playspace" via withAddLink() and "Manage playspaces" via this).
+     */
+    public function withManageLink(string $link, string $title): static
+    {
+        $this->manageLink = $link;
+        $this->manageTitle = $title;
+        return $this;
+    }
+
+    public function ManageLink(): ?string
+    {
+        return $this->manageLink;
+    }
+
+    public function ManageTitle(): string
+    {
+        return $this->manageTitle;
+    }
+}

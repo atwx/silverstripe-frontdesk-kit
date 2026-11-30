@@ -1,0 +1,161 @@
+# Sidebar
+
+`Includes/FrontdeskSidebar` is the kit's vertical navigation: a fixed-width
+shell with a scrollable middle section and a fixed header/footer, meant to
+replace the ad-hoc sidebars that consuming apps (friendlyboard, friendlyplay, …)
+currently build themselves.
+
+```html
+<% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebar %>
+```
+
+A project's controller builds the variables the template reads (there is no
+config-driven convention like `FrontdeskNavigation`'s, since every app's areas
+are too different for one shape to fit): `$Brand`, `$Switcher`, `$Sections`,
+`$Tools`, `$ToolsOpen`, `$CurrentMember`, `$MemberName`, `$FooterExtra`.
+
+## Entries: `FrontdeskSidebarEntries::entries()`
+
+`Navigation\FrontdeskSidebarEntries::entries(array $rows, ?string $url = null)`
+turns a plain array of rows into the `ArrayList` the sidebar (and the mobile
+bar, see [mobilebar.md](mobilebar.md)) render. Each row:
+
+```php
+use Atwx\SilverstripeFrontdeskKit\Navigation\FrontdeskSidebarEntries;
+
+$items = FrontdeskSidebarEntries::entries([
+    ['icon' => 'layout-grid', 'title' => 'Overview', 'link' => 'overview'],
+    ['icon' => 'box', 'title' => 'Games', 'link' => 'games',
+        'controller' => 'App\\Controllers\\GameController', 'count' => 12],
+    ['icon' => 'trophy', 'title' => 'Leaderboards', 'link' => 'leaderboards',
+        'permission' => 'FDK_LEADERBOARDS_VIEW', 'alert' => 3],
+]);
+```
+
+- `icon`: Lucide icon name (kebab case).
+- `controller` / `permission`: same gating as `FrontdeskNavigation`'s entries
+  (controller's `canView()`, permission code or list, any of them).
+- `count` / `alert`: shorthands for one indicator each (`count` → a muted
+  `plain` indicator, `alert` → a red `error` indicator); the full form:
+
+```php
+['icon' => 'box', 'title' => 'Games', 'link' => 'games',
+    'indicators' => [['value' => '3', 'variant' => 'error'], ['value' => '12', 'variant' => 'plain']]],
+```
+
+`variant` is a DaisyUI color token (`primary`, `secondary`, `accent`,
+`neutral`, `error`, `warning`, `success`, `info`) or `plain` (muted text
+instead of a pill). A row can combine `count`, `alert` and `indicators`; all of
+it is normalised into one `Indicators` list, rendered in order.
+
+Active-matching is the same rule as `FrontdeskNavigation`'s: `$url === $link`
+or `$url` starts with `$link . '/'`. `$url` defaults to the current request's
+URL if not given.
+
+## Sections
+
+`$Sections` is an `ArrayList` of `ArrayData{Title, Link, Switcher, Items}`. A
+section without `Title` renders as a plain flat list; with `Title` it renders
+as a group header (a link if `Link` is set too) above its items, e.g.:
+
+```php
+$sections = ArrayList::create([
+    ArrayData::create(['Title' => null, 'Items' => $mainItems]),
+    ArrayData::create(['Title' => 'Pinned', 'Link' => 'pinned', 'Items' => $pinnedItems]),
+]);
+```
+
+A section's own `Switcher` (optional, see below) is rendered above its items —
+e.g. a "current playspace" switcher sitting above that playspace's own nav
+items, nested one level below the sidebar's own primary switcher.
+
+## The area switcher: `FrontdeskSidebarSwitcher`
+
+`View\FrontdeskSidebarSwitcher extends RecordSwitcher` (see
+[record-pages.md](record-pages.md) for the base class's `option()`/`searchable()`/
+`withAddLink()`) and is **the standard pattern for any "current area,
+switchable" control** across the friendly apps: a tenant switcher, a space
+switcher, a playspace switcher, a game switcher are all meant to become
+instances of this one component (migrating the existing apps onto it is a
+separate, later task — this is only the kit-side building block).
+
+```php
+use Atwx\SilverstripeFrontdeskKit\View\FrontdeskSidebarSwitcher;
+
+$switcher = FrontdeskSidebarSwitcher::create()
+    ->withIcon('box')
+    ->option('Alpha playspace', 'playspace/1', true)
+    ->option('Beta playspace', 'playspace/2')
+    ->withAddLink('playspace/new', 'New playspace')
+    ->withManageLink('playspaces', 'Manage playspaces');
+```
+
+- `withIcon()` / `Icon()`: optional Lucide icon next to the current title in
+  the trigger button. (Named `withIcon()`, not `icon()`, because PHP method
+  names are case-insensitive — a setter `icon()` and the getter `Icon()`
+  cannot both exist; `withIcon()` also matches `withAddLink()`/`withManageLink()`.)
+- `withAddLink()` (inherited): e.g. "New playspace".
+- `withManageLink()` / `ManageLink()` / `ManageTitle()`: a second, distinct
+  footer link, e.g. "Manage playspaces" / "All playspaces".
+
+Rendered as a full-width ghost button `[Icon] CurrentTitle [Chevron]`, opening
+a dropdown with a search box (reusing `data-fdk-switcher-search`, the same
+behaviour `RecordSwitcherMenu` uses) once there are enough options, else a
+plain option list, else just the static title; a footer section (if `AddLink`
+and/or `ManageLink` are set) below it.
+
+As the sidebar's own header (`$Switcher`), it replaces `$Brand` entirely:
+
+```php
+$data = ArrayData::create([
+    'Switcher' => $switcher,     // replaces Brand
+    // 'Brand' => '<a href="/" class="…">…</a>',  // used instead, if Switcher is not set
+    'Sections' => $sections,
+    …
+]);
+```
+
+## Administration tools
+
+`$Tools` (same entry shape as `Items`) + `$ToolsOpen` (bool) render a
+collapsible "Administration" block inside the footer's member menu, open by
+default when `$ToolsOpen` is true:
+
+```php
+$data->Tools = FrontdeskSidebarEntries::entries([
+    ['icon' => 'settings', 'title' => 'Settings', 'link' => 'site-config', 'permission' => 'ADMIN'],
+], $url);
+$data->ToolsOpen = str_starts_with($url, 'site-config');
+```
+
+## Footer: avatar and member menu
+
+`$CurrentMember`, `$MemberName` and `$FooterExtra` (raw HTML, extra `<li>`
+rows) build the footer dropdown: avatar (`Includes/FrontdeskAvatar`, see
+[avatar.md](avatar.md)) + member name, opening to "Administration" (if
+`$Tools`), Profile, My settings, `$FooterExtra`, Log out.
+
+## Width
+
+The sidebar's width lives in one place: the CSS custom property
+`--fdk-sidebar-width` (default `16rem`), set on `.fdk-sidebar` itself.
+Anything else that needs to account for the sidebar's width (e.g. a fixed
+element positioned next to it) reads the same variable instead of a
+hardcoded value appearing in two places:
+
+```css
+@media (min-width: 1024px) {
+    .app-offline-pill { left: calc(var(--fdk-sidebar-width) + 1rem); }
+}
+```
+
+The `<nav class="fdk-sidebar …">` itself is plain markup, compatible with
+DaisyUI's `drawer`/`drawer-side` pattern for the mobile toggle — the kit does
+not prescribe how a project opens/closes it below `lg`.
+
+## Overriding
+
+`Includes/FrontdeskSidebar`, `Includes/FrontdeskSidebarEntry` and
+`Includes/FrontdeskSidebarSwitcher` are templates like any other; a project
+overrides them the same way as `Includes/FrontdeskHeader`
+(see [navigation.md](navigation.md)).

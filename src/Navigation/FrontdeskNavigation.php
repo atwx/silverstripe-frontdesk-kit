@@ -3,11 +3,9 @@
 namespace Atwx\SilverstripeFrontdeskKit\Navigation;
 
 use Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController;
-use SilverStripe\Control\Controller;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Model\ArrayData;
 use SilverStripe\Model\List\ArrayList;
-use SilverStripe\Security\Permission;
 use SilverStripe\Security\Security;
 
 /**
@@ -94,7 +92,7 @@ class FrontdeskNavigation
         }
         $url ??= $this->currentURL();
         foreach ($entries as $entry) {
-            if (!is_array($entry) || !$this->allowed($entry)) {
+            if (!is_array($entry) || !NavigationEntries::allowed($entry)) {
                 continue;
             }
             if (isset($entry['children'])) {
@@ -111,8 +109,8 @@ class FrontdeskNavigation
                 'Link' => $link,
                 'Active' => $this->isActive($entry, $segment, $link, $url),
                 'External' => (bool) preg_match('#^[a-z][a-z0-9+.-]*://#i', $link),
-                'Badge' => $this->badge($entry['badge'] ?? null),
-                'BadgeSecondary' => $this->badge($entry['badge_secondary'] ?? null),
+                'Badge' => NavigationEntries::badge($entry['badge'] ?? null),
+                'BadgeSecondary' => NavigationEntries::badge($entry['badge_secondary'] ?? null),
                 'Icon' => (string) ($entry['icon'] ?? ''),
                 'IconOnly' => !empty($entry['icon_only']) && !empty($entry['icon']),
                 'OpenSearch' => !empty($entry['open_search']),
@@ -139,7 +137,7 @@ class FrontdeskNavigation
         if (!$items->count()) {
             return null;
         }
-        $badge = $this->badge($entry['badge'] ?? null);
+        $badge = NavigationEntries::badge($entry['badge'] ?? null);
         if ($badge === '') {
             $sum = 0;
             foreach ($items as $item) {
@@ -153,30 +151,12 @@ class FrontdeskNavigation
             'Active' => (bool) $items->find('Active', true),
             'External' => false,
             'Badge' => $badge,
-            'BadgeSecondary' => $this->badge($entry['badge_secondary'] ?? null),
+            'BadgeSecondary' => NavigationEntries::badge($entry['badge_secondary'] ?? null),
             'Icon' => (string) ($entry['icon'] ?? ''),
             'IconOnly' => !empty($entry['icon_only']) && !empty($entry['icon']),
             'AlignEnd' => ($entry['align'] ?? '') === 'end',
             'Children' => $items,
         ]);
-    }
-
-    /**
-     * @param array<string, mixed> $entry
-     */
-    private function allowed(array $entry): bool
-    {
-        $class = $entry['controller'] ?? null;
-        if ($class) {
-            if (!is_string($class) || !class_exists($class) || !singleton($class)->canView()) {
-                return false;
-            }
-        }
-        $codes = $entry['permission'] ?? null;
-        if ($codes) {
-            return Permission::check(array_values((array) $codes), 'any');
-        }
-        return true;
     }
 
     /**
@@ -188,27 +168,14 @@ class FrontdeskNavigation
         if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $link) && $segment === '') {
             return false;
         }
-        if ($path !== '' && ($url === $path || str_starts_with($url, $path . '/'))) {
+        if (NavigationEntries::isActive($url, $path)) {
             return true;
         }
         return !empty($entry['default']) && $url === '';
     }
 
-    private function badge(mixed $callable): string
-    {
-        if (is_string($callable) && str_contains($callable, '::')) {
-            $callable = explode('::', $callable, 2);
-        }
-        if (!is_callable($callable)) {
-            return '';
-        }
-        $value = $callable();
-        return $value === null || $value === 0 || $value === '0' || $value === false ? '' : (string) $value;
-    }
-
     private function currentURL(): string
     {
-        $request = Controller::curr()?->getRequest();
-        return $request ? trim((string) $request->getURL(), '/') : '';
+        return NavigationEntries::currentURL();
     }
 }

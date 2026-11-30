@@ -43,6 +43,11 @@ See **[docs/quickstart.md](docs/quickstart.md)** for a step-by-step guide to set
 | [docs/files.md](docs/files.md) | File uploads into has_one File relations, protected storage and download |
 | [docs/catalogs.md](docs/catalogs.md) | Catalogs maintained by admins: single and multiple choice, inactive entries, filters, import |
 | [docs/navigation.md](docs/navigation.md) | Header with burger menu, badges and secondary navigation; login, MFA and error pages; phones |
+| [docs/sidebar.md](docs/sidebar.md) | Vertical navigation shell, generic indicators, the standard area switcher, tools and footer |
+| [docs/topbar.md](docs/topbar.md) | Sticky title/view-switch/search bar, fullscreen focus mode |
+| [docs/avatar.md](docs/avatar.md) | Member avatar extension: uploaded image, Gravatar, initials fallback |
+| [docs/mobilebar.md](docs/mobilebar.md) | Bottom tab bar for phones/tablets |
+| [docs/statusbar.md](docs/statusbar.md) | Bottom status bar (scaffold for a future feature) |
 | [docs/templates.md](docs/templates.md) | Overriding templates, HTMX partial rendering |
 | [docs/charts.md](docs/charts.md) | Declarative Chart.js rendering via `Chart` include |
 | [docs/frontend.md](docs/frontend.md) | Building CSS/JS, theming via CSS custom properties |
