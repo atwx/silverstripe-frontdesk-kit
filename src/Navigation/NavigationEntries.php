@@ -14,6 +14,21 @@ use SilverStripe\Security\Permission;
  */
 class NavigationEntries
 {
+    public const ICON_COLORS = [
+        'primary', 'secondary', 'accent', 'neutral', 'error', 'warning', 'success', 'info',
+    ];
+
+    public const DEFAULT_ICON_COLOR = 'base-content/60';
+
+    /**
+     * A DaisyUI color token for an entry's own icon (see FrontdeskSidebarEntries,
+     * FrontdeskSidebarSwitcher), falling back to muted for an unset/unknown one.
+     */
+    public static function iconColor(?string $color): string
+    {
+        return $color !== null && in_array($color, self::ICON_COLORS, true) ? $color : self::DEFAULT_ICON_COLOR;
+    }
+
     /**
      * Whether $url is on $link: the same page, or below it
      * ("followups" matches "followups/view/3"). Empty $link never matches.

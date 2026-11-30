@@ -1,5 +1,8 @@
 <%-- The kit's sidebar navigation: a fixed-width shell with a scrollable middle
      section and a fixed header/footer. See docs/sidebar.md.
+     $Icon: HTML slot, a small fixed app icon (links home), shown to the left
+       of $Switcher when a Switcher is set — the switcher replaces $Brand's
+       text, not the app's own icon.
      $Brand: HTML slot, shown only if $Switcher is not set (plain logo+appname).
      $Switcher: optional FrontdeskSidebarSwitcher, replaces $Brand in the header.
      $Sections: ArrayList of ArrayData{Title, Link, Switcher, Items}.
@@ -8,7 +11,10 @@
 <nav class="fdk-sidebar flex flex-col h-full bg-base-100 border-r border-base-300" aria-label="<%t Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebar.NAVIGATION 'Navigation' %>">
     <div class="shrink-0 flex items-center gap-2 pl-5 pr-3 pt-4 pb-2">
         <% if $Switcher %>
-            <% with $Switcher %><% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebarSwitcher %><% end_with %>
+            <% if $Icon %><a href="/" class="shrink-0 flex items-center" aria-label="<%t Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebar.HOME 'Home' %>">$Icon.RAW</a><% end_if %>
+            <div class="flex-1 min-w-0">
+                <% with $Switcher %><% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebarSwitcher %><% end_with %>
+            </div>
         <% else_if $Brand %>
             $Brand.RAW
         <% end_if %>

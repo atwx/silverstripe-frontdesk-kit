@@ -11,8 +11,9 @@ currently build themselves.
 
 A project's controller builds the variables the template reads (there is no
 config-driven convention like `FrontdeskNavigation`'s, since every app's areas
-are too different for one shape to fit): `$Brand`, `$Switcher`, `$Sections`,
-`$Tools`, `$ToolsOpen`, `$CurrentMember`, `$MemberName`, `$FooterExtra`.
+are too different for one shape to fit): `$Icon`, `$Brand`, `$Switcher`,
+`$Sections`, `$Tools`, `$ToolsOpen`, `$CurrentMember`, `$MemberName`,
+`$FooterExtra`.
 
 ## Entries: `FrontdeskSidebarEntries::entries()`
 
@@ -33,6 +34,15 @@ $items = FrontdeskSidebarEntries::entries([
 ```
 
 - `icon`: Lucide icon name (kebab case).
+- `icon_color`: optional DaisyUI color token (`primary`, `secondary`, `accent`,
+  `neutral`, `error`, `warning`, `success`, `info`) for that entry's icon —
+  e.g. a distinct, recognisable colour per area, like friendlyboard's sidebar.
+  Unset (or any other value) falls back to muted (`base-content/60`):
+
+```php
+['icon' => 'gamepad-2', 'title' => 'Games', 'link' => 'games', 'icon_color' => 'primary'],
+```
+
 - `controller` / `permission`: same gating as `FrontdeskNavigation`'s entries
   (controller's `canView()`, permission code or list, any of them).
 - `count` / `alert`: shorthands for one indicator each (`count` → a muted
@@ -51,6 +61,18 @@ it is normalised into one `Indicators` list, rendered in order.
 Active-matching is the same rule as `FrontdeskNavigation`'s: `$url === $link`
 or `$url` starts with `$link . '/'`. `$url` defaults to the current request's
 URL if not given.
+
+### External links
+
+`external: true` marks an entry as leaving the app (e.g. a wiki hosted
+elsewhere): it opens in a new tab (`target="_blank" rel="noopener"`) and shows
+a small, muted external-link icon after the title — in both
+`Includes/FrontdeskSidebarEntry` and `Includes/FrontdeskMobileBarTab`, since
+they share the same entry shape:
+
+```php
+['icon' => 'book-open', 'title' => 'Wiki', 'link' => '/wiki', 'external' => true],
+```
 
 ## Sections
 
@@ -94,6 +116,8 @@ $switcher = FrontdeskSidebarSwitcher::create()
   the trigger button. (Named `withIcon()`, not `icon()`, because PHP method
   names are case-insensitive — a setter `icon()` and the getter `Icon()`
   cannot both exist; `withIcon()` also matches `withAddLink()`/`withManageLink()`.)
+- `withIconColor()` / `IconColor()`: the same `icon_color` DaisyUI token as
+  `FrontdeskSidebarEntries` (see above); unset/unknown falls back to muted.
 - `withAddLink()` (inherited): e.g. "New playspace".
 - `withManageLink()` / `ManageLink()` / `ManageTitle()`: a second, distinct
   footer link, e.g. "Manage playspaces" / "All playspaces".
@@ -104,12 +128,15 @@ behaviour `RecordSwitcherMenu` uses) once there are enough options, else a
 plain option list, else just the static title; a footer section (if `AddLink`
 and/or `ManageLink` are set) below it.
 
-As the sidebar's own header (`$Switcher`), it replaces `$Brand` entirely:
+As the sidebar's own header (`$Switcher`), it replaces `$Brand`'s text, but a
+small fixed `$Icon` (the app's own icon, linking home) still sits to its
+left — "top left, next to the icon" is exactly where the switcher goes:
 
 ```php
 $data = ArrayData::create([
-    'Switcher' => $switcher,     // replaces Brand
-    // 'Brand' => '<a href="/" class="…">…</a>',  // used instead, if Switcher is not set
+    'Icon' => '<img src="/icons/icon.svg" alt="" class="h-7 w-7 shrink-0">',
+    'Switcher' => $switcher,     // replaces Brand's text, not Icon
+    // 'Brand' => '<a href="/" class="…">…</a>',  // used instead (full logo+text), if Switcher is not set
     'Sections' => $sections,
     …
 ]);

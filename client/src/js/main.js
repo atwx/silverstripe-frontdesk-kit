@@ -8,7 +8,7 @@ import {
     AlarmClock, Pin, Reply, Undo2, Star, Paperclip, ListTodo, Inbox, Clock, Tag, Info, TriangleAlert, CircleCheck,
     StickyNote, Plus, Filter, House, Building2, GraduationCap, Plane, Euro, Handshake, Briefcase, Flag, Check, Search,
     LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
-    Settings, Circle, Ellipsis,
+    Settings, Circle, Ellipsis, ChevronsUpDown,
 } from 'lucide';
 
 window.Alpine = Alpine;
@@ -74,7 +74,7 @@ const fdkIcons = {
     // Sidebar/topbar/mobilebar icon mapping (overview/games, games, statistics, signals, rounds, achievements,
     // languages, wiki, players, leaderboards, playspace, playspaces, members, admin users, settings, project bullet).
     LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
-    Settings, Circle, Ellipsis,
+    Settings, Circle, Ellipsis, ChevronsUpDown,
     ...(window.fdkExtraIcons || {}),
 };
 window.fdkIcons = fdkIcons;

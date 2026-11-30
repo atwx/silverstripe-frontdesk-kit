@@ -2,6 +2,8 @@
 
 namespace Atwx\SilverstripeFrontdeskKit\View;
 
+use Atwx\SilverstripeFrontdeskKit\Navigation\NavigationEntries;
+
 /**
  * The standard "current area, switchable" component of Includes/FrontdeskSidebar:
  * a big-button dropdown showing the current area (tenant, space, playspace,
@@ -14,6 +16,8 @@ namespace Atwx\SilverstripeFrontdeskKit\View;
 class FrontdeskSidebarSwitcher extends RecordSwitcher
 {
     private ?string $icon = null;
+
+    private ?string $iconColor = null;
 
     private ?string $manageLink = null;
 
@@ -36,6 +40,21 @@ class FrontdeskSidebarSwitcher extends RecordSwitcher
     public function Icon(): ?string
     {
         return $this->icon;
+    }
+
+    /**
+     * DaisyUI color token for the trigger button's icon (see
+     * FrontdeskSidebarEntries' icon_color); unset/unknown falls back to muted.
+     */
+    public function withIconColor(string $color): static
+    {
+        $this->iconColor = $color;
+        return $this;
+    }
+
+    public function IconColor(): string
+    {
+        return NavigationEntries::iconColor($this->iconColor);
     }
 
     /**

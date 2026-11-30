@@ -24,6 +24,14 @@ use SilverStripe\Model\List\ArrayList;
  *   - count: optional shorthand for one 'plain' indicator
  *   - alert: optional shorthand for one 'error' indicator
  *     (count/alert/indicators can be combined; all become one Indicators list)
+ *   - icon_color: optional, a DaisyUI color token ('primary', 'secondary',
+ *     'accent', 'neutral', 'error', 'warning', 'success', 'info') for the
+ *     entry's own icon (e.g. a recognisable colour per area, like
+ *     friendlyboard's sidebar); defaults to muted ('base-content/60') like an
+ *     unset one always rendered before
+ *   - external: optional bool; opens in a new tab (target="_blank") and shows
+ *     an external-link icon after the title, so it is clear before clicking
+ *     that the entry leaves the app (e.g. a wiki hosted elsewhere)
  */
 class FrontdeskSidebarEntries
 {
@@ -42,10 +50,12 @@ class FrontdeskSidebarEntries
             $link = (string) ($row['link'] ?? '');
             $entries->push(ArrayData::create([
                 'Icon' => (string) ($row['icon'] ?? ''),
+                'IconColor' => NavigationEntries::iconColor($row['icon_color'] ?? null),
                 'Title' => (string) ($row['title'] ?? ''),
                 'Link' => $link,
                 'Active' => NavigationEntries::isActive($url, $link),
                 'Indicators' => static::indicators($row),
+                'External' => (bool) ($row['external'] ?? false),
             ]));
         }
         return $entries;

@@ -2,12 +2,15 @@
      ($Switcher, replacing $Brand) or a section's own switcher. A details/summary
      dropdown (like RecordSwitcherMenu's compact variant) so data-fdk-switcher-search
      (main.js) resets and focuses the search box on open, and Enter/Escape work
-     the same way. See src/View/FrontdeskSidebarSwitcher.php and docs/sidebar.md. --%>
+     the same way. Ends in "chevrons-up-down" rather than the shared Chevron
+     include — a distinct "switch between areas" affordance, not a plain
+     expand/collapse indicator. See src/View/FrontdeskSidebarSwitcher.php and
+     docs/sidebar.md. --%>
 <details class="dropdown fdk-sidebar-switcher w-full"<% if $Options.Count > 1 && $IsSearchable %> data-fdk-switcher-search<% end_if %>>
     <summary class="btn btn-ghost w-full justify-start gap-2 font-normal">
-        <% if $Icon %><i data-lucide="$Icon" class="fdk-icon" aria-hidden="true"></i><% end_if %>
+        <% if $Icon %><i data-lucide="$Icon" class="fdk-icon text-$IconColor" aria-hidden="true"></i><% end_if %>
         <span class="flex-1 min-w-0 truncate text-left">$ActiveTitle</span>
-        <% include Atwx\\SilverstripeFrontdeskKit\\Includes\\Chevron %>
+        <i data-lucide="chevrons-up-down" class="fdk-icon text-base-content/50" aria-hidden="true"></i>
     </summary>
     <div class="dropdown-content bg-base-100 border border-base-300 rounded-box shadow-lg z-50 w-full min-w-64 p-2">
         <% if $Options.Count > 1 && $IsSearchable %>

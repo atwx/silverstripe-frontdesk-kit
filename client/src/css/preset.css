@@ -34,6 +34,14 @@
    `textarea` that appear nowhere else are still generated. */
 @source "../../../src/**/*.php";
 
+/* Sidebar/MobileBar icon_color and Indicators variant (FrontdeskSidebarEntries,
+   FrontdeskSidebarSwitcher) build their class names from a server-side DaisyUI
+   token at runtime (`text-$IconColor`, `badge-$Variant`): content scanning only
+   ever sees the literal "text-$IconColor"/"badge-$Variant" in the .ss source,
+   never the actual values, so without this every token that is not ALSO used
+   literally somewhere else would silently generate no CSS at all. */
+@source inline("{text,badge}-{primary,secondary,accent,neutral,error,warning,success,info}");
+
 /* treeselectjs styles for the fdk checkbox-tree component */
 @import "./treeselectjs.css";
 
@@ -369,6 +377,14 @@ details[open] > summary .fdk-chevron,
     width: 1.125rem;
     height: 1.125rem;
     flex-shrink: 0;
+}
+
+/* The small external-link marker after an entry's title (see
+   Includes/FrontdeskSidebarEntry, FrontdeskMobileBarTab): a hint, not an area
+   icon, so it stays small and muted regardless of the entry's own IconColor. */
+.fdk-icon-external {
+    width: 0.8125rem;
+    height: 0.8125rem;
 }
 
 .fdk-sidebar .menu :where(li > a).menu-active {
