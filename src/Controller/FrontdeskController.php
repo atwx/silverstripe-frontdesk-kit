@@ -131,6 +131,14 @@ class FrontdeskController extends Controller implements PermissionProvider
     private static string $list_views_style = 'select';
 
     /**
+     * Grouped lists (ColumnCollection::groupBy(), ListView::groupBy()) not
+     * grouped by a database field count their groups by reading the records,
+     * up to this many (above: no counts). Groupings by a field or a has_one
+     * relation ("Status.Title") are always counted.
+     */
+    private static int $group_count_limit = 2000;
+
+    /**
      * Text of the filter button of the toolbar ('' = by list_views_style:
      * "Filter" or, with tabs, "Add filter").
      */
@@ -1464,14 +1472,19 @@ class FrontdeskController extends Controller implements PermissionProvider
         $group = null;
         $items = $this->getItems();
         $counts = $this->groupCounts($columns, $items->getList());
+        $titleCounts = $counts === null ? $this->groupTitleCounts($columns, $items->getList()) : null;
         foreach ($items as $record) {
             $title = $columns->getGrouping() ? $columns->groupTitle($record) : null;
             $newGroup = $title !== null && $title !== $group;
+            $count = null;
+            if ($newGroup && $counts !== null) {
+                $count = $counts[$this->groupKey($record->getField($columns->getGrouping()['field']))] ?? null;
+            } elseif ($newGroup && $titleCounts !== null) {
+                $count = $titleCounts[$title] ?? null;
+            }
             $rows->push(ArrayData::create([
                 'GroupTitle' => $newGroup ? $title : null,
-                'GroupCount' => $newGroup && $counts !== null
-                    ? ($counts[$this->groupKey($record->getField($columns->getGrouping()['field']))] ?? null)
-                    : null,
+                'GroupCount' => $count,
                 'Record'     => $record,
                 'Cells'      => $columns->renderFor($record, $baseUrl),
                 'RowActions' => $this->RowActionsFor($record),
@@ -1499,6 +1512,50 @@ class FrontdeskController extends Controller implements PermissionProvider
         foreach ($list->column($grouping['field']) as $value) {
             $key = $this->groupKey($value);
             $counts[$key] = ($counts[$key] ?? 0) + 1;
+        }
+        return $counts;
+    }
+
+    /**
+     * Records per group title over the whole list, for groupings that are not
+     * by a database field of the model (a relation like "Status.Title", a
+     * value function). A has_one path counts by the relation's ID (the title
+     * of a group taken from one of its records); otherwise
+     * the records are read one by one, up to config group_count_limit (null
+     * above it: no counts).
+     *
+     * @return array<string, int>|null
+     */
+    protected function groupTitleCounts(ColumnCollection $columns, \SilverStripe\Model\List\SS_List $list): ?array
+    {
+        $grouping = $columns->getGrouping();
+        if (!$grouping || !$list instanceof DataList) {
+            return null;
+        }
+        $field = $grouping['field'];
+        $relation = str_contains($field, '.') ? strstr($field, '.', true) : null;
+        $hasOne = $relation !== null
+            && DataObject::getSchema()->hasOneComponent($list->dataClass(), $relation);
+        $counts = [];
+        if ($hasOne) {
+            // One record per related object gives the title of its group
+            $perID = array_count_values(array_map('intval', $list->column($relation . 'ID')));
+            foreach ($perID as $id => $number) {
+                $record = $list->filter($relation . 'ID', $id)->first();
+                if ($record) {
+                    $title = $columns->groupTitle($record);
+                    $counts[$title] = ($counts[$title] ?? 0) + $number;
+                }
+            }
+            return $counts;
+        }
+        $limit = (int) static::config()->get('group_count_limit');
+        if ($list->count() > $limit) {
+            return null;
+        }
+        foreach ($list as $record) {
+            $title = $columns->groupTitle($record);
+            $counts[$title] = ($counts[$title] ?? 0) + 1;
         }
         return $counts;
     }

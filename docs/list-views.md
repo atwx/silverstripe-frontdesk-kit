@@ -56,7 +56,10 @@ ListView::create('returners', 'Rückkehrer')
 - `groupBy(<column>)`: rows grouped by the column's value with a heading row
   per group. If the column is a database field of the model, the list is
   sorted by it first and the heading shows the number of records of the whole
-  list. The export stays ungrouped.
+  list. A relation path (`groupBy('FlowStatus.Title')`) is counted too (by the
+  relation's ID), the sort is left to the list (e.g. `columnSort()`); other
+  groupings are counted by reading the records up to config
+  `group_count_limit` (2000). The export stays ungrouped.
 
 ### Reports page
 
