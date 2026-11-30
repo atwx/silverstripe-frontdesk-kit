@@ -202,7 +202,11 @@ not prescribe how a project opens/closes it below `lg`.
   head, rendered in the sidebar's scope; override it in the app (e.g. a
   notification bell next to the app's name).
 - `$Search`: optional `ArrayData{Action, Placeholder, Label}`, a search field
-  below the head (GET, parameter `q`).
+  below the head ([`Includes/FrontdeskSearchField`](search-field.md), GET,
+  parameter `q`).
+- `Includes/FrontdeskSidebarSearchExtra`: an empty slot on the right of that
+  search field, in the sidebar's scope (e.g. a notification bell, which leaves
+  the head's room to the app's name or the switcher).
 - `$PreferencesLink`: the member's settings page in the member menu; without
   it there is no such entry.
 

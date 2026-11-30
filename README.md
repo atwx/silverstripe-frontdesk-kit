@@ -50,6 +50,7 @@ See **[docs/quickstart.md](docs/quickstart.md)** for a step-by-step guide to set
 | [docs/statusbar.md](docs/statusbar.md) | Bottom status bar (scaffold for a future feature) |
 | [docs/toasts.md](docs/toasts.md) | Messages at the bottom right with countdown bar, undo/open buttons, HTMX trigger |
 | [docs/theme.md](docs/theme.md) | Light/dark/system toggle, no white flash before the first paint |
+| [docs/search-field.md](docs/search-field.md) | Reusable search field with magnifier (GET form) |
 | [docs/templates.md](docs/templates.md) | Overriding templates, HTMX partial rendering |
 | [docs/charts.md](docs/charts.md) | Declarative Chart.js rendering via `Chart` include |
 | [docs/frontend.md](docs/frontend.md) | Building CSS/JS, theming via CSS custom properties |

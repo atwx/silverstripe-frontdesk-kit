@@ -8,7 +8,8 @@
      Includes/FrontdeskSidebarHeadExtra: slot on the right of the head (e.g. a
        notification bell); empty here, override it in the app.
      $Search: optional ArrayData{Action, Placeholder, Label}, a search field
-       below the head (GET, parameter q).
+       below the head (Includes/FrontdeskSearchField, GET, parameter q);
+       Includes/FrontdeskSidebarSearchExtra: slot on its right (e.g. a bell).
      $Sections: ArrayList of ArrayData{Title, Link, Icon, Active, Switcher,
        Items, Note, Tight, Key}: with a Link the title is the section's first row
        (bold, its own Icon, active like an entry), without one a small
@@ -29,12 +30,14 @@
         <% end_if %>
         <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebarHeadExtra %>
     </div>
-    <% if $Search %><% with $Search %>
-    <form action="$Action.ATT" method="get" class="shrink-0 px-3 pb-2" role="search">
-        <input type="search" name="q" class="input input-sm w-full" autocomplete="off"
-               placeholder="$Placeholder.ATT" aria-label="<% if $Label %>$Label.ATT<% else %>$Placeholder.ATT<% end_if %>">
-    </form>
-    <% end_with %><% end_if %>
+    <% if $Search %>
+    <div class="fdk-sidebar-search shrink-0 flex items-center gap-1 px-3 pb-2">
+        <% with $Search %>
+        <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSearchField SearchAction=$Action, SearchPlaceholder=$Placeholder, SearchLabel=$Label, SearchClass='flex-1 min-w-0' %>
+        <% end_with %>
+        <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebarSearchExtra %>
+    </div>
+    <% end_if %>
     <div class="flex-1 min-h-0 overflow-y-auto px-3 pb-3">
         <% loop $Sections %>
         <div class="<% if $Tight %>mb-2<% else %>mb-4<% end_if %>"<% if $Key %> data-fdk-section="$Key.ATT"<% end_if %>>
