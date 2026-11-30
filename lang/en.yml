@@ -247,3 +247,6 @@ en:
     DARK: 'Dark'
   Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileHeader:
     OPEN_MENU: 'Open menu'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskAppSwitcher:
+    HEADING: 'More from the {suite}'
+    HERE: 'You are here'

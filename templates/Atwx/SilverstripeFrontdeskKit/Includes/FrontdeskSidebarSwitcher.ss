@@ -7,9 +7,16 @@
      expand/collapse indicator. See src/View/FrontdeskSidebarSwitcher.php and
      docs/sidebar.md. --%>
 <details class="dropdown fdk-sidebar-switcher w-full"<% if $Options.Count > 1 && $IsSearchable %> data-fdk-switcher-search<% end_if %>>
-    <summary class="btn btn-ghost w-full justify-start gap-2 font-normal">
+    <summary class="btn btn-ghost w-full justify-start gap-2 font-normal<% if $ProductName %> fdk-switcher-with-product<% end_if %>">
         <% if $Icon %><i data-lucide="$Icon" class="fdk-icon text-$IconColor" aria-hidden="true"></i><% end_if %>
+        <% if $ProductName %>
+        <span class="fdk-switcher-lines flex-1 min-w-0 text-left">
+            <span class="fdk-sidebar-product"<% if $ProductColor %> style="color: $ProductColor.ATT"<% end_if %>>$ProductName</span>
+            <span class="truncate">$ActiveTitle</span>
+        </span>
+        <% else %>
         <span class="flex-1 min-w-0 truncate text-left">$ActiveTitle</span>
+        <% end_if %>
         <i data-lucide="chevrons-up-down" class="fdk-icon text-base-content/50" aria-hidden="true"></i>
     </summary>
     <div class="dropdown-content bg-base-100 border border-base-300 rounded-box shadow-lg z-50 w-full min-w-64 p-2">

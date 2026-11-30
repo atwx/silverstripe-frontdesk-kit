@@ -288,3 +288,6 @@ de:
     RESET: 'Zurücksetzen'
     SEARCH: 'Suchen'
     VIEW: 'Ansicht'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskAppSwitcher:
+    HEADING: 'Mehr aus der {suite}'
+    HERE: 'Du bist hier'

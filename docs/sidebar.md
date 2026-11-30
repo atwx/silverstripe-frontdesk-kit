@@ -196,6 +196,21 @@ The `<nav class="fdk-sidebar …">` itself is plain markup, compatible with
 DaisyUI's `drawer`/`drawer-side` pattern for the mobile toggle — the kit does
 not prescribe how a project opens/closes it below `lg`.
 
+## Product name in the switcher
+
+`FrontdeskSidebarSwitcher::withProduct($name, $color = null)` puts the
+product's name in small bold letters above the current title, in `$color` (any
+CSS colour, default the theme's primary). The whole button next to the mark is
+the switcher and exactly as high as the mark (36px): the name on top, the
+current title at the bottom.
+
+```php
+$switcher = FrontdeskSidebarSwitcher::create()->withProduct('friendlyboard', '#b23674');
+```
+
+The mark in the head (in `$Icon` or `$Brand`) is sized by the kit (36px), from
+the left edge of the search field and the entries.
+
 ## Head extras and search
 
 - `Includes/FrontdeskSidebarHeadExtra`: an empty slot on the right of the

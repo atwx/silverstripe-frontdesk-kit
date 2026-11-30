@@ -18,6 +18,10 @@ class FrontdeskSidebarSwitcher extends RecordSwitcher
     private ?string $icon = null;
 
     private ?string $iconColor = null;
+    private ?string $productName = null;
+
+    private ?string $productColor = null;
+
 
     private ?string $manageLink = null;
 
@@ -55,6 +59,28 @@ class FrontdeskSidebarSwitcher extends RecordSwitcher
     public function IconColor(): string
     {
         return NavigationEntries::iconColor($this->iconColor);
+    }
+
+    /**
+     * The product's name, small and in its colour (any CSS colour, default the
+     * theme's primary), above the current title inside the trigger button: the
+     * whole area next to the app's mark switches, as high as the mark.
+     */
+    public function withProduct(string $name, ?string $color = null): static
+    {
+        $this->productName = $name;
+        $this->productColor = $color;
+        return $this;
+    }
+
+    public function ProductName(): ?string
+    {
+        return $this->productName;
+    }
+
+    public function ProductColor(): ?string
+    {
+        return $this->productColor;
     }
 
     /**

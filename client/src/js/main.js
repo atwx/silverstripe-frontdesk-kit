@@ -10,6 +10,7 @@ import {
     LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
     Settings, Circle, Ellipsis, ChevronsUpDown,
     UsersRound, List, Archive, Target, Columns3, WandSparkles, Repeat, Contrast, Pause,
+    Wrench, LogOut,
 } from 'lucide';
 import { initToasts, toast, toastSaved, toastsFromResponse } from './toasts.js';
 import { initTheme, setTheme } from './theme.js';
@@ -86,6 +87,8 @@ const fdkIcons = {
     Settings, Circle, Ellipsis, ChevronsUpDown,
     // friendlyboard's views (team inbox, my work, someday, week, board, ask, ongoing, projects, waiting).
     UsersRound, List, Archive, Target, Columns3, WandSparkles, Repeat, Contrast, Pause,
+    // The member menu in the sidebar's foot.
+    Wrench, LogOut,
     ...(window.fdkExtraIcons || {}),
 };
 window.fdkIcons = fdkIcons;
@@ -156,6 +159,37 @@ function initFdkToggleAll(root = document) {
 // ─── Searchable record switcher ([data-fdk-switcher-search]) ────────────────
 // A search box above the options filters them; Enter opens the first match,
 // Escape closes the list.
+
+// ─── Sidebar dropdowns (switchers, member menu, suite apps) ─────────────────
+// <details class="dropdown"> in the sidebar: one open at a time, a click
+// outside or Escape closes them.
+
+function fdkCloseSidebarDropdowns(except = null) {
+    document.querySelectorAll('.fdk-sidebar details.dropdown[open]').forEach((d) => {
+        if (d !== except && !d.contains(except)) d.open = false;
+    });
+}
+
+document.addEventListener('toggle', (e) => {
+    const details = e.target;
+    if (details instanceof HTMLDetailsElement && details.open && details.matches('.fdk-sidebar details.dropdown')) {
+        fdkCloseSidebarDropdowns(details);
+    }
+}, true);
+
+document.addEventListener('click', (e) => {
+    const inside = e.target instanceof Element ? e.target.closest('.fdk-sidebar details.dropdown') : null;
+    fdkCloseSidebarDropdowns(inside);
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = document.querySelector('.fdk-sidebar details.dropdown[open]');
+    if (open) {
+        open.open = false;
+        open.querySelector('summary')?.focus();
+    }
+});
 
 // ─── Navigation dropdowns ([data-fdk-nav-group]) ────────────────────────────
 // Submenus of the horizontal navigation are <details>: only one is open at a
