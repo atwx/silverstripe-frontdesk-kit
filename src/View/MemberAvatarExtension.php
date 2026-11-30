@@ -23,8 +23,25 @@ class MemberAvatarExtension extends Extension
     /**
      * @var array<string, string>
      */
+    private static array $db = [
+        // Address the Gravatar is registered for, when not the login email.
+        'GravatarEmail' => 'Varchar(254)',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
     private static array $has_one = [
         'Avatar' => Image::class,
+    ];
+
+    /**
+     * The picture is published with the member.
+     *
+     * @var string[]
+     */
+    private static array $owns = [
+        'Avatar',
     ];
 
     /**
@@ -92,11 +109,12 @@ class MemberAvatarExtension extends Extension
     }
 
     /**
-     * GravatarEmail (if the project added that field) falling back to Email.
+     * GravatarEmail falling back to Email.
      */
     private function gravatarEmail(Member $member): string
     {
-        $email = $member->hasField('GravatarEmail') ? (string) $member->GravatarEmail : '';
-        return $email !== '' ? $email : (string) $member->Email;
+        // Typed by people: spaces around it do not make it another address.
+        $email = $member->hasField('GravatarEmail') ? trim((string) $member->GravatarEmail) : '';
+        return $email !== '' ? $email : trim((string) $member->Email);
     }
 }

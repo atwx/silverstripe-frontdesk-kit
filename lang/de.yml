@@ -269,3 +269,22 @@ de:
     DARK: 'Dunkel'
   Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileHeader:
     OPEN_MENU: 'Menü öffnen'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskFullscreenButton:
+    ENTER: 'Vollbild'
+    EXIT: 'Vollbild beenden'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileBar:
+    LABEL: 'Schnellnavigation'
+    MORE: 'Weitere Ansichten'
+    MORE_SHORT: 'Mehr'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebar:
+    ADMIN: 'Verwaltung'
+    HOME: 'Startseite'
+    LOGOUT: 'Logout'
+    NAVIGATION: 'Navigation'
+    PREFERENCES: 'Meine Einstellungen'
+    PROFILE: 'Profil'
+  Atwx\SilverstripeFrontdeskKit\View\FrontdeskTopbar:
+    NO_MATCH: 'Nichts gefunden.'
+    RESET: 'Zurücksetzen'
+    SEARCH: 'Suchen'
+    VIEW: 'Ansicht'

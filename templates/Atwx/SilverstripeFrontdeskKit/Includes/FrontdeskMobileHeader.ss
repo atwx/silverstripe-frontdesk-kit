@@ -2,7 +2,8 @@
      sidebar drawer), the app's mark and a title; stays while the page scrolls,
      hidden on large screens and in focus mode. See docs/sidebar.md.
      $DrawerId: id of the drawer's checkbox (default fdk-drawer).
-     $Logo: URL of the app's mark. $Title: e.g. the current area; $AppName when empty.
+     $Logo: URL of the app's mark. $HeaderTitle: e.g. the current area; $AppName when
+     empty (not "Title": that would be the page's own when left out).
      Extras on the right (e.g. a notification bell): override
      Includes/FrontdeskMobileHeaderExtra in the app. --%>
 <header class="fdk-mobile-header navbar bg-base-100 shadow-sm lg:hidden sticky top-0 z-30">
@@ -11,7 +12,7 @@
     </label>
     <a href="/" class="flex-1 min-w-0 flex items-center gap-2 font-semibold">
         <% if $Logo %><img src="$Logo.ATT" alt="" class="h-6 w-6 shrink-0"><% end_if %>
-        <span class="truncate"><% if $Title %>$Title<% else %>$AppName<% end_if %></span>
+        <span class="truncate"><% if $HeaderTitle %>$HeaderTitle<% else %>$AppName<% end_if %></span>
     </a>
     <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileHeaderExtra %>
 </header>

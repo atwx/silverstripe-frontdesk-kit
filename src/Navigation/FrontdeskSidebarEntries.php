@@ -29,6 +29,8 @@ use SilverStripe\Model\List\ArrayList;
  *     entry's own icon (e.g. a recognisable colour per area, like
  *     friendlyboard's sidebar); defaults to muted ('base-content/60') like an
  *     unset one always rendered before
+ *   - marker: optional ['icon' => lucide name, 'title' => meaning], a quiet
+ *     icon after the title (e.g. a project that is waiting)
  *   - external: optional bool; opens in a new tab (target="_blank") and shows
  *     an external-link icon after the title, so it is clear before clicking
  *     that the entry leaves the app (e.g. a wiki hosted elsewhere)
@@ -56,9 +58,21 @@ class FrontdeskSidebarEntries
                 'Active' => NavigationEntries::isActive($url, $link),
                 'Indicators' => static::indicators($row),
                 'External' => (bool) ($row['external'] ?? false),
+                'Marker' => static::marker($row['marker'] ?? null),
             ]));
         }
         return $entries;
+    }
+
+    /**
+     * @param mixed $marker ['icon' => …, 'title' => …]
+     */
+    private static function marker(mixed $marker): ?ArrayData
+    {
+        if (!is_array($marker) || empty($marker['icon'])) {
+            return null;
+        }
+        return ArrayData::create(['Icon' => (string) $marker['icon'], 'Title' => (string) ($marker['title'] ?? '')]);
     }
 
     /**

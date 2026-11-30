@@ -52,6 +52,10 @@ $data->Topbar = $topbar->data();
 - `extra($html)`: raw HTML of app-specific controls the kit knows nothing
   about (e.g. a date-navigation widget), rendered in the same row, before
   `actions()`'s output.
+- `panels($html)`: raw HTML of further panels below the bar, each a
+  `<div data-topbar-panel="name" hidden>` opened by a
+  `<button data-topbar-toggle="name">` in `extra()` (e.g. picking a person);
+  they open, close and lie over the content like the search panel.
 
 `filter()` and `search()` are mutually exclusive (the later call wins): the
 topbar shows at most one search/filter control, toggled open by the magnifier

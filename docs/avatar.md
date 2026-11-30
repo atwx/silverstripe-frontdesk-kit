@@ -35,9 +35,10 @@ SilverStripe\Security\Member:
   (`FirstName Surname`, falling back to the email address).
 - `AvatarImageURL()`: the uploaded `Avatar` image (added as a `has_one` by
   this extension), thumbnailed to `avatar_size` (config, default `96`); else a
-  Gravatar image built from `GravatarEmail` (if the project has that field)
-  falling back to `Email`; else `null`, in which case the template falls back
-  to showing the initials.
+  Gravatar image built from `GravatarEmail` (a field this extension adds, for
+  people whose Gravatar is registered under another address) falling back to
+  `Email`; else `null`, in which case the template falls back to showing the
+  initials. The uploaded image is published with the member (`owns`).
 
 ```yaml
 Atwx\SilverstripeFrontdeskKit\View\MemberAvatarExtension:

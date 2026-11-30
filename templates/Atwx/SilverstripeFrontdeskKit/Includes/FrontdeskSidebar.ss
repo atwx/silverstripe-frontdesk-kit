@@ -5,9 +5,18 @@
        text, not the app's own icon.
      $Brand: HTML slot, shown only if $Switcher is not set (plain logo+appname).
      $Switcher: optional FrontdeskSidebarSwitcher, replaces $Brand in the header.
-     $Sections: ArrayList of ArrayData{Title, Link, Switcher, Items}.
+     Includes/FrontdeskSidebarHeadExtra: slot on the right of the head (e.g. a
+       notification bell); empty here, override it in the app.
+     $Search: optional ArrayData{Action, Placeholder, Label}, a search field
+       below the head (GET, parameter q).
+     $Sections: ArrayList of ArrayData{Title, Link, Icon, Active, Switcher,
+       Items, Note, Tight, Key}: with a Link the title is the section's first row
+       (bold, its own Icon, active like an entry), without one a small
+       heading; Note: muted text below; Tight: less space after it; Key:
+       data-fdk-section, for the app's scripts.
      $Tools + $ToolsOpen: collapsible "Administration" block near the bottom.
-     $CurrentMember, $MemberName, $FooterExtra: footer avatar + member menu. --%>
+     $CurrentMember, $MemberName, $FooterExtra: footer avatar + member menu;
+     $PreferencesLink: the member's settings page (no entry without it). --%>
 <nav class="fdk-sidebar flex flex-col h-full bg-base-100 border-r border-base-300" aria-label="<%t Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebar.NAVIGATION 'Navigation' %>">
     <div class="fdk-sidebar-head shrink-0 flex items-center gap-2 pl-5 pr-3 pt-4 pb-2">
         <% if $Switcher %>
@@ -18,25 +27,39 @@
         <% else_if $Brand %>
             $Brand.RAW
         <% end_if %>
+        <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebarHeadExtra %>
     </div>
+    <% if $Search %><% with $Search %>
+    <form action="$Action.ATT" method="get" class="shrink-0 px-3 pb-2" role="search">
+        <input type="search" name="q" class="input input-sm w-full" autocomplete="off"
+               placeholder="$Placeholder.ATT" aria-label="<% if $Label %>$Label.ATT<% else %>$Placeholder.ATT<% end_if %>">
+    </form>
+    <% end_with %><% end_if %>
     <div class="flex-1 min-h-0 overflow-y-auto px-3 pb-3">
         <% loop $Sections %>
-        <div class="mb-4">
+        <div class="<% if $Tight %>mb-2<% else %>mb-4<% end_if %>"<% if $Key %> data-fdk-section="$Key.ATT"<% end_if %>>
             <% if $Switcher %>
                 <% with $Switcher %><% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebarSwitcher %><% end_with %>
             <% end_if %>
-            <% if $Title %>
-                <% if $Link %>
-                <a href="$Link" class="block px-3 py-1 text-sm font-semibold text-base-content/60 hover:text-base-content">$Title</a>
-                <% else %>
+            <% if $Link %><% else_if $Title %>
                 <p class="px-3 py-1 text-sm font-semibold text-base-content/60">$Title</p>
-                <% end_if %>
             <% end_if %>
-            <ul class="menu w-full gap-0.5<% if $Title %> mt-0.5<% end_if %>">
+            <% if $Items || $Link %>
+            <ul class="menu w-full gap-0.5<% if $Link %><% else_if $Title %> mt-0.5<% end_if %>">
+                <% if $Link %>
+                <li>
+                    <a href="$Link" class="font-semibold<% if $Active %> menu-active<% end_if %>"<% if $Active %> aria-current="page"<% end_if %>>
+                        <% if $Icon %><i data-lucide="$Icon" class="fdk-icon text-base-content/60" aria-hidden="true"></i><% end_if %>
+                        <span class="flex-1 truncate">$Title</span>
+                    </a>
+                </li>
+                <% end_if %>
                 <% loop $Items %>
                     <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebarEntry %>
                 <% end_loop %>
             </ul>
+            <% end_if %>
+            <% if $Note %><p class="px-3 text-sm text-base-content/50">$Note</p><% end_if %>
         </div>
         <% end_loop %>
     </div>
@@ -61,7 +84,7 @@
                     </li>
                 <% end_if %>
                 <li><a href="profile"><%t Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebar.PROFILE 'Profile' %></a></li>
-                <li><a href="preferences"><%t Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebar.PREFERENCES 'My settings' %></a></li>
+                <% if $PreferencesLink %><li><a href="$PreferencesLink.ATT"><%t Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebar.PREFERENCES 'My settings' %></a></li><% end_if %>
                 $FooterExtra.RAW
                 <li><a href="Security/logout"><%t Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebar.LOGOUT 'Log out' %></a></li>
             </ul>

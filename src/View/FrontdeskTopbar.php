@@ -35,6 +35,8 @@ final class FrontdeskTopbar
 
     private string $actions = '';
 
+    private string $panels = '';
+
     public static function create(): self
     {
         return new self();
@@ -143,6 +145,18 @@ final class FrontdeskTopbar
         return $this;
     }
 
+    /**
+     * Raw HTML of further panels below the bar, each a
+     * <div data-topbar-panel="name" hidden> opened by a
+     * <button data-topbar-toggle="name"> in extra() (e.g. picking a person);
+     * they behave like the search panel.
+     */
+    public function panels(string $html): self
+    {
+        $this->panels = $html;
+        return $this;
+    }
+
     public function data(): ArrayData
     {
         return ArrayData::create([
@@ -153,6 +167,7 @@ final class FrontdeskTopbar
             'Search' => $this->search,
             'Extra' => $this->extra,
             'Actions' => $this->actions,
+            'Panels' => $this->panels,
         ]);
     }
 }

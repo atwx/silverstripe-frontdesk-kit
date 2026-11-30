@@ -32,6 +32,7 @@
         </div>
     </div>
     <% with $Topbar %>
+        $Panels.RAW
         <% if $Search %><% with $Search %>
             <div class="border-t border-base-200 px-4 py-2" data-topbar-panel="search" hidden>
                 <% if $IsFilter %>

@@ -58,6 +58,10 @@ $items = FrontdeskSidebarEntries::entries([
 instead of a pill). A row can combine `count`, `alert` and `indicators`; all of
 it is normalised into one `Indicators` list, rendered in order.
 
+- `marker`: optional `['icon' => 'pause', 'title' => 'waiting']`, a quiet icon
+  after the title with its meaning as tooltip (e.g. a project that waits).
+- `external`: optional bool, opens in a new tab with an external-link icon.
+
 Active-matching is the same rule as `FrontdeskNavigation`'s: `$url === $link`
 or `$url` starts with `$link . '/'`. `$url` defaults to the current request's
 URL if not given.
@@ -76,14 +80,24 @@ they share the same entry shape:
 
 ## Sections
 
-`$Sections` is an `ArrayList` of `ArrayData{Title, Link, Switcher, Items}`. A
-section without `Title` renders as a plain flat list; with `Title` it renders
-as a group header (a link if `Link` is set too) above its items, e.g.:
+`$Sections` is an `ArrayList` of `ArrayData{Title, Link, Icon, Active, Switcher,
+Items, Note, Tight, Key}`:
+
+- without `Title`: a plain flat list of its `Items`;
+- `Title` without `Link`: a small muted heading above the items;
+- `Title` with `Link`: the section's first row, bold, with its own `Icon` and
+  marked like an entry when `Active` — e.g. an area with its pinned projects
+  below (friendlyboard);
+- `Note`: muted text below (e.g. a hint while the section is empty);
+- `Tight`: less space after it (groups that belong together);
+- `Key`: `data-fdk-section="…"` on the section, for the app's own scripts.
 
 ```php
 $sections = ArrayList::create([
-    ArrayData::create(['Title' => null, 'Items' => $mainItems]),
-    ArrayData::create(['Title' => 'Pinned', 'Link' => 'pinned', 'Items' => $pinnedItems]),
+    ArrayData::create(['Key' => 'views', 'Items' => $mainItems]),
+    ArrayData::create(['Title' => 'Kreisarchiv', 'Link' => 'areas/view/3', 'Icon' => 'box',
+        'Active' => false, 'Items' => $projects, 'Tight' => true]),
+    ArrayData::create(['Note' => 'Pin projects you use often here.']),
 ]);
 ```
 
@@ -182,6 +196,16 @@ The `<nav class="fdk-sidebar …">` itself is plain markup, compatible with
 DaisyUI's `drawer`/`drawer-side` pattern for the mobile toggle — the kit does
 not prescribe how a project opens/closes it below `lg`.
 
+## Head extras and search
+
+- `Includes/FrontdeskSidebarHeadExtra`: an empty slot on the right of the
+  head, rendered in the sidebar's scope; override it in the app (e.g. a
+  notification bell next to the app's name).
+- `$Search`: optional `ArrayData{Action, Placeholder, Label}`, a search field
+  below the head (GET, parameter `q`).
+- `$PreferencesLink`: the member's settings page in the member menu; without
+  it there is no such entry.
+
 ## Phones: the mobile header
 
 Below `lg` the sidebar sits in a drawer; `Includes/FrontdeskMobileHeader` is
@@ -193,12 +217,12 @@ sticky, hidden from `lg` up and in focus mode. Its height (4rem) is what
 <div class="drawer lg:drawer-open">
     <input id="app-drawer" type="checkbox" class="drawer-toggle">
     <div class="drawer-content flex flex-col min-h-screen min-w-0">
-        <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileHeader DrawerId='app-drawer', Logo='/icons/icon.svg', Title=$CurrentArea.Title, AppName='myapp' %>
+        <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileHeader DrawerId='app-drawer', Logo='/icons/icon.svg', HeaderTitle=$CurrentArea.Title, AppName='myapp' %>
         …
 ```
 
 - `DrawerId`: id of the drawer's checkbox (default `fdk-drawer`).
-- `Logo`: URL of the app's mark; `Title`: e.g. the current area, `AppName`
+- `Logo`: URL of the app's mark; `HeaderTitle`: e.g. the current area, `AppName`
   when that is empty.
 - Extras on the right (a notification bell, say): override the empty
   `Includes/FrontdeskMobileHeaderExtra` in the app.

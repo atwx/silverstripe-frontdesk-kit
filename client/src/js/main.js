@@ -9,6 +9,7 @@ import {
     StickyNote, Plus, Filter, House, Building2, GraduationCap, Plane, Euro, Handshake, Briefcase, Flag, Check, Search,
     LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
     Settings, Circle, Ellipsis, ChevronsUpDown,
+    UsersRound, List, Archive, Target, Columns3, WandSparkles, Repeat, Contrast, Pause,
 } from 'lucide';
 import { initToasts, toast, toastSaved, toastsFromResponse } from './toasts.js';
 import { initTheme, setTheme } from './theme.js';
@@ -83,9 +84,13 @@ const fdkIcons = {
     // languages, wiki, players, leaderboards, playspace, playspaces, members, admin users, settings, project bullet).
     LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
     Settings, Circle, Ellipsis, ChevronsUpDown,
+    // friendlyboard's views (team inbox, my work, someday, week, board, ask, ongoing, projects, waiting).
+    UsersRound, List, Archive, Target, Columns3, WandSparkles, Repeat, Contrast, Pause,
     ...(window.fdkExtraIcons || {}),
 };
 window.fdkIcons = fdkIcons;
+// Draws [data-lucide] icons added by the app's own scripts (htmx swaps do it themselves).
+window.fdkCreateIcons = () => createIcons({ icons: fdkIcons });
 
 // ─── Checkbox tree ([data-fdk-checkbox-tree]) ────────────────────────────────
 // Hierarchical, independent-node checkbox tree rendered by treeselectjs.
