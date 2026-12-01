@@ -94,7 +94,7 @@ class SidebarComponentsTest extends SapphireTest
         $settings = strpos($html, 'href="manage/space/doc"');
         $this->assertNotFalse($settings);
         $this->assertLessThan(strpos($html, 'href="s/concept"'), $settings);
-        $this->assertStringContainsString('<li class="menu-title truncate">Handbook</li>', $html);
+        $this->assertStringContainsString('<li class="menu-title min-w-0 whitespace-normal break-words">Handbook</li>', $html);
         $this->assertStringContainsString('data-lucide="settings"', $html);
     }
 

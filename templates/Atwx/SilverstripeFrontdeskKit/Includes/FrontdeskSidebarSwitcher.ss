@@ -22,7 +22,7 @@
     <div class="dropdown-content bg-base-100 border border-base-300 rounded-box shadow-lg z-50 w-full min-w-64 p-2">
         <% if $MenuLinks %>
         <ul class="menu w-full p-0 ms-0 ps-0 before:hidden border-b border-base-200 mb-1 pb-1">
-            <% if $MenuTitle %><li class="menu-title truncate">$MenuTitle</li><% end_if %>
+            <% if $MenuTitle %><li class="menu-title min-w-0 whitespace-normal break-words">$MenuTitle</li><% end_if %>
             <% loop $MenuLinks %>
             <li><a href="$Link.ATT"><% if $Icon %><i data-lucide="$Icon.ATT" class="fdk-icon text-base-content/60" aria-hidden="true"></i><% end_if %>$Title</a></li>
             <% end_loop %>
