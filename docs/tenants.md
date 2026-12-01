@@ -19,9 +19,12 @@ or for those who may create tenants. The phone header names the tenant.
 
 - A tenant with its own domain opens there (the host decides the tenant).
 - One without is chosen for the session at `mandant/<ID>`
-  (`TenantSwitchController`, with the security token), then the start page.
-  That works on hosts that are no tenant's domain, where the session is asked
-  (`SessionStrategy` in `TenantResolver.strategies`).
+  (`TenantSwitchController`), then the start page. That works on hosts that
+  are no tenant's domain, where the session is asked (`SessionStrategy` in
+  `TenantResolver.strategies`). On a tenant's domain the link leads to the
+  main site: `Tenancy\TenantSwitch.main_url`, default `SS_BASE_URL`.
+- Like a link to a domain, switching needs no security token (it would not
+  hold on another host); only who may access the tenant gets there.
 
 Without the app shell, `Tenancy\TenantSwitch::forMember()` gives the list for
 an app's own `FrontdeskSidebarSwitcher`.

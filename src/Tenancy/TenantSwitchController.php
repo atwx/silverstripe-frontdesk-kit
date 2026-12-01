@@ -9,12 +9,12 @@ use SilverStripe\Control\Controller;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Security\Security;
-use SilverStripe\Security\SecurityToken;
 
 /**
  * mandant/<ID>: works in this tenant from now on (for the session), then the
- * start page, as the page before belongs to the other tenant. Links of the
- * sidebar's tenant menu (TenantSwitch) carry the security token.
+ * start page, as the page before belongs to the other tenant. Like a link to a
+ * tenant's domain it needs no security token (which would not hold on another
+ * host anyway): only who may access the tenant gets there.
  */
 class TenantSwitchController extends Controller
 {
@@ -29,9 +29,6 @@ class TenantSwitchController extends Controller
         $member = Security::getCurrentUser();
         if (!$member) {
             return Security::permissionFailure($this);
-        }
-        if (!SecurityToken::inst()->checkRequest($request)) {
-            return $this->httpError(400);
         }
         // The other tenant and the membership in it lie outside the current tenant's scope.
         $tenant = TenantScope::withoutScope(function () use ($request, $member): ?Tenant {

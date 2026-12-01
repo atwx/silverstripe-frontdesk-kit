@@ -9,11 +9,12 @@ use Atwx\Tenancy\TenantResolver;
 use Atwx\Tenancy\TenantScope;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
+use SilverStripe\Core\Config\Configurable;
+use SilverStripe\Core\Environment;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Permission;
 use SilverStripe\Security\Security;
-use SilverStripe\Security\SecurityToken;
 
 /**
  * The tenants a person can switch between at the top left of the sidebar
@@ -28,7 +29,15 @@ use SilverStripe\Security\SecurityToken;
  */
 class TenantSwitch
 {
+    use Configurable;
     use Injectable;
+
+    /**
+     * The main site (no tenant's domain), where a tenant without a domain of
+     * its own is chosen for the session; default: SS_BASE_URL. Used when the
+     * member is on a tenant's domain, where the host decides the tenant.
+     */
+    private static string $main_url = '';
 
     /**
      * Whether the member may create tenants (and manage their own): platform
@@ -59,8 +68,14 @@ class TenantSwitch
         $staff = Permission::checkMember($member, [Tenant::PERMISSION_ALL, 'ADMIN']);
         $currentID = TenantResolver::singleton()->currentID();
         $host = TenantDomain::normalise(Controller::curr()?->getRequest()?->getHost());
-        $token = SecurityToken::inst()->getValue();
-        return TenantScope::withoutScope(function () use ($member, $staff, $currentID, $host, $token): array {
+        // On a tenant's domain the session does not decide: choose on the main site.
+        $main = '';
+        $onDomain = $host !== ''
+            && TenantScope::withoutScope(fn () => TenantDomain::get()->filter('Domain', $host)->exists());
+        if ($onDomain) {
+            $main = rtrim((string) (static::config()->get('main_url') ?: Environment::getEnv('SS_BASE_URL')), '/');
+        }
+        return TenantScope::withoutScope(function () use ($member, $staff, $currentID, $host, $main): array {
             $tenants = Tenant::get()->filter('Active', true)->sort('Title');
             if (!$staff) {
                 $tenants = $tenants->filter('Memberships.MemberID', (int) $member->ID);
@@ -73,7 +88,7 @@ class TenantSwitch
                     'Title' => (string) $tenant->Title,
                     'Link' => $domain !== '' && $domain !== $host
                         ? Director::protocol() . $domain . '/'
-                        : 'mandant/' . $tenant->ID . ($token ? '?SecurityID=' . rawurlencode($token) : ''),
+                        : ($main !== '' ? $main . '/' : '') . 'mandant/' . $tenant->ID,
                     'Current' => (int) $tenant->ID === $currentID,
                 ];
             }

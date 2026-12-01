@@ -7,6 +7,7 @@ use Atwx\SilverstripeFrontdeskKit\Table\ColumnCollection;
 use Atwx\SilverstripeFrontdeskKit\Table\RowAction;
 use Atwx\SilverstripeFrontdeskKit\View\FrontdeskToast;
 use Atwx\Tenancy\Model\Tenant;
+use Atwx\Tenancy\Model\TenantDomain;
 use Atwx\Tenancy\Model\TenantMembership;
 use Atwx\Tenancy\Resolver\SessionStrategy;
 use Atwx\Tenancy\TenantScope;
@@ -144,10 +145,17 @@ class TenantManageController extends FrontdeskController
             'Role' => 'owner',
         ])->write());
         SessionStrategy::remember($this->getRequest(), $item);
-        FrontdeskToast::add(_t(
-            self::class . '.SWITCHED',
-            'You are working in “{title}” now.',
-            ['title' => $item->Title]
-        ));
+        // On a tenant's domain the host decides the tenant: switch in the menu (to the main site).
+        $host = TenantDomain::normalise($this->getRequest()->getHost());
+        $onDomain = $host !== '' && TenantScope::withoutScope(
+            fn () => TenantDomain::get()->filter('Domain', $host)->exists()
+        );
+        FrontdeskToast::add($onDomain
+            ? _t(
+                self::class . '.CREATED_SWITCH',
+                '“{title}” is ready: switch to it in the menu at the top left.',
+                ['title' => $item->Title]
+            )
+            : _t(self::class . '.SWITCHED', 'You are working in “{title}” now.', ['title' => $item->Title]));
     }
 }

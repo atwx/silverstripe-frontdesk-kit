@@ -256,6 +256,7 @@ en:
     NEW_TENANT: 'New tenant'
     MANAGE_TENANTS: 'Manage tenants'
   Atwx\SilverstripeFrontdeskKit\Tenancy\TenantManageController:
+    CREATED_SWITCH: '"{title}" is ready: switch to it in the menu at the top left.'
     ACTIVE: 'Active'
     CONTACT: 'Contact address'
     DOMAIN: 'Domain'
