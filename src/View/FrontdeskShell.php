@@ -108,8 +108,9 @@ class FrontdeskShell implements TemplateGlobalProvider
 
     /**
      * With tenant_switch: the app's mark, next to it the product's name above
-     * the current tenant with a menu to switch, from two tenants on or for
-     * those who may create tenants.
+     * the current tenant with a menu to switch, from two tenants on, and
+     * always for those who may create tenants (before the first one with
+     * "No tenant yet").
      */
     protected function addTenantSwitch(ArrayData $shell, Member $member): void
     {
@@ -120,7 +121,8 @@ class FrontdeskShell implements TemplateGlobalProvider
         $class = (string) static::config()->get('tenant_manage_controller') ?: TenantManageController::class;
         $manage = class_exists($class) ? Injector::inst()->get($class) : null;
         $canManage = $manage instanceof Controller && $manage->canView($member);
-        if (count($tenants) < 2 && !($canManage && $tenants)) {
+        // From two tenants on; with the right to create tenants always, even before the first.
+        if (count($tenants) < 2 && !$canManage) {
             return;
         }
         $color = (string) static::config()->get('product_color');
@@ -133,6 +135,9 @@ class FrontdeskShell implements TemplateGlobalProvider
             $link = trim((string) $manage->Link(), '/');
             $switcher->withAddLink($link . '/add', _t(self::class . '.NEW_TENANT', 'New tenant'));
             $switcher->withManageLink($link, _t(self::class . '.MANAGE_TENANTS', 'Manage tenants'));
+        }
+        if (!$tenants) {
+            $switcher->option(_t(self::class . '.NO_TENANT', 'No tenant yet'), '', true);
         }
         $shell->setField('Switcher', $switcher);
         $shell->setField('HeaderTitle', $switcher->ActiveTitle());

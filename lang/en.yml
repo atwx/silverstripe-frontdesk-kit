@@ -253,6 +253,7 @@ en:
   Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskAppShell:
     CLOSE_MENU: 'Close menu'
   Atwx\SilverstripeFrontdeskKit\View\FrontdeskShell:
+    NO_TENANT: 'No tenant yet'
     NEW_TENANT: 'New tenant'
     MANAGE_TENANTS: 'Manage tenants'
   Atwx\SilverstripeFrontdeskKit\Tenancy\TenantManageController:
