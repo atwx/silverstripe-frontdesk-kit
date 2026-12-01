@@ -28,6 +28,17 @@ an app's own `FrontdeskSidebarSwitcher`.
 
 ## Creating and managing
 
+An app with a management page of its own (e.g. a platform area with domains
+and members) points the menu there; its links then show for whoever may view
+that page:
+
+```yaml
+Atwx\SilverstripeFrontdeskKit\View\FrontdeskShell:
+  tenant_manage_controller: 'App\Controllers\Platform\TenantManageController'
+```
+
+Otherwise:
+
 "New tenant" and "Manage tenants" in the menu lead to `mandanten`
 (`TenantManageController`), for platform staff and owners of a tenant
 (`TenantSwitch::canCreate()`). Owners see and rename the tenants they own,

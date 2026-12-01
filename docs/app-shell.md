@@ -59,7 +59,9 @@ section; an entry with `children` a section of its own, its title as heading.
 `FrontdeskShell` is extensible: an extension's `updateShell(ArrayData $shell)`
 sets more of the sidebar's fields, e.g. a switcher in the head (`Switcher`,
 with `withProduct()`), a search field (`Search`), `FooterExtra`, the phone
-header's `HeaderTitle`, or the bar's `CenterAction` / `Trailing`.
+header's `HeaderTitle`, or the bar's `CenterAction` / `Trailing`. A wide mark
+in `Icon` (e.g. a tenant's own logo) takes the class `fdk-sidebar-mark-wide`:
+36px high, up to 6rem wide.
 
 ## Top bar of the kit's pages
 

@@ -4,12 +4,14 @@ namespace Atwx\SilverstripeFrontdeskKit\View;
 
 use Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController;
 use Atwx\SilverstripeFrontdeskKit\Navigation\FrontdeskSidebarEntries;
+use Atwx\SilverstripeFrontdeskKit\Tenancy\TenantManageController;
 use Atwx\SilverstripeFrontdeskKit\Tenancy\TenantSwitch;
 use Atwx\Tenancy\Model\Tenant;
 use SilverStripe\Control\Controller;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Model\ArrayData;
 use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Security\Member;
@@ -66,6 +68,13 @@ class FrontdeskShell implements TemplateGlobalProvider
      */
     private static bool $tenant_switch = false;
 
+    /**
+     * The page for "New tenant" and "Manage tenants" in the tenant menu (its
+     * Link() and Link('add')); shown to who may view it. Default: the kit's
+     * Tenancy\TenantManageController (mandanten), e.g. an app's own platform page.
+     */
+    private static string $tenant_manage_controller = '';
+
     /** Entries in the bar at the bottom when none is pinned. */
     private static int $mobile_entries = 3;
 
@@ -108,8 +117,10 @@ class FrontdeskShell implements TemplateGlobalProvider
             return;
         }
         $tenants = TenantSwitch::singleton()->forMember($member);
-        $canCreate = TenantSwitch::canCreate($member);
-        if (count($tenants) < 2 && !($canCreate && $tenants)) {
+        $class = (string) static::config()->get('tenant_manage_controller') ?: TenantManageController::class;
+        $manage = class_exists($class) ? Injector::inst()->get($class) : null;
+        $canManage = $manage instanceof Controller && $manage->canView($member);
+        if (count($tenants) < 2 && !($canManage && $tenants)) {
             return;
         }
         $color = (string) static::config()->get('product_color');
@@ -118,9 +129,10 @@ class FrontdeskShell implements TemplateGlobalProvider
         foreach ($tenants as $tenant) {
             $switcher->option($tenant['Title'], $tenant['Link'], $tenant['Current']);
         }
-        if ($canCreate) {
-            $switcher->withAddLink('mandanten/add', _t(self::class . '.NEW_TENANT', 'New tenant'));
-            $switcher->withManageLink('mandanten', _t(self::class . '.MANAGE_TENANTS', 'Manage tenants'));
+        if ($canManage) {
+            $link = trim((string) $manage->Link(), '/');
+            $switcher->withAddLink($link . '/add', _t(self::class . '.NEW_TENANT', 'New tenant'));
+            $switcher->withManageLink($link, _t(self::class . '.MANAGE_TENANTS', 'Manage tenants'));
         }
         $shell->setField('Switcher', $switcher);
         $shell->setField('HeaderTitle', $switcher->ActiveTitle());

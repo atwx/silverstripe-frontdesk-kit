@@ -537,6 +537,14 @@ details[open] > summary .fdk-chevron,
     flex-shrink: 0;
 }
 
+/* A wide mark (e.g. a tenant's own logo): as high, as wide as it needs up to
+   6rem, never distorted. */
+.fdk-sidebar-head img.fdk-sidebar-mark-wide {
+    width: auto;
+    max-width: 6rem;
+    object-fit: contain;
+}
+
 /* Switcher with the product's name (FrontdeskSidebarSwitcher::withProduct()):
    the whole button is as high as the head's mark (36px), the name on top, the
    current title at the bottom. */

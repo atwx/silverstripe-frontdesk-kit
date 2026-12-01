@@ -10,7 +10,7 @@ import {
     LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
     Settings, Circle, Ellipsis, ChevronsUpDown,
     UsersRound, List, Archive, Target, Columns3, WandSparkles, Repeat, Contrast, Pause,
-    Wrench, LogOut, Map as MapIcon, MapPin, Palette,
+    Wrench, LogOut, Map as MapIcon, MapPin, Palette, Megaphone, LayoutTemplate,
 } from 'lucide';
 import { initToasts, toast, toastSaved, toastsFromResponse } from './toasts.js';
 import { initTheme, setTheme } from './theme.js';
@@ -92,6 +92,8 @@ const fdkIcons = {
     // friendlymaps' views (base maps, location maps, styles); Map imported as MapIcon,
     // not to hide JavaScript's Map.
     Map: MapIcon, MapPin, Palette,
+    // friendlydesk's views (campaigns, templates).
+    Megaphone, LayoutTemplate,
     ...(window.fdkExtraIcons || {}),
 };
 window.fdkIcons = fdkIcons;

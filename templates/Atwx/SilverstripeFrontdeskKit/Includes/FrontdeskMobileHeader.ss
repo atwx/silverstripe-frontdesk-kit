@@ -11,7 +11,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
     </label>
     <a href="/" class="flex-1 min-w-0 flex items-center gap-2 font-semibold">
-        <% if $Logo %><img src="$Logo.ATT" alt="" class="h-6 w-6 shrink-0"><% end_if %>
+        <% if $Logo %><img src="$Logo.ATT" alt="" class="h-6 w-auto max-w-24 shrink-0 object-contain"><% end_if %>
         <span class="truncate"><% if $HeaderTitle %>$HeaderTitle<% else %>$AppName<% end_if %></span>
     </a>
     <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileHeaderExtra %>
