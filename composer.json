@@ -31,5 +31,8 @@
         ]
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "suggest": {
+        "atwx/silverstripe-tenancy": "Tenant menu at the top left of the sidebar and managing tenants (docs/tenants.md)"
+    }
 }

@@ -1,0 +1,13 @@
+---
+Name: silverstripe-frontdesk-kit-tenancy-routes
+After:
+  - '#rootroutes'
+  - '#coreroutes'
+Only:
+  classexists: 'Atwx\Tenancy\Model\Tenant'
+---
+# Switching and managing tenants (docs/tenants.md); only with atwx/silverstripe-tenancy.
+SilverStripe\Control\Director:
+  rules:
+    'mandant': 'Atwx\SilverstripeFrontdeskKit\Tenancy\TenantSwitchController'
+    'mandanten//$Action/$ID': 'Atwx\SilverstripeFrontdeskKit\Tenancy\TenantManageController'

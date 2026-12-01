@@ -4,6 +4,8 @@ namespace Atwx\SilverstripeFrontdeskKit\View;
 
 use Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController;
 use Atwx\SilverstripeFrontdeskKit\Navigation\FrontdeskSidebarEntries;
+use Atwx\SilverstripeFrontdeskKit\Tenancy\TenantSwitch;
+use Atwx\Tenancy\Model\Tenant;
 use SilverStripe\Control\Controller;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Extensible;
@@ -57,6 +59,13 @@ class FrontdeskShell implements TemplateGlobalProvider
     /** The member's settings page in the member menu ('' for none). */
     private static string $preferences_link = '';
 
+    /**
+     * The tenant menu at the top left (TenantSwitch, docs/tenants.md): switch
+     * between the member's tenants, "New tenant" and "Manage tenants" for
+     * those who may; needs atwx/silverstripe-tenancy.
+     */
+    private static bool $tenant_switch = false;
+
     /** Entries in the bar at the bottom when none is pinned. */
     private static int $mobile_entries = 3;
 
@@ -86,6 +95,35 @@ class FrontdeskShell implements TemplateGlobalProvider
             self::$built[$request] = static::singleton()->build($member);
         }
         return self::$built[$request];
+    }
+
+    /**
+     * With tenant_switch: the app's mark, next to it the product's name above
+     * the current tenant with a menu to switch, from two tenants on or for
+     * those who may create tenants.
+     */
+    protected function addTenantSwitch(ArrayData $shell, Member $member): void
+    {
+        if (!static::config()->get('tenant_switch') || !class_exists(Tenant::class)) {
+            return;
+        }
+        $tenants = TenantSwitch::singleton()->forMember($member);
+        $canCreate = TenantSwitch::canCreate($member);
+        if (count($tenants) < 2 && !($canCreate && $tenants)) {
+            return;
+        }
+        $color = (string) static::config()->get('product_color');
+        $switcher = FrontdeskSidebarSwitcher::create()
+            ->withProduct((string) static::config()->get('app_name'), $color !== '' ? $color : null);
+        foreach ($tenants as $tenant) {
+            $switcher->option($tenant['Title'], $tenant['Link'], $tenant['Current']);
+        }
+        if ($canCreate) {
+            $switcher->withAddLink('mandanten/add', _t(self::class . '.NEW_TENANT', 'New tenant'));
+            $switcher->withManageLink('mandanten', _t(self::class . '.MANAGE_TENANTS', 'Manage tenants'));
+        }
+        $shell->setField('Switcher', $switcher);
+        $shell->setField('HeaderTitle', $switcher->ActiveTitle());
     }
 
     public function build(Member $member): ?ArrayData
@@ -136,6 +174,7 @@ class FrontdeskShell implements TemplateGlobalProvider
             'CenterAction' => null,
             'Trailing' => ArrayList::create(),
         ]);
+        $this->addTenantSwitch($shell, $member);
         $this->extend('updateShell', $shell);
         return $shell;
     }

@@ -252,3 +252,19 @@ en:
     HERE: 'You are here'
   Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskAppShell:
     CLOSE_MENU: 'Close menu'
+  Atwx\SilverstripeFrontdeskKit\View\FrontdeskShell:
+    NEW_TENANT: 'New tenant'
+    MANAGE_TENANTS: 'Manage tenants'
+  Atwx\SilverstripeFrontdeskKit\Tenancy\TenantManageController:
+    ACTIVE: 'Active'
+    CONTACT: 'Contact address'
+    DOMAIN: 'Domain'
+    NAME: 'Name'
+    NEW: 'New tenant'
+    SWITCHED: 'You are working in "{title}" now.'
+    TITLE: 'Tenants'
+  Atwx\SilverstripeFrontdeskKit\Controller\PreferencesController:
+    TITLE: 'My settings'
+    APPEARANCE: 'Appearance'
+    THEME: 'Colours'
+    THEME_HELP: 'Kept in this browser and applied at once.'

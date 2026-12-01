@@ -16,7 +16,8 @@ Atwx\SilverstripeFrontdeskKit\View\FrontdeskShell:
   app_name: 'friendlymaps'
   logo: '/favicon.svg'
   product_color: '#639622'       # e.g. the name above a head switcher
-  preferences_link: 'profile'    # the member's settings page ('' for none)
+  preferences_link: 'preferences' # the member's settings page ('' for none); the kit's has the theme
+  tenant_switch: true            # tenant menu at the top left (docs/tenants.md)
 
 Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController:
   topbar: true                   # title and actions of the kit's pages in the top bar

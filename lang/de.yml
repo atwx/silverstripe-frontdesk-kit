@@ -293,3 +293,19 @@ de:
     HERE: 'Du bist hier'
   Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskAppShell:
     CLOSE_MENU: 'Menü schließen'
+  Atwx\SilverstripeFrontdeskKit\View\FrontdeskShell:
+    NEW_TENANT: 'Neuer Mandant'
+    MANAGE_TENANTS: 'Mandanten verwalten'
+  Atwx\SilverstripeFrontdeskKit\Tenancy\TenantManageController:
+    ACTIVE: 'Aktiv'
+    CONTACT: 'Kontaktadresse'
+    DOMAIN: 'Domain'
+    NAME: 'Name'
+    NEW: 'Neuer Mandant'
+    SWITCHED: 'Du arbeitest jetzt in „{title}“.'
+    TITLE: 'Mandanten'
+  Atwx\SilverstripeFrontdeskKit\Controller\PreferencesController:
+    TITLE: 'Meine Einstellungen'
+    APPEARANCE: 'Darstellung'
+    THEME: 'Farben'
+    THEME_HELP: 'Gilt für diesen Browser und sofort.'
