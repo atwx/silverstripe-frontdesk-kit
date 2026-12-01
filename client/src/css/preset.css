@@ -141,6 +141,44 @@
     @apply text-lg font-semibold mb-3;
 }
 
+/* ── Modal (#fdk-modal) ───────────────────────────────────────────────────── */
+/* The spinner takes no room above the content. */
+.fdk-modal-spinner {
+    @apply absolute top-6 right-16;
+}
+
+/* Head and buttons of a form in the modal stay in view while it scrolls; the
+   buttons are on the right, "Cancel" before "Save". Custom dialogs use
+   .fdk-modal-head and .fdk-modal-actions for the same look. The offsets are
+   the padding of .modal-box (sticky offsets count from inside it). */
+.modal-box {
+    --fdk-modal-pad: 1.5rem;
+}
+
+.fdk-modal-head {
+    @apply sticky z-10 flex items-center justify-between gap-2 bg-base-100 border-b border-base-300 mb-4;
+    top: calc(-1 * var(--fdk-modal-pad));
+    margin-top: calc(-1 * var(--fdk-modal-pad));
+    padding: var(--fdk-modal-pad) 0 0.75rem;
+}
+
+.fdk-modal-inner .btn-toolbar,
+.fdk-modal-actions {
+    @apply sticky z-10 flex flex-wrap items-center justify-end gap-2 bg-base-100 border-t border-base-300 mt-4;
+    bottom: calc(-1 * var(--fdk-modal-pad));
+    margin-bottom: calc(-1 * var(--fdk-modal-pad));
+    padding: 0.75rem 0 var(--fdk-modal-pad);
+}
+
+.fdk-modal-inner .btn-toolbar a.btn {
+    order: -1;
+}
+
+/* The form box of a page has no box of its own in the modal. */
+.fdk-modal-inner .fdk-form-wrap {
+    @apply p-0 shadow-none max-w-none rounded-none;
+}
+
 /* ── Form ─────────────────────────────────────────────────────────────────── */
 .fdk-form-wrap {
     @apply bg-base-100 rounded-box shadow-sm p-6 max-w-3xl;
@@ -338,6 +376,7 @@ details.fdk-collapse[open] > .collapse-content {
     /* Dialogs use the full width */
     .modal-box {
         @apply w-[calc(100vw-1rem)] max-w-none p-4;
+        --fdk-modal-pad: 1rem;
     }
 }
 
