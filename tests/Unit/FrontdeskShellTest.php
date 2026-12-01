@@ -22,6 +22,9 @@ class FrontdeskShellTest extends SapphireTest
         Config::modify()->set(FrontdeskShell::class, 'app_name', 'testapp');
         Config::modify()->set(FrontdeskShell::class, 'tenant_switch', false);
         Config::modify()->set(FrontdeskShell::class, 'guests', false);
+        Config::modify()->set(FrontdeskShell::class, 'scroll_main', false);
+        // The kit's shell on its own, without the app's extensions (updateShell).
+        Config::modify()->set(FrontdeskShell::class, 'extensions', []);
         Config::modify()->set(FrontdeskController::class, 'main_navigation', [
             'start' => ['title' => 'Start', 'link' => '/', 'icon' => 'house'],
             'secret' => ['title' => 'Secret', 'link' => 'secret', 'permission' => 'ADMIN'],
@@ -43,7 +46,7 @@ class FrontdeskShellTest extends SapphireTest
     public function testVisitorsGetTheShellWithLogInWhenSwitchedOn(): void
     {
         Config::modify()->set(FrontdeskShell::class, 'guests', true);
-        $shell = FrontdeskShell::singleton()->build(null);
+        $shell = FrontdeskShell::create()->build(null);
 
         $this->assertInstanceOf(ArrayData::class, $shell);
         $this->assertNull($shell->CurrentMember);
@@ -61,11 +64,21 @@ class FrontdeskShellTest extends SapphireTest
         Config::modify()->set(FrontdeskShell::class, 'guests', true);
         $member = Member::create(['FirstName' => 'Ada', 'Email' => 'ada@example.org']);
         $member->write();
-        $shell = FrontdeskShell::singleton()->build($member);
+        $shell = FrontdeskShell::create()->build($member);
 
         $this->assertSame('', $shell->LoginLink);
         $html = $this->sidebar($shell);
         $this->assertStringContainsString('fdk-member-menu', $html);
         $this->assertStringContainsString('Ada', $html);
+    }
+
+    public function testOnlyThePageScrollsWhenSwitchedOn(): void
+    {
+        $member = Member::create(['FirstName' => 'Ada', 'Email' => 'ada@example.org']);
+        $member->write();
+        $this->assertFalse(FrontdeskShell::create()->build($member)->ScrollMain);
+
+        Config::modify()->set(FrontdeskShell::class, 'scroll_main', true);
+        $this->assertTrue(FrontdeskShell::create()->build($member)->ScrollMain);
     }
 }

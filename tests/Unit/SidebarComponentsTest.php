@@ -116,6 +116,20 @@ class SidebarComponentsTest extends SapphireTest
         $this->assertSame(1, substr_count($html, 'fdk-notification-bell'), 'not in the head as well');
     }
 
+    public function testViewTransitionsWaitForTheEndOfTheSidebar(): void
+    {
+        $head = (string) ArrayData::create([])
+            ->renderWith(SSViewer::create(['Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskViewTransitions']));
+        $this->assertStringContainsString('frontdesk-transitions.css', $head);
+        $this->assertStringContainsString('frontdesk-transitions.js', $head);
+        $this->assertStringContainsString('<link rel="expect" href="#fdk-sidebar-end" blocking="render">', $head);
+        $this->assertStringNotContainsString('<script>', $head, 'no inline code');
+
+        $sidebar = $this->sidebar(['Items' => ArrayList::create()]);
+        $this->assertStringContainsString('data-fdk-sidebar-scroll', $sidebar);
+        $this->assertMatchesRegularExpression('#<span id="fdk-sidebar-end" hidden></span>\s*</nav>#', $sidebar);
+    }
+
     public function testTheThemeScriptMatchesItsCspHash(): void
     {
         $html = (string) ArrayData::create(['LegacyKey' => 'fb-theme'])

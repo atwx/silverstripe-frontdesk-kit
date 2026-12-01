@@ -16,6 +16,7 @@
     <% end_if %>
     <% if $Enhanced %>
     <link rel="stylesheet" href="$resourceURL('atwx/silverstripe-frontdesk-kit:client/dist/frontdesk-tree.css')">
-    <script src="$resourceURL('atwx/silverstripe-frontdesk-kit:client/dist/frontdesk-tree.js')" defer></script>
+    <%-- Not deferred: the tree is drawn before the page is first shown (no flicker, also in view transitions). --%>
+    <script src="$resourceURL('atwx/silverstripe-frontdesk-kit:client/dist/frontdesk-tree.js')"></script>
     <% end_if %>
 </div>

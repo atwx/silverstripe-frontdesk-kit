@@ -5,9 +5,10 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build && vite build -c vite.tree.config.js && yarn build:css && yarn build:tree-css",
+        "build": "vite build && vite build -c vite.tree.config.js && yarn build:css && yarn build:tree-css && yarn build:transitions",
         "build:css": "tailwindcss -i client/src/css/main.css -o client/dist/frontdesk.css --minify",
-        "build:tree-css": "cat node_modules/wunderbaum/dist/wunderbaum.css client/src/css/tree.css > client/dist/frontdesk-tree.css"
+        "build:tree-css": "cat node_modules/wunderbaum/dist/wunderbaum.css client/src/css/tree.css > client/dist/frontdesk-tree.css",
+        "build:transitions": "cp client/src/css/transitions.css client/dist/frontdesk-transitions.css && cp client/src/js/transitions.js client/dist/frontdesk-transitions.js"
     },
     "devDependencies": {
         "@tailwindcss/cli": "^4",

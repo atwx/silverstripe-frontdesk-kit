@@ -2,8 +2,9 @@
      and next to it the top bar and the page; on phones the header with the menu button, the
      sidebar sliding in and the bar at the bottom. Toasts above everything. Place in <body>
      when $FrontdeskShell is set, with the page as PageContent=$Layout ($Layout itself is
-     only filled in the main template, not in an include). --%>
-<div class="drawer lg:drawer-open">
+     only filled in the main template, not in an include). With FrontdeskShell.scroll_main only
+     the page scrolls (.fdk-scroll-main). --%>
+<div class="drawer lg:drawer-open<% if $FrontdeskShell.ScrollMain %> fdk-scroll-main<% end_if %>">
     <input id="fdk-drawer" type="checkbox" class="drawer-toggle">
     <div class="drawer-content flex flex-col min-h-screen min-w-0">
         <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileHeader DrawerId='fdk-drawer', Logo=$FrontdeskShell.Logo, HeaderTitle=$FrontdeskShell.HeaderTitle, AppName=$FrontdeskShell.AppName, Notifications=$FrontdeskShell.Notifications %>

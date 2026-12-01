@@ -86,6 +86,13 @@ class FrontdeskShell implements TemplateGlobalProvider
      */
     private static bool $guests = false;
 
+    /**
+     * Only the page scrolls, not the window: sidebar, top bar, phone header and
+     * bar stay where they are, and a scroll bar on long pages does not move the
+     * top bar (docs/app-shell.md).
+     */
+    private static bool $scroll_main = false;
+
     /** Entries in the bar at the bottom when none is pinned. */
     private static int $mobile_entries = 3;
 
@@ -183,6 +190,7 @@ class FrontdeskShell implements TemplateGlobalProvider
             'AppName' => $name,
             'Logo' => $logo,
             'ProductColor' => (string) $config->get('product_color'),
+            'ScrollMain' => (bool) $config->get('scroll_main'),
             'Icon' => $mark,
             'Brand' => '<a href="/" class="flex-1 min-w-0 flex items-center gap-2 font-semibold text-lg">'
                 . $mark . '<span class="truncate">' . htmlspecialchars($name, ENT_QUOTES) . '</span></a>',

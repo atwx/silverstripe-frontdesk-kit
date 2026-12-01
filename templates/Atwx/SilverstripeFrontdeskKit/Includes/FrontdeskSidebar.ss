@@ -48,7 +48,7 @@
         <% if $Notifications %><% with $Notifications %><% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskNotificationBell %><% end_with %><% end_if %>
     </div>
     <% end_if %>
-    <div class="flex-1 min-h-0 overflow-y-auto px-3 pb-3">
+    <div class="flex-1 min-h-0 overflow-y-auto px-3 pb-3" data-fdk-sidebar-scroll>
         <% loop $Sections %>
         <div class="<% if $Tight %>mb-2<% else %>mb-4<% end_if %>"<% if $Key %> data-fdk-section="$Key.ATT"<% end_if %>>
             <% if $Switcher %>
@@ -115,4 +115,6 @@
         <% end_if %>
         <% if $FrontdeskAppSwitcher %><% with $FrontdeskAppSwitcher %><% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskAppSwitcher %><% end_with %><% end_if %>
     </div>
+    <%-- End of the sidebar: with view transitions the new page waits for it (Includes/FrontdeskViewTransitions). --%>
+    <span id="fdk-sidebar-end" hidden></span>
 </nav>

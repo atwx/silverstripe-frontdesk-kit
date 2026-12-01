@@ -20,6 +20,7 @@ Atwx\SilverstripeFrontdeskKit\View\FrontdeskShell:
   profile_link: 'profile'        # "Profile" in the member menu (default: the kit's), e.g. an app's own account page
   tenant_switch: true            # tenant menu at the top left (docs/tenants.md)
   guests: true                   # also for visitors who are not logged in (default: false)
+  scroll_main: true              # only the page scrolls, the frame stays put (default: false)
 
 Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController:
   topbar: true                   # title and actions of the kit's pages in the top bar
@@ -38,9 +39,21 @@ Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController:
 <script src="$resourceURL('atwx/silverstripe-frontdesk-kit:client/dist/frontdesk.js')" defer></script>
 ```
 
-and in `<head>` the theme script ([theme.md](theme.md)). The page goes in as
+and in `<head>` the theme script ([theme.md](theme.md)) and, for smooth
+changes between pages with a frame that stays put, `Includes/FrontdeskViewTransitions`
+([view-transitions.md](view-transitions.md)). The page goes in as
 `PageContent=$Layout`: Silverstripe fills `$Layout` only in the main template,
 not inside an include.
+
+## Only the page scrolls
+
+With `scroll_main: true` the window does not scroll: the column next to the
+sidebar is as tall as the window and only the page (`.fdk-main`) scrolls in it.
+The top bar, the phone header and the bar at the bottom stay where they are,
+and a scroll bar on long pages no longer changes the top bar's width
+(`scrollbar-gutter: stable`). On back and forward the page's position comes
+back (`frontdesk.js`); printing gets the whole page. Scripts that scroll the
+window should scroll `.fdk-main` instead (`scrollIntoView()` works either way).
 
 ## Visitors
 

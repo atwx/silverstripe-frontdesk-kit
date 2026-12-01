@@ -435,6 +435,36 @@ details[open] > summary .fdk-chevron,
     }
 }
 
+/* ── Only the page scrolls (FrontdeskShell.scroll_main, .fdk-scroll-main) ──── */
+/* The column next to the sidebar is exactly as tall as the window; the page
+   (.fdk-main) scrolls inside it, so the top bar, the phone header and the bar
+   at the bottom never move, and a scroll bar on long pages does not change the
+   top bar's width. Printing gets the whole page. */
+.fdk-scroll-main > .drawer-content {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.fdk-scroll-main .fdk-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+}
+
+@media print {
+    .fdk-scroll-main > .drawer-content {
+        height: auto;
+        overflow: visible;
+    }
+
+    .fdk-scroll-main .fdk-main {
+        overflow: visible;
+    }
+}
+
 /* ── Fullscreen / focus mode (Includes/FrontdeskFullscreenButton) ─────────── */
 /* The app shell's DaisyUI drawer (Includes/FrontdeskAppShell): in focus mode
    it gives up the menu's column and the page takes the full width. */

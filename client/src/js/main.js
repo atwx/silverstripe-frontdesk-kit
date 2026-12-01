@@ -958,3 +958,37 @@ document.addEventListener('click', (e) => {
     const query = params.toString();
     link.href = link.href.split('?')[0] + (query ? '?' + query : '');
 });
+
+// ─── Only the page scrolls (FrontdeskShell.scroll_main) ─────────────────────
+// The browser restores the window's position on back and forward, not that of
+// .fdk-main: kept per address for the session and set again on back/forward.
+(() => {
+    const KEY = 'fdk-main-scroll:';
+    const main = () => document.querySelector('.fdk-scroll-main .fdk-main');
+    window.addEventListener('pagehide', () => {
+        const el = main();
+        if (!el) {
+            return;
+        }
+        try {
+            sessionStorage.setItem(KEY + location.href, String(el.scrollTop));
+        } catch (e) {
+            // No storage: back starts at the top.
+        }
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+        const el = main();
+        const nav = performance.getEntriesByType('navigation')[0];
+        if (!el || !nav || nav.type !== 'back_forward') {
+            return;
+        }
+        try {
+            const top = sessionStorage.getItem(KEY + location.href);
+            if (top !== null) {
+                el.scrollTop = Number(top) || 0;
+            }
+        } catch (e) {
+            // No storage.
+        }
+    });
+})();

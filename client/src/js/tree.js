@@ -329,13 +329,18 @@ function initTree(container) {
 }
 
 function initTrees(root = document) {
-    root.querySelectorAll('[data-fdk-tree]').forEach(initTree);
+    const trees = root.querySelectorAll('[data-fdk-tree]:not([data-fdk-tree-ready])');
+    trees.forEach(initTree);
+    if (trees.length) {
+        document.dispatchEvent(new CustomEvent('fdk-tree:ready'));
+    }
 }
 
 window.fdkInitTrees = initTrees;
+// The script sits right after its tree (Includes/FrontdeskSidebarTree, not deferred): the
+// tree is drawn before the page is first shown, so a view transition never shows the list.
+initTrees();
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => initTrees());
-} else {
-    initTrees();
 }
 document.addEventListener('htmx:afterSwap', (e) => initTrees(e.target || document));
