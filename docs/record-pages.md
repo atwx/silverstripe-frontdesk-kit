@@ -141,10 +141,18 @@ return RecordPages::create()
   card without visible content is left out, unless the member may edit its
   groups (it then says "Noch keine Angaben"). `related()` is compact: title with
   a link, the rows of the related controller's `defineCompactFields()` (default:
-  its first four rows with a value) and an edit icon.
-- **Editing:** a card with groups has an "Bearbeiten" link that edits only its
-  groups (`edit/<ID>?page=<card key>`, back to the current tab). Keys of cards
-  and pages share one namespace.
+  its first four rows with a value) and an edit icon (form in the modal).
+- **Editing:** the pencil in the head of a card (next to the arrow, also
+  while closed) opens a form in the modal and returns to the current tab after
+  saving:
+  - a card with groups: a form with only its groups (`edit/<ID>?page=<card key>`),
+  - otherwise a card with `related()`: the form of the (first) related record;
+    its compact view then has no pencil of its own,
+  - `editLink(fn ($record, $backUrl) => …)`: an own dialog, e.g. for a card
+    with `content()` (the URL answers a fragment for `#fdk-modal-content`;
+    null hides the pencil).
+
+  Keys of cards and pages share one namespace.
 - **Open or closed:** `open(false)` or `open(fn ($record) => …)` (e.g. by
   status) sets the initial state; the browser then remembers the member's
   choice per card (localStorage `fdk-card:<segment>:<key>`). While closed, a

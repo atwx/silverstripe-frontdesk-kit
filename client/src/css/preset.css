@@ -142,9 +142,18 @@
 }
 
 /* ── Modal (#fdk-modal) ───────────────────────────────────────────────────── */
-/* The spinner takes no room above the content. */
+/* The spinner takes no room above the content; while the modal is still empty
+   (the form is loading) it is in the middle of a box of some height. */
 .fdk-modal-spinner {
     @apply absolute top-6 right-16;
+}
+
+.modal-box:has(> #fdk-modal-content:empty) {
+    @apply min-h-40;
+}
+
+.modal-box:has(> #fdk-modal-content:empty) > .fdk-modal-spinner {
+    @apply inset-0 m-auto;
 }
 
 /* Head and buttons of a form in the modal stay in view while it scrolls; the

@@ -700,6 +700,22 @@ document.addEventListener('click', (e) => {
     }
 });
 
+// ─── Modal (#fdk-modal) ──────────────────────────────────────────────────────
+// The content of a closed modal is removed (and the box scrolled to the top), so
+// the next one opens empty with the spinner instead of showing the last form until
+// its own has loaded. "close" does not bubble: listen in the capture phase.
+document.addEventListener('close', (e) => {
+    const dialog = e.target;
+    if (!(dialog instanceof HTMLDialogElement) || dialog.id !== 'fdk-modal') {
+        return;
+    }
+    dialog.querySelector('#fdk-modal-content')?.replaceChildren();
+    const box = dialog.querySelector('.modal-box');
+    if (box) {
+        box.scrollTop = 0;
+    }
+}, true);
+
 window.fdkBulkSubmit = (form) => {
     const option = form.BulkAction.selectedOptions[0];
     form.elements.all.value = fdkBulkAll ? '1' : '';

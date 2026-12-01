@@ -86,7 +86,9 @@ class RecordCardsTestController extends FrontdeskController implements TestOnly
                 ->card(RecordCard::create('state', 'Status')->groups(['status'])->content(fn () => '<p>phase</p>'))
                 ->groupCards(null, ['notes'])
                 ->card(RecordCard::create('self', 'Verwandt')->related(fn ($r) => $r, self::class))
-                ->card(RecordCard::create('nothing', 'Leer')->content(fn () => ''));
+                ->card(RecordCard::create('nothing', 'Leer')->content(fn () => ''))
+                ->card(RecordCard::create('own', 'Eigen')->content(fn () => '<p>own</p>')
+                    ->editLink(fn ($r, string $back) => 'dialog/' . $r->ID . '?BackURL=' . rawurlencode($back)));
         }
         return $pages;
     }
@@ -148,7 +150,7 @@ class RecordCardsTest extends SapphireTest
         $this->assertSame('comments', $data['CurrentPage']->Segment, 'first page is the start');
 
         $cards = $data['RecordCards'];
-        $this->assertSame(['state', 'basics', 'self'], $cards->column('Key'), 'notes excluded, secret hidden, empty card left out, status taken by the explicit card');
+        $this->assertSame(['state', 'basics', 'self', 'own'], $cards->column('Key'), 'notes excluded, secret hidden, empty card left out, status taken by the explicit card');
         $basics = $cards->find('Key', 'basics');
         $this->assertSame('Grunddaten', $basics->Title);
         $this->assertTrue($basics->Open);
@@ -162,10 +164,17 @@ class RecordCardsTest extends SapphireTest
         $this->assertNotNull($state->EditLink, 'empty groups, but editable');
         $this->assertStringContainsString('phase', (string) $state->Content);
 
+        // The pencil of the related record is in the head of the card, not in its compact view
         $self = $cards->find('Key', 'self');
-        $this->assertNull($self->EditLink);
+        $this->assertStringContainsString('record-cards/edit/' . $record->ID . '?BackURL=', (string) $self->EditLink);
         $this->assertStringContainsString('fdk-compact-record', (string) $self->Content);
         $this->assertStringContainsString('record-cards/view/' . $record->ID, (string) $self->Content);
+        $this->assertStringNotContainsString('fdk-compact-edit', (string) $self->Content);
+
+        // Own dialog of a card with content()
+        $own = $cards->find('Key', 'own');
+        $this->assertStringStartsWith('dialog/' . $record->ID . '?BackURL=', (string) $own->EditLink);
+        $this->assertStringContainsString(rawurlencode('record-cards/view/' . $record->ID . '/comments'), (string) $own->EditLink);
 
         $this->assertSame('select', $data['RecordSwitchers']->first()->getDisplay(), 'switcher as select in tabs');
         $this->assertSame(['Akquise', 'Vorbereitung'], $data['HeaderStatus']->column('Title'));

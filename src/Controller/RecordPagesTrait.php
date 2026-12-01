@@ -348,9 +348,15 @@ trait RecordPagesTrait
      *
      * @param array<int, array<string, mixed>> $blocks
      */
-    protected function renderRecordBlocks(DataObject $record, array $blocks, string $backUrl, bool $compact): DBHTMLText
-    {
+    protected function renderRecordBlocks(
+        DataObject $record,
+        array $blocks,
+        string $backUrl,
+        bool $compact,
+        bool $relatedEditInHead = false
+    ): DBHTMLText {
         $html = '';
+        $firstRelated = true;
         $layout = $this->defineFieldLayout($record);
         foreach ($blocks as $block) {
             switch ($block['type']) {
@@ -390,10 +396,13 @@ trait RecordPagesTrait
                     break;
                 case RecordPage::RELATED:
                     $related = ($block['resolver'])($record);
+                    $isFirst = $firstRelated;
+                    $firstRelated = false;
                     if ($related instanceof DataObject && $related->exists()) {
                         $controller = $this->embeddedController($block['class']);
+                        // The pencil of the first related record is in the head of the card
                         $html .= (string) ($compact
-                            ? $controller->compactView((int) $related->ID, $backUrl)
+                            ? $controller->compactView((int) $related->ID, $backUrl, !($relatedEditInHead && $isFirst))
                             : $controller->embeddedView((int) $related->ID, $backUrl, (bool) $block['sublists']));
                     }
                     break;
@@ -427,7 +436,13 @@ trait RecordPagesTrait
             if (!$this->recordBlocksAreVisible($record, $card->getBlocks())) {
                 continue;
             }
-            $content = $this->renderRecordBlocks($record, $card->getBlocks(), $backUrl, true);
+            $content = $this->renderRecordBlocks(
+                $record,
+                $card->getBlocks(),
+                $backUrl,
+                true,
+                !$card->hasEditLink() && !$card->groupKeys()
+            );
             $editLink = $this->recordCardEditLink($record, $card, $backUrl);
             $empty = trim(strip_tags((string) $content, '<img><iframe><input>')) === ''
                 && !str_contains((string) $content, 'hx-get');
@@ -478,29 +493,76 @@ trait RecordPagesTrait
     }
 
     /**
-     * Link to edit the groups of a card (back to the current tab), null when
-     * it has none the member may write.
+     * Target of the pencil in the head of a card (back to the current tab), null
+     * when there is nothing the member may edit: the card's own editLink(), else
+     * its groups, else the first related() record (whose compact view then has
+     * no pencil of its own).
      */
     protected function recordCardEditLink(DataObject $record, RecordCard $card, string $backUrl): ?string
     {
+        if ($card->hasEditLink()) {
+            return $card->editLinkFor($record, $backUrl);
+        }
         $keys = $card->groupKeys();
-        if (!$keys || !$this->canEdit()) {
+        if ($keys) {
+            if (!$this->canEdit()) {
+                return null;
+            }
+            $layout = $this->defineFieldLayout($record);
+            if ($layout && !$layout->hasFieldsIn($keys, true)) {
+                return null;
+            }
+            return $this->Link('edit/' . $record->ID) . '?page=' . rawurlencode($card->getSegment())
+                . '&BackURL=' . rawurlencode($backUrl);
+        }
+        $block = self::firstRelatedBlock($card->getBlocks());
+        if ($block) {
+            $related = ($block['resolver'])($record);
+            if ($related instanceof DataObject && $related->exists()) {
+                return $this->embeddedController($block['class'])->compactEditLink((int) $related->ID, $backUrl);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The first related() block of a card, null without one.
+     *
+     * @param array<int, array<string, mixed>> $blocks
+     * @return array<string, mixed>|null
+     */
+    private static function firstRelatedBlock(array $blocks): ?array
+    {
+        foreach ($blocks as $block) {
+            if ($block['type'] === RecordPage::RELATED) {
+                return $block;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Link to edit one of this controller's records shown on another record's
+     * card (back to $backUrl), null when the member may not edit it.
+     */
+    public function compactEditLink(int $id, string $backUrl): ?string
+    {
+        if (!$this->canView() || !$this->canEdit()) {
             return null;
         }
-        $layout = $this->defineFieldLayout($record);
-        if ($layout && !$layout->hasFieldsIn($keys, true)) {
+        $record = $this->findRecord($id, 'canView');
+        if (!$record || !$record->canEdit()) {
             return null;
         }
-        return $this->Link('edit/' . $record->ID) . '?page=' . rawurlencode($card->getSegment())
-            . '&BackURL=' . rawurlencode($backUrl);
+        return $this->Link('edit/' . $record->ID) . '?BackURL=' . rawurlencode($backUrl);
     }
 
     /**
      * Compact view of one of this controller's records on another record's
-     * card: title with a link, defineCompactFields() and an edit link (back to
-     * $backUrl). Null when the member may not view it.
+     * card: title with a link, defineCompactFields() and, with $withEditLink, a
+     * pencil (back to $backUrl). Null when the member may not view it.
      */
-    public function compactView(int $id, string $backUrl): ?DBHTMLText
+    public function compactView(int $id, string $backUrl, bool $withEditLink = true): ?DBHTMLText
     {
         if (!$this->canView()) {
             return null;
@@ -512,9 +574,7 @@ trait RecordPagesTrait
         return $this->renderWith('Atwx\\SilverstripeFrontdeskKit\\Includes\\CompactRecord', [
             'Record' => $record,
             'ViewLink' => $this->Link('view/' . $record->ID),
-            'EditLink' => $this->canEdit()
-                ? $this->Link('edit/' . $record->ID) . '?BackURL=' . rawurlencode($backUrl)
-                : null,
+            'EditLink' => $withEditLink ? $this->compactEditLink((int) $record->ID, $backUrl) : null,
             'Rows' => $this->defineCompactFields($record),
         ]);
     }

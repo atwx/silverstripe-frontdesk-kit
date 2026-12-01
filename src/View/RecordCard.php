@@ -14,8 +14,9 @@ use SilverStripe\ORM\DataObject;
  *       ->open(false)                                                 // closed at first
  *       ->summary(fn ($r) => $r->Family()->Title);                    // line shown while closed
  *
- * A card with groups() gets an edit link that edits only its groups
- * (edit/<ID>?page=<key>); keys of cards and pages share one namespace.
+ * The pencil in the head of the card opens a form in the modal: the form of
+ * its groups() (edit/<ID>?page=<key>), else the form of the related() record,
+ * or an own dialog with editLink(). Keys of cards and pages share one namespace.
  * A card without any visible content is left out.
  */
 class RecordCard
@@ -32,6 +33,11 @@ class RecordCard
      * @var callable(DataObject): string|null
      */
     private $summary = null;
+
+    /**
+     * @var callable(DataObject, string): ?string|null
+     */
+    private $editLink = null;
 
     public function __construct(private string $key, private string $title)
     {
@@ -80,5 +86,28 @@ class RecordCard
     public function summaryFor(DataObject $record): string
     {
         return $this->summary ? trim((string) ($this->summary)($record)) : '';
+    }
+
+    /**
+     * Own target of the pencil in the head of the card, loaded into the modal
+     * (htmx), e.g. a dialog for content(). The callable gets the record and the
+     * URL of the current tab (to return to after saving); null hides the pencil.
+     *
+     * @param callable(DataObject, string): ?string $editLink
+     */
+    public function editLink(callable $editLink): static
+    {
+        $this->editLink = $editLink;
+        return $this;
+    }
+
+    public function hasEditLink(): bool
+    {
+        return $this->editLink !== null;
+    }
+
+    public function editLinkFor(DataObject $record, string $backUrl): ?string
+    {
+        return $this->editLink ? (($this->editLink)($record, $backUrl) ?: null) : null;
     }
 }
