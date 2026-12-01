@@ -54,10 +54,14 @@
     padding: 0 0.25rem;
 }
 
-.fdk-wunderbaum.wunderbaum i.fdk-wb-chevron {
+/* As tall as the row's title and centred in it (Wunderbaum's own rule makes the
+   expander a 20px inline block at the top). */
+.fdk-wunderbaum.wunderbaum span.wb-node i.wb-expander.fdk-wb-chevron {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    height: 100%;
+    vertical-align: top;
     cursor: pointer;
 }
 
@@ -68,12 +72,13 @@
     height: 0.4rem;
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
-    transform: rotate(-45deg);
+    /* Optically centred: the glyphs sit a little above the row's middle. */
+    transform: translateY(-1px) rotate(-45deg);
     opacity: 0.6;
 }
 
 .fdk-wunderbaum.wunderbaum i.fdk-wb-chevron.fdk-wb-chevron-down::before {
-    transform: rotate(45deg) translate(-1px, -1px);
+    transform: translateY(-2px) rotate(45deg);
 }
 
 .fdk-wunderbaum.wunderbaum i.fdk-wb-none {
