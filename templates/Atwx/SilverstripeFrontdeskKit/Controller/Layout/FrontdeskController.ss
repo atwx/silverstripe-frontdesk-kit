@@ -1,10 +1,13 @@
 <div class="fdk-manager">
+    <%-- Title and actions in the top bar instead (config topbar). --%>
+    <% if $UsesTopbar %><% else %>
     <div class="fdk-page-header">
         <h1 class="fdk-page-title">$Title</h1>
         <div class="fdk-page-actions">
             <% include Atwx\\SilverstripeFrontdeskKit\\Includes\\PageActions %>
         </div>
     </div>
+    <% end_if %>
 
     <% if $Tabs %>
         <% include Atwx\\SilverstripeFrontdeskKit\\Includes\\Tabs %>

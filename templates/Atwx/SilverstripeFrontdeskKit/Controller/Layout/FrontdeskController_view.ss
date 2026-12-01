@@ -4,6 +4,8 @@
 <% else_if $RecordPages %>
     <% include Atwx\\SilverstripeFrontdeskKit\\Includes\\RecordPageView %>
 <% else %>
+    <%-- Title and actions in the top bar instead (config topbar). --%>
+    <% if $UsesTopbar %><% else %>
     <div class="fdk-page-header">
         <h1 class="fdk-page-title">$Title</h1>
         <div class="fdk-page-actions">
@@ -15,6 +17,7 @@
             <% end_loop %>
         </div>
     </div>
+    <% end_if %>
 
     <% include Atwx\\SilverstripeFrontdeskKit\\Includes\\FlashMessage %>
 

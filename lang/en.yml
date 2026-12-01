@@ -250,3 +250,5 @@ en:
   Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskAppSwitcher:
     HEADING: 'More from the {suite}'
     HERE: 'You are here'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskAppShell:
+    CLOSE_MENU: 'Close menu'

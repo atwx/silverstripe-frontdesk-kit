@@ -28,6 +28,13 @@
                 <% end_with %><% end_if %>
                 $Actions.RAW
             <% end_with %>
+            <%-- The page's own actions of a kit list or detail page (FrontdeskController.topbar). --%>
+            <% if $TopbarPageActions == 'list' %>
+                <% include Atwx\SilverstripeFrontdeskKit\Includes\PageActions %>
+            <% else_if $TopbarPageActions == 'view' %>
+                <% include Atwx\SilverstripeFrontdeskKit\Includes\RecordActionButtons %>
+                <% loop $ViewActions %><a href="$Link" class="btn btn-sm<% if $Primary %> btn-primary<% else %> btn-ghost<% end_if %>"<% if $Target %> target="$Target"<% end_if %>>$Title</a><% end_loop %>
+            <% end_if %>
             <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskFullscreenButton %>
         </div>
     </div>

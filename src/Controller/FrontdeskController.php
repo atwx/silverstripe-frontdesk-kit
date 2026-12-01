@@ -257,6 +257,14 @@ class FrontdeskController extends Controller implements PermissionProvider
      */
     private static bool $flash_as_toast = false;
 
+    /**
+     * Title and actions ("New", "Export", "Edit", record actions) of the list,
+     * detail and edit pages in the top bar (Includes/FrontdeskTopbar) instead
+     * of the page's own head; for apps with the kit's app shell
+     * (docs/app-shell.md).
+     */
+    private static bool $topbar = false;
+
     private static $allowed_actions = [
         'index',
         'EditForm',
@@ -1419,6 +1427,31 @@ class FrontdeskController extends Controller implements PermissionProvider
             $fields->dataFieldByName($name)?->setValue($this->getRequest()->getVar($name));
         }
         return $form;
+    }
+
+    /**
+     * Whether the page's title and actions go into the top bar (config topbar).
+     */
+    public function UsesTopbar(): bool
+    {
+        return (bool) static::config()->get('topbar');
+    }
+
+    /**
+     * Which actions Includes/FrontdeskTopbar shows for this page: 'list' (New,
+     * Export), 'view' (record actions, Edit, Back) or '' (none: forms and
+     * pages that keep their own head, like record pages and history).
+     */
+    public function TopbarPageActions(): string
+    {
+        if (!$this->UsesTopbar()) {
+            return '';
+        }
+        return match ((string) $this->getAction()) {
+            '', 'index' => 'list',
+            'view' => 'view',
+            default => '',
+        };
     }
 
     public function Title(): string

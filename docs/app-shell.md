@@ -1,0 +1,69 @@
+# App shell
+
+The whole frame of an app's pages in one go: on large screens the sidebar on
+the left ([sidebar.md](sidebar.md)) and next to it the top bar
+([topbar.md](topbar.md)) and the page; on phones the header with the menu
+button, the sidebar sliding in and the bar at the bottom
+([mobilebar.md](mobilebar.md)); toasts above everything ([toasts.md](toasts.md)).
+Built from config and the navigation an app already has, so it needs no PHP
+of its own.
+
+## Switching it on
+
+```yaml
+Atwx\SilverstripeFrontdeskKit\View\FrontdeskShell:
+  enabled: true
+  app_name: 'friendlymaps'
+  logo: '/favicon.svg'
+  product_color: '#639622'       # e.g. the name above a head switcher
+  preferences_link: 'profile'    # the member's settings page ('' for none)
+
+Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController:
+  topbar: true                   # title and actions of the kit's pages in the top bar
+  flash_as_toast: true           # messages as toasts
+```
+
+`Page.ss`:
+
+```html
+<body class="fdk-app" hx-headers='{"X-SecurityID": "$SecurityID"}'>
+<% if $FrontdeskShell %>
+    <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskAppShell PageContent=$Layout %>
+<% else %>
+    <%-- Log in and public pages: the app's own header, page and footer. --%>
+<% end_if %>
+<script src="$resourceURL('atwx/silverstripe-frontdesk-kit:client/dist/frontdesk.js')" defer></script>
+```
+
+and in `<head>` the theme script ([theme.md](theme.md)). The page goes in as
+`PageContent=$Layout`: Silverstripe fills `$Layout` only in the main template,
+not inside an include.
+
+## Navigation
+
+The sidebar's entries are `FrontdeskController.main_navigation`
+([navigation.md](navigation.md)), the same config as the horizontal header:
+`title`, `segment`/`link`, `icon` (Lucide), `icon_color`, `controller` /
+`permission` (shown only to who may), `badge` (primary) and `badge_secondary`
+(neutral), `default` (active on the start page). Consecutive entries form one
+section; an entry with `children` a section of its own, its title as heading.
+
+- `pinned: true`: the entry goes into the bar at the bottom on phones; without
+  any pinned entry the first `mobile_entries` (default 3) do. The others are
+  behind "More".
+- `secondary_navigation`: "Administration" in the member menu.
+
+## Adding to it
+
+`FrontdeskShell` is extensible: an extension's `updateShell(ArrayData $shell)`
+sets more of the sidebar's fields, e.g. a switcher in the head (`Switcher`,
+with `withProduct()`), a search field (`Search`), `FooterExtra`, the phone
+header's `HeaderTitle`, or the bar's `CenterAction` / `Trailing`.
+
+## Top bar of the kit's pages
+
+With `FrontdeskController.topbar: true` the list, detail and edit pages leave
+out their own head: the title is the top bar's, and the top bar shows the
+page's actions — on lists "New" and "Export", on detail pages the record
+actions and "Edit" (`UsesTopbar()`, `TopbarPageActions()`). Record pages with
+`defineRecordPages()` and the history keep their own head.

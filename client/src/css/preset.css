@@ -436,6 +436,20 @@ details[open] > summary .fdk-chevron,
 }
 
 /* ── Fullscreen / focus mode (Includes/FrontdeskFullscreenButton) ─────────── */
+/* The app shell's DaisyUI drawer (Includes/FrontdeskAppShell): in focus mode
+   it gives up the menu's column and the page takes the full width. */
+.fdk-focus .drawer {
+    display: block;
+}
+
+.fdk-focus .drawer-side {
+    display: none;
+}
+
+.fdk-focus .fdk-main {
+    max-width: none;
+}
+
 /* .fdk-focus hides Sidebar, MobileBar and Statusbar — deliberately NEVER the
    Topbar, which stays visible in focus mode. */
 .fdk-focus .fdk-sidebar,

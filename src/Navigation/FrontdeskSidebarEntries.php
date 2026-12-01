@@ -65,6 +65,99 @@ class FrontdeskSidebarEntries
     }
 
     /**
+     * Sections of Includes/FrontdeskSidebar from navigation config in the shape
+     * of FrontdeskController.main_navigation (segment/link, title, icon,
+     * icon_color, controller, permission, badge, badge_secondary, children,
+     * pinned): consecutive entries form one section, an entry with children a
+     * section of its own with the entry's title as heading. Badges become
+     * indicators like in the horizontal navigation (badge primary,
+     * badge_secondary neutral). Each entry keeps its config key (Key) and
+     * Pinned.
+     *
+     * @param array<mixed> $config
+     * @return ArrayList<ArrayData>
+     */
+    public static function fromNavigation(array $config, ?string $url = null): ArrayList
+    {
+        $url ??= NavigationEntries::currentURL();
+        $sections = ArrayList::create();
+        $plain = [];
+        $flush = function () use (&$plain, $sections, $url): void {
+            if ($plain) {
+                $sections->push(ArrayData::create(['Items' => static::navigationItems($plain, $url)]));
+                $plain = [];
+            }
+        };
+        foreach ($config as $key => $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            if (isset($entry['children'])) {
+                $flush();
+                if (!NavigationEntries::allowed($entry)) {
+                    continue;
+                }
+                $children = array_filter((array) $entry['children'], fn ($child) => is_array($child));
+                $items = static::navigationItems($children, $url);
+                if ($items->count()) {
+                    $sections->push(ArrayData::create([
+                        'Title' => (string) ($entry['title'] ?? ''),
+                        'Key' => (string) $key,
+                        'Items' => $items,
+                    ]));
+                }
+                continue;
+            }
+            $plain[$key] = $entry;
+        }
+        $flush();
+        return $sections;
+    }
+
+    /**
+     * Sidebar entries of navigation config entries (see fromNavigation()).
+     *
+     * @param array<mixed> $config
+     * @return ArrayList<ArrayData>
+     */
+    public static function navigationItems(array $config, ?string $url = null): ArrayList
+    {
+        $rows = [];
+        $keys = [];
+        foreach ($config as $key => $entry) {
+            if (!is_array($entry) || isset($entry['children']) || !NavigationEntries::allowed($entry)) {
+                continue;
+            }
+            $segment = trim((string) ($entry['segment'] ?? ''), '/');
+            $link = (string) ($entry['link'] ?? $segment);
+            $rows[] = [
+                'icon' => (string) ($entry['icon'] ?? ''),
+                'icon_color' => $entry['icon_color'] ?? null,
+                'title' => (string) ($entry['title'] ?? $segment),
+                'link' => $link,
+                'external' => (bool) preg_match('#^[a-z][a-z0-9+.-]*://#i', $link),
+                'indicators' => [
+                    ['value' => NavigationEntries::badge($entry['badge'] ?? null), 'variant' => 'primary'],
+                    ['value' => NavigationEntries::badge($entry['badge_secondary'] ?? null), 'variant' => 'neutral'],
+                ],
+            ];
+            $keys[] = [(string) $key, !empty($entry['pinned']), !empty($entry['default'])];
+        }
+        $url ??= NavigationEntries::currentURL();
+        $items = static::entries($rows, $url);
+        foreach ($items as $i => $item) {
+            [$key, $pinned, $default] = $keys[$i];
+            $item->setField('Key', $key);
+            $item->setField('Pinned', $pinned);
+            // The start page belongs to the default entry.
+            if ($default && $url === '') {
+                $item->setField('Active', true);
+            }
+        }
+        return $items;
+    }
+
+    /**
      * @param mixed $marker ['icon' => …, 'title' => …]
      */
     private static function marker(mixed $marker): ?ArrayData
