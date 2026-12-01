@@ -141,6 +141,18 @@
     @apply text-lg font-semibold mb-3;
 }
 
+/* ── Record cards (layout 'tabs') ─────────────────────────────────────────── */
+/* The arrow stays in the title row next to the pencil, also when a summary line
+   is shown below the title (daisyUI centres it in the whole head). The row is
+   1.5rem high (the pencil), the head has a padding of 0.75rem (py-3). */
+.fdk-record-card > .collapse-title > :first-child {
+    min-height: 1.5rem;
+}
+
+.fdk-record-card > .collapse-title::after {
+    top: 1.5rem;
+}
+
 /* ── Modal (#fdk-modal) ───────────────────────────────────────────────────── */
 /* The spinner takes no room above the content; while the modal is still empty
    (the form is loading) it is in the middle of a box of some height. */
@@ -199,6 +211,20 @@
 
 .fdk-form-wrap label {
     @apply block text-sm font-medium;
+}
+
+/* Options of checkbox and radio groups (CheckboxSetField, OptionsetField): box and
+   text side by side, not the text under the box as a block label. */
+.fdk-form-wrap ul.optionset {
+    @apply flex flex-col gap-1;
+}
+
+.fdk-form-wrap ul.optionset > li {
+    @apply flex items-center gap-2;
+}
+
+.fdk-form-wrap ul.optionset > li > label {
+    @apply inline font-normal cursor-pointer m-0;
 }
 
 .fdk-form-wrap input[type="text"],
