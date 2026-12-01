@@ -2,18 +2,6 @@
      Place in <head>, before the stylesheets. The choice (system, light, dark)
      is kept per browser under "fdk-theme" (client/src/js/theme.js,
      docs/theme.md). $LegacyKey (optional): an app's former key, taken over
-     once so nobody loses their choice. --%>
-<script>
-    (function () {
-        var choice = 'system';
-        try {
-            choice = localStorage.getItem('fdk-theme')<% if $LegacyKey %> || localStorage.getItem('$LegacyKey.JS')<% end_if %> || 'system';
-            <% if $LegacyKey %>if (localStorage.getItem('$LegacyKey.JS') !== null) {
-                localStorage.setItem('fdk-theme', choice);
-                localStorage.removeItem('$LegacyKey.JS');
-            }<% end_if %>
-        } catch (e) {}
-        var dark = choice === 'dark' || (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    })();
-</script>
+     once so nobody loses their choice. The code comes from View\FrontdeskThemeScript,
+     so a CSP can allow exactly it by its hash (View\FrontdeskCsp, docs/csp.md). --%>
+<script>$FrontdeskThemeScriptCode($LegacyKey).RAW</script>

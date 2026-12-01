@@ -20,6 +20,14 @@
         <i data-lucide="chevrons-up-down" class="fdk-icon text-base-content/50" aria-hidden="true"></i>
     </summary>
     <div class="dropdown-content bg-base-100 border border-base-300 rounded-box shadow-lg z-50 w-full min-w-64 p-2">
+        <% if $MenuLinks %>
+        <ul class="menu w-full p-0 ms-0 ps-0 before:hidden border-b border-base-200 mb-1 pb-1">
+            <% if $MenuTitle %><li class="menu-title truncate">$MenuTitle</li><% end_if %>
+            <% loop $MenuLinks %>
+            <li><a href="$Link.ATT"><% if $Icon %><i data-lucide="$Icon.ATT" class="fdk-icon text-base-content/60" aria-hidden="true"></i><% end_if %>$Title</a></li>
+            <% end_loop %>
+        </ul>
+        <% end_if %>
         <% if $Options.Count > 1 && $IsSearchable %>
             <input type="search" class="input input-sm w-full mb-1" autocomplete="off"
                    placeholder="<%t Atwx\SilverstripeFrontdeskKit\View\RecordSwitcher.SEARCH 'Search' %>"

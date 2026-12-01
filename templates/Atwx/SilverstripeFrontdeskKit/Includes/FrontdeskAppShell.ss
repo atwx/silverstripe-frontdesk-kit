@@ -6,7 +6,7 @@
 <div class="drawer lg:drawer-open">
     <input id="fdk-drawer" type="checkbox" class="drawer-toggle">
     <div class="drawer-content flex flex-col min-h-screen min-w-0">
-        <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileHeader DrawerId='fdk-drawer', Logo=$FrontdeskShell.Logo, HeaderTitle=$FrontdeskShell.HeaderTitle, AppName=$FrontdeskShell.AppName %>
+        <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileHeader DrawerId='fdk-drawer', Logo=$FrontdeskShell.Logo, HeaderTitle=$FrontdeskShell.HeaderTitle, AppName=$FrontdeskShell.AppName, Notifications=$FrontdeskShell.Notifications %>
         <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskTopbar %>
         <main class="fdk-main flex-1 w-full">
             $PageContent

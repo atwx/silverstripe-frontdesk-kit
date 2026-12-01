@@ -834,3 +834,8 @@ vite@^5:
     rollup "^4.20.0"
   optionalDependencies:
     fsevents "~2.3.3"
+
+wunderbaum@^0.15.0:
+  version "0.15.0"
+  resolved "https://registry.yarnpkg.com/wunderbaum/-/wunderbaum-0.15.0.tgz#2624b744d08e12203d9abbb89b24c3d03a57f89f"
+  integrity sha512-IP7QVibEkmUtA4Gp3F4iMnmmWOVAkViPPnqsg5+PG4kw3YN5WFpyYstFeTueIWvOCbkMEdMH5CZkz9GlZoFsJA==

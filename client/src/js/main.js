@@ -10,7 +10,7 @@ import {
     LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
     Settings, Circle, Ellipsis, ChevronsUpDown,
     UsersRound, List, Archive, Target, Columns3, WandSparkles, Repeat, Contrast, Pause,
-    Wrench, LogOut, Map as MapIcon, MapPin, Palette, Megaphone, LayoutTemplate,
+    Wrench, LogOut, LogIn, Map as MapIcon, MapPin, Palette, Megaphone, LayoutTemplate,
 } from 'lucide';
 import { initToasts, toast, toastSaved, toastsFromResponse } from './toasts.js';
 import { initTheme, setTheme } from './theme.js';
@@ -87,8 +87,8 @@ const fdkIcons = {
     Settings, Circle, Ellipsis, ChevronsUpDown,
     // friendlyboard's views (team inbox, my work, someday, week, board, ask, ongoing, projects, waiting).
     UsersRound, List, Archive, Target, Columns3, WandSparkles, Repeat, Contrast, Pause,
-    // The member menu in the sidebar's foot.
-    Wrench, LogOut,
+    // The member menu in the sidebar's foot; "Log in" for visitors (FrontdeskShell guests).
+    Wrench, LogOut, LogIn,
     // friendlymaps' views (base maps, location maps, styles); Map imported as MapIcon,
     // not to hide JavaScript's Map.
     Map: MapIcon, MapPin, Palette,

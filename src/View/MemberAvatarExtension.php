@@ -52,6 +52,13 @@ class MemberAvatarExtension extends Extension
     private static int $avatar_size = 96;
 
     /**
+     * Gravatar as the second step (an external request from the browser); apps
+     * without external resources (GDPR, a strict CSP) switch it off and get the
+     * uploaded image or the initials.
+     */
+    private static bool $gravatar = true;
+
+    /**
      * Uppercase first letter of FirstName + first letter of Surname, or the
      * first letter of the email address if there is no FirstName.
      */
@@ -99,6 +106,9 @@ class MemberAvatarExtension extends Extension
         $avatar = $member->Avatar();
         if ($avatar && $avatar->exists()) {
             return $avatar->Fill($size, $size)->getURL();
+        }
+        if (!Config::inst()->get(self::class, 'gravatar')) {
+            return null;
         }
         $email = $this->gravatarEmail($member);
         if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {

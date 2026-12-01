@@ -34,3 +34,6 @@ e.g. on a preferences page or in the member menu:
 (also ones loaded later by htmx), applies the choice at once, says "Saved."
 as a [toast](toasts.md) and follows system changes live while "like the
 system" is chosen. Own controls can call `window.fdkSetTheme('dark')`.
+
+With a Content-Security-Policy without `'unsafe-inline'`, allow the script by
+its hash: [csp.md](csp.md).

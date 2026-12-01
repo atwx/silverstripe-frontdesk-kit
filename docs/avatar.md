@@ -62,3 +62,14 @@ through as the `--fdk-avatar-hue` custom property on the element.
 
 `Includes/FrontdeskAvatar` is a template like any other; override it the same
 way as `Includes/FrontdeskHeader` (see [navigation.md](navigation.md)).
+
+## Without Gravatar
+
+Gravatar is a request to an outside server. Apps that load nothing from
+outside (GDPR, a strict Content-Security-Policy) switch it off and show the
+uploaded image or the initials:
+
+```yaml
+Atwx\SilverstripeFrontdeskKit\View\MemberAvatarExtension:
+  gravatar: false
+```

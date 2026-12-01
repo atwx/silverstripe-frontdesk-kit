@@ -17,7 +17,9 @@ Atwx\SilverstripeFrontdeskKit\View\FrontdeskShell:
   logo: '/favicon.svg'
   product_color: '#639622'       # e.g. the name above a head switcher
   preferences_link: 'preferences' # the member's settings page ('' for none); the kit's has the theme
+  profile_link: 'profile'        # "Profile" in the member menu (default: the kit's), e.g. an app's own account page
   tenant_switch: true            # tenant menu at the top left (docs/tenants.md)
+  guests: true                   # also for visitors who are not logged in (default: false)
 
 Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController:
   topbar: true                   # title and actions of the kit's pages in the top bar
@@ -40,6 +42,16 @@ and in `<head>` the theme script ([theme.md](theme.md)). The page goes in as
 `PageContent=$Layout`: Silverstripe fills `$Layout` only in the main template,
 not inside an include.
 
+## Visitors
+
+Without `guests` the shell is only there for members: `$FrontdeskShell` is
+null for visitors, and the app renders its own public pages. With
+`guests: true` visitors get the same shell (e.g. readers of a shared page): the
+entries are filtered by their `controller` / `permission` as usual, there is no
+tenant menu, and the foot has "Log in" (back to the page shown, `$LoginLink`)
+instead of the member menu. Which pages are public is still the app's call: a
+condition next to `$FrontdeskShell` in `Page.ss` keeps landing pages out.
+
 ## Navigation
 
 The sidebar's entries are `FrontdeskController.main_navigation`
@@ -58,7 +70,8 @@ section; an entry with `children` a section of its own, its title as heading.
 
 `FrontdeskShell` is extensible: an extension's `updateShell(ArrayData $shell)`
 sets more of the sidebar's fields, e.g. a switcher in the head (`Switcher`,
-with `withProduct()`), a search field (`Search`), `FooterExtra`, the phone
+with `withProduct()`), a search field (`Search`), the bell (`Notifications`),
+sections with a switcher or a tree ([sidebar-tree.md](sidebar-tree.md)), `FooterExtra`, the phone
 header's `HeaderTitle`, or the bar's `CenterAction` / `Trailing`. A wide mark
 in `Icon` (e.g. a tenant's own logo) takes the class `fdk-sidebar-mark-wide`:
 36px high, up to 6rem wide.

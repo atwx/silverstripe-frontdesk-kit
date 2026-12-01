@@ -3,6 +3,8 @@
 namespace Atwx\SilverstripeFrontdeskKit\View;
 
 use Atwx\SilverstripeFrontdeskKit\Navigation\NavigationEntries;
+use SilverStripe\Model\ArrayData;
+use SilverStripe\Model\List\ArrayList;
 
 /**
  * The standard "current area, switchable" component of Includes/FrontdeskSidebar:
@@ -26,6 +28,13 @@ class FrontdeskSidebarSwitcher extends RecordSwitcher
     private ?string $manageLink = null;
 
     private string $manageTitle = '';
+
+    /**
+     * @var list<array{link: string, title: string, icon: ?string}>
+     */
+    private array $menuLinks = [];
+
+    private ?string $menuTitle = null;
 
     /**
      * Lucide icon shown next to the current title in the trigger button.
@@ -102,5 +111,39 @@ class FrontdeskSidebarSwitcher extends RecordSwitcher
     public function ManageTitle(): string
     {
         return $this->manageTitle;
+    }
+
+    /**
+     * Links about the current area at the top of the menu, above the options
+     * (e.g. a space's "Settings" and "Team"); with withMenuTitle() under a
+     * small heading.
+     */
+    public function withMenuLink(string $link, string $title, ?string $icon = null): static
+    {
+        $this->menuLinks[] = ['link' => $link, 'title' => $title, 'icon' => $icon];
+        return $this;
+    }
+
+    public function withMenuTitle(string $title): static
+    {
+        $this->menuTitle = $title;
+        return $this;
+    }
+
+    public function MenuTitle(): ?string
+    {
+        return $this->menuTitle;
+    }
+
+    public function MenuLinks(): ArrayList
+    {
+        return ArrayList::create(array_map(
+            static fn (array $row): ArrayData => ArrayData::create([
+                'Link' => $row['link'],
+                'Title' => $row['title'],
+                'Icon' => $row['icon'],
+            ]),
+            $this->menuLinks
+        ));
     }
 }

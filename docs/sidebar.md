@@ -133,6 +133,9 @@ $switcher = FrontdeskSidebarSwitcher::create()
 - `withIconColor()` / `IconColor()`: the same `icon_color` DaisyUI token as
   `FrontdeskSidebarEntries` (see above); unset/unknown falls back to muted.
 - `withAddLink()` (inherited): e.g. "New playspace".
+- `withMenuLink($link, $title, $icon)` (+ `withMenuTitle()`): links about the
+  current area at the top of the menu, above the options, e.g. a space's
+  "Settings" and "Team".
 - `withManageLink()` / `ManageLink()` / `ManageTitle()`: a second, distinct
   footer link, e.g. "Manage playspaces" / "All playspaces".
 
@@ -157,6 +160,11 @@ $data = ArrayData::create([
     …
 ]);
 ```
+
+## Trees
+
+A section's `Tree` (`View\FrontdeskSidebarTree`) renders below its items,
+optionally on Wunderbaum with drag and drop: see [sidebar-tree.md](sidebar-tree.md).
 
 ## Administration tools
 
@@ -216,9 +224,15 @@ the left edge of the search field and the entries.
 - `Includes/FrontdeskSidebarHeadExtra`: an empty slot on the right of the
   head, rendered in the sidebar's scope; override it in the app (e.g. a
   notification bell next to the app's name).
-- `$Search`: optional `ArrayData{Action, Placeholder, Label}`, a search field
-  below the head ([`Includes/FrontdeskSearchField`](search-field.md), GET,
-  parameter `q`).
+- `$Search`: optional `ArrayData{Action, Placeholder, Label, Hidden}`, a search
+  field below the head ([`Includes/FrontdeskSearchField`](search-field.md), GET,
+  parameter `q`); `Hidden`: an `ArrayList` of `{Name, Value}`, more parameters
+  (e.g. the space searched in).
+- `$Notifications`: optional `ArrayData{Link, Count, Active}`, the bell with the
+  unread count (`Includes/FrontdeskNotificationBell`) right of the search
+  field, or in the head without one. The phone header shows it too
+  (`Notifications=` on `Includes/FrontdeskMobileHeader`; the app shell does
+  that by itself).
 - `Includes/FrontdeskSidebarSearchExtra`: an empty slot on the right of that
   search field, in the sidebar's scope (e.g. a notification bell, which leaves
   the head's room to the app's name or the switcher).

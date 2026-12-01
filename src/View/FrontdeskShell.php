@@ -40,7 +40,8 @@ use SilverStripe\View\TemplateGlobalProvider;
  * e.g. a switcher in the head (Switcher, Icon) or a search field (Search).
  *
  * Available in templates as $FrontdeskShell: null when off or nobody is
- * logged in (log in and public pages render without the shell).
+ * logged in (log in and public pages render without the shell); with
+ * `guests: true` also for visitors, then with "Log in" instead of the member menu.
  */
 class FrontdeskShell implements TemplateGlobalProvider
 {
@@ -61,6 +62,9 @@ class FrontdeskShell implements TemplateGlobalProvider
     /** The member's settings page in the member menu ('' for none). */
     private static string $preferences_link = '';
 
+    /** "Profile" in the member menu: the kit's ProfileController, or an app's own account page. */
+    private static string $profile_link = 'profile';
+
     /**
      * The tenant menu at the top left (TenantSwitch, docs/tenants.md): switch
      * between the member's tenants, "New tenant" and "Manage tenants" for
@@ -74,6 +78,13 @@ class FrontdeskShell implements TemplateGlobalProvider
      * Tenancy\TenantManageController (mandanten), e.g. an app's own platform page.
      */
     private static string $tenant_manage_controller = '';
+
+    /**
+     * The shell also for visitors who are not logged in (e.g. readers of a
+     * shared page): the same sidebar, filtered by the entries' controller and
+     * permission, with "Log in" in place of the member menu.
+     */
+    private static bool $guests = false;
 
     /** Entries in the bar at the bottom when none is pinned. */
     private static int $mobile_entries = 3;
@@ -92,7 +103,7 @@ class FrontdeskShell implements TemplateGlobalProvider
             return null;
         }
         $member = Security::getCurrentUser();
-        if (!$member) {
+        if (!$member && !static::config()->get('guests')) {
             return null;
         }
         $request = Controller::curr()?->getRequest();
@@ -143,7 +154,7 @@ class FrontdeskShell implements TemplateGlobalProvider
         $shell->setField('HeaderTitle', $switcher->ActiveTitle());
     }
 
-    public function build(Member $member): ?ArrayData
+    public function build(?Member $member): ?ArrayData
     {
         $config = static::config();
         $sections = FrontdeskSidebarEntries::fromNavigation(
@@ -182,8 +193,12 @@ class FrontdeskShell implements TemplateGlobalProvider
             'Tools' => $tools,
             'ToolsOpen' => (bool) $tools->find('Active', true),
             'CurrentMember' => $member,
-            'MemberName' => $member->getName() ?: (string) $member->Email,
+            'MemberName' => $member ? ($member->getName() ?: (string) $member->Email) : '',
+            'LoginLink' => $member ? '' : $this->loginLink(),
             'PreferencesLink' => (string) $config->get('preferences_link'),
+            'ProfileLink' => (string) $config->get('profile_link'),
+            // ArrayData{Link, Count, Active}: the bell next to the search field and in the phone header.
+            'Notifications' => null,
             'FooterExtra' => '',
             'Leading' => ArrayList::create($leading),
             'More' => ArrayList::create($more),
@@ -191,8 +206,19 @@ class FrontdeskShell implements TemplateGlobalProvider
             'CenterAction' => null,
             'Trailing' => ArrayList::create(),
         ]);
-        $this->addTenantSwitch($shell, $member);
+        if ($member) {
+            $this->addTenantSwitch($shell, $member);
+        }
         $this->extend('updateShell', $shell);
         return $shell;
+    }
+
+    /**
+     * Log in, back to the page shown (visitors only, see $guests).
+     */
+    protected function loginLink(): string
+    {
+        $url = (string) Controller::curr()?->getRequest()?->getURL(true);
+        return Security::login_url() . '?BackURL=' . rawurlencode('/' . ltrim($url, '/'));
     }
 }
