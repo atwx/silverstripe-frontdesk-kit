@@ -46,5 +46,10 @@ Otherwise:
 (`TenantManageController`), for platform staff and owners of a tenant
 (`TenantSwitch::canCreate()`). Owners see and rename the tenants they own,
 platform staff all (and may switch one off). A new tenant needs no domain; its
-creator becomes its owner and works in it right away. Tenants are not deleted
-here: their records would be left without one.
+creator becomes its owner and works in it right away.
+
+A tenant is deleted from the "⋯" menu of its page, by whoever manages it (platform staff, its
+owners), after typing its name. `TenantEraser` deletes everything that belongs to it: the records of
+every class with the `TenantScopedExtension` (each as a record of its own, so what it cascades to
+goes too), then the tenant with its memberships and domains. The default tenant cannot be deleted.
+An app that keeps more per tenant, outside of the scoped classes, hooks `onBeforeDelete` of `Tenant`.

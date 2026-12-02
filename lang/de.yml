@@ -321,6 +321,12 @@ de:
     MANAGE_TENANTS: 'Mandanten verwalten'
   Atwx\SilverstripeFrontdeskKit\Tenancy\TenantManageController:
     CREATED_SWITCH: '„{title}“ ist angelegt: Wechsel im Menü oben links.'
+    DELETE: 'Mandant löschen'
+    DELETE_CONFIRM: 'Zur Bestätigung den Namen des Mandanten eingeben: {name}'
+    DELETE_HELP: 'Löscht den Mandanten mit allem, was dazugehört: Mitglieder, Domains und alle seine Daten. Das lässt sich nicht rückgängig machen.'
+    DELETE_MISMATCH: 'Der Name stimmt nicht überein. Es wurde nichts gelöscht.'
+    DELETE_SUBMIT: 'Endgültig löschen'
+    DELETED: '„{title}“ wurde gelöscht.'
     ACTIVE: 'Aktiv'
     CONTACT: 'Kontaktadresse'
     DOMAIN: 'Domain'

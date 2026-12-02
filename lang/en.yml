@@ -266,6 +266,12 @@ en:
     MANAGE_TENANTS: 'Manage tenants'
   Atwx\SilverstripeFrontdeskKit\Tenancy\TenantManageController:
     CREATED_SWITCH: '"{title}" is ready: switch to it in the menu at the top left.'
+    DELETE: 'Delete tenant'
+    DELETE_CONFIRM: 'To confirm, type the name of the tenant: {name}'
+    DELETE_HELP: 'Deletes the tenant with everything in it: members, domains and all its data. This cannot be undone.'
+    DELETE_MISMATCH: 'The name does not match. Nothing was deleted.'
+    DELETE_SUBMIT: 'Delete for good'
+    DELETED: '"{title}" was deleted.'
     ACTIVE: 'Active'
     CONTACT: 'Contact address'
     DOMAIN: 'Domain'

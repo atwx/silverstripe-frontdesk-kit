@@ -3,7 +3,9 @@
 namespace Atwx\SilverstripeFrontdeskKit\Tenancy;
 
 use Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController;
+use Atwx\SilverstripeFrontdeskKit\Table\ActionException;
 use Atwx\SilverstripeFrontdeskKit\Table\ColumnCollection;
+use Atwx\SilverstripeFrontdeskKit\Table\RecordAction;
 use Atwx\SilverstripeFrontdeskKit\Table\RowAction;
 use Atwx\SilverstripeFrontdeskKit\View\FrontdeskToast;
 use Atwx\Tenancy\Model\Tenant;
@@ -28,8 +30,8 @@ use SilverStripe\Security\Security;
  * it right away.
  *
  * Platform staff see and change all tenants; owners those they own and may
- * create new ones (TenantSwitch::canCreate()). Tenants are not deleted here:
- * their records would be left without one.
+ * create new ones (TenantSwitch::canCreate()). A tenant is deleted from the "⋯" menu of its page,
+ * after typing its name; TenantEraser deletes what belongs to it, so no record is left without a tenant.
  */
 class TenantManageController extends FrontdeskController
 {
@@ -116,6 +118,54 @@ class TenantManageController extends FrontdeskController
     public function delete(HTTPRequest $request)
     {
         return $this->httpError(403);
+    }
+
+    /**
+     * "Delete" in the "⋯" menu of a tenant: for whoever manages it (platform staff, its owners), after
+     * typing its name. Deletes everything that belongs to the tenant (TenantEraser). Not the default
+     * tenant, which serves hosts and tasks without one.
+     *
+     * @return RecordAction[]
+     */
+    protected function defineRecordActions(DataObject $record): array
+    {
+        if (!$record instanceof Tenant || $record->IsDefault || !$this->canEdit()) {
+            return [];
+        }
+        return [
+            RecordAction::create('delete', _t(self::class . '.DELETE', 'Delete tenant'))
+                ->menu()
+                ->description(_t(
+                    self::class . '.DELETE_HELP',
+                    'Deletes the tenant with everything in it: members, domains and all its data. This cannot be undone.'
+                ))
+                ->input(
+                    'confirm',
+                    _t(self::class . '.DELETE_CONFIRM', 'To confirm, type the name of the tenant: {name}', ['name' => $record->Title]),
+                    'text',
+                    null,
+                    true
+                )
+                ->submitLabel(_t(self::class . '.DELETE_SUBMIT', 'Delete for good'))
+                ->handle(function (DataObject $tenant, ?string $option, string $comment, array $values) {
+                    if (!$tenant instanceof Tenant || trim((string) ($values['confirm'] ?? '')) !== trim((string) $tenant->Title)) {
+                        throw new ActionException(_t(
+                            self::class . '.DELETE_MISMATCH',
+                            'The name does not match. Nothing was deleted.'
+                        ));
+                    }
+                    $title = (string) $tenant->Title;
+                    $id = (int) $tenant->ID;
+                    TenantEraser::singleton()->erase($tenant);
+                    // A session that worked in it works in no tenant now (the next one is chosen).
+                    $request = $this->getRequest();
+                    if ((int) $request->getSession()->get(SessionStrategy::SESSION_KEY) === $id) {
+                        SessionStrategy::remember($request, null);
+                    }
+                    FrontdeskToast::add(_t(self::class . '.DELETED', '“{title}” was deleted.', ['title' => $title]));
+                    return $this->redirect($this->Link());
+                }),
+        ];
     }
 
     protected function formFields(FieldList $fields): FieldList
