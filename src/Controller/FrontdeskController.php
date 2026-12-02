@@ -2,6 +2,7 @@
 
 namespace Atwx\SilverstripeFrontdeskKit\Controller;
 
+use Atwx\SilverstripeFrontdeskKit\Security\FrontdeskErrorExtension;
 use Atwx\SilverstripeFrontdeskKit\Navigation\FrontdeskNavigation;
 use Atwx\SilverstripeFrontdeskKit\Filter\FilterCollection;
 use Atwx\SilverstripeFrontdeskKit\Filter\TreeFilter;
@@ -341,26 +342,48 @@ class FrontdeskController extends Controller implements PermissionProvider
         }
 
         if (!$this->canView()) {
-            $this->pushCurrent();
-            try {
-                return Security::permissionFailure($this, _t(self::class . '.PERMISSION_FAILURE_LOGIN', 'Please log in to access this area.'));
-            } finally {
-                $this->popCurrent();
-            }
+            return $this->accessDenied($request, _t(self::class . '.PERMISSION_FAILURE_LOGIN', 'Please log in to access this area.'));
         }
 
         if ($response->getStatusCode() == 403) {
-            $this->pushCurrent();
-            try {
-                $response = Security::permissionFailure($this, _t(self::class . '.PERMISSION_FAILURE_ACCESS', 'You do not have permission to perform this action.'));
-                $response->addHeader('Content-Type', 'text/html');
-            } finally {
-                $this->popCurrent();
-            }
-            return $response;
+            return $this->accessDenied($request, _t(self::class . '.PERMISSION_FAILURE_ACCESS', 'You do not have permission to perform this action.'));
         }
 
         return $response;
+    }
+
+    /**
+     * Response for a request without access: the login form for guests, a 403
+     * error page for logged-in members.
+     *
+     * Security::permissionFailure() answers logged-in members with the login
+     * form as well. Login setups that redirect away from that form (a shared
+     * login host, for example) then send the member back to the page they may
+     * not see, which ends in a redirect loop and finally in the rate limit of
+     * /Security (429).
+     */
+    protected function accessDenied(HTTPRequest $request, string $message): HTTPResponse
+    {
+        if (Security::getCurrentUser()) {
+            $wantsPage = !$request->isAjax() && !$request->getHeader('HX-Request');
+            $response = HTTPResponse::create(
+                $wantsPage ? FrontdeskErrorExtension::render(403) : _t(FrontdeskErrorExtension::class . '.FORBIDDEN', 'No access'),
+                403
+            );
+            $response->addHeader('Content-Type', $wantsPage ? 'text/html; charset=utf-8' : 'text/plain; charset=utf-8');
+            return $response;
+        }
+
+        $this->pushCurrent();
+        try {
+            $response = Security::permissionFailure($this, $message);
+            if (!$response->isRedirect()) {
+                $response->addHeader('Content-Type', 'text/html');
+            }
+            return $response;
+        } finally {
+            $this->popCurrent();
+        }
     }
 
     /**

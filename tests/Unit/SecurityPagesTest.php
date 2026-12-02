@@ -26,6 +26,21 @@ class ErrorPageController extends Controller implements TestOnly
 }
 
 /**
+ * A frontdesk area nobody may see.
+ */
+class ClosedFrontdeskController extends \Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController implements TestOnly
+{
+    private static $url_segment = 'fdk-closed-test';
+
+    private static $managed_model = \SilverStripe\Security\Group::class;
+
+    public function canView($member = null): bool
+    {
+        return false;
+    }
+}
+
+/**
  * A second way to log in; it only has to show up as a second form.
  */
 class ExtraLoginAuthenticator extends MemberAuthenticator implements TestOnly
@@ -41,6 +56,7 @@ class SecurityPagesTest extends FunctionalTest
         parent::setUp();
         Config::modify()->merge('SilverStripe\\Control\\Director', 'rules', [
             'fdk-error-test//$Action' => ErrorPageController::class,
+            'fdk-closed-test//$Action/$ID' => ClosedFrontdeskController::class,
         ]);
     }
 
@@ -143,5 +159,24 @@ class SecurityPagesTest extends FunctionalTest
         $html = FrontdeskErrorExtension::render(500, 'secret detail');
         $this->assertStringContainsString('fdk-error', $html);
         $this->assertInstanceOf(Security::class, Security::singleton());
+    }
+
+    public function testNoAccessIsALoginForGuestsAndAnErrorPageForMembers(): void
+    {
+        $this->autoFollowRedirection = false;
+        $guest = $this->get('fdk-closed-test', null, ['Accept' => 'text/html']);
+        $this->assertSame(302, $guest->getStatusCode());
+        $this->assertStringContainsString('Security/login', (string) $guest->getHeader('Location'));
+
+        // Logged in without access: no detour through the login form, which
+        // could redirect back here and loop.
+        $this->logInWithPermission('SOMETHING_ELSE');
+        $member = $this->get('fdk-closed-test', null, ['Accept' => 'text/html']);
+        $this->assertSame(403, $member->getStatusCode());
+        $this->assertStringContainsString(FrontdeskErrorExtension::render(403), (string) $member->getBody());
+
+        $htmx = $this->get('fdk-closed-test', null, ['Accept' => 'text/html', 'HX-Request' => 'true']);
+        $this->assertSame(403, $htmx->getStatusCode());
+        $this->assertStringNotContainsString('<html', (string) $htmx->getBody());
     }
 }
