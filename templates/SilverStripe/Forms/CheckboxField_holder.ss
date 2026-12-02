@@ -1,13 +1,11 @@
 <div id="$HolderID" class="mb-4">
-    <label class="label cursor-pointer justify-start gap-2 py-0" for="$ID">
+    <label class="fdk-choice flex items-center gap-2 cursor-pointer w-fit" for="$ID">
         $Field
-        <span class="label-text">$Title</span>
-        <% if $RightTitle %><span class="label-text-alt">$RightTitle</span><% end_if %>
+        <span>$Title</span>
+        <% if $RightTitle %><span class="text-xs opacity-60">$RightTitle</span><% end_if %>
     </label>
     <% if $Message %>
-    <div class="label pt-1">
-        <span class="text-error">$Message</span>
-    </div>
+    <div class="text-xs text-error mt-1">$Message</div>
     <% end_if %>
     <% if $Description %>
     <p class="text-xs text-base-content/60 mt-1">$Description</p>

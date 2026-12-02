@@ -218,7 +218,9 @@
     @apply mb-4;
 }
 
-.fdk-form-wrap label {
+/* Field labels; not the label around a checkbox or radio option (.fdk-choice),
+   which puts the control in front of its text. */
+.fdk-form-wrap label:not(.fdk-choice) {
     @apply block text-sm font-medium;
 }
 
@@ -247,7 +249,7 @@
 }
 
 .fdk-form-wrap textarea {
-    @apply textarea;
+    @apply textarea w-full;
 }
 
 .fdk-form-wrap .Actions {
