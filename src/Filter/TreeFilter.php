@@ -138,6 +138,7 @@ class TreeFilter extends Filter
             $this->titleField,
             $this->childrenField
         );
+        $field->setPlaceholder(_t(SelectFilter::class . '.ALL', 'All'));
         if ($this->default !== null) {
             $field->setValue($this->default);
         }

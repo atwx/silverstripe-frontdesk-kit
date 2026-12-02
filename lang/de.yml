@@ -37,6 +37,10 @@ de:
     SEARCH_SCOPE: 'Suchen in'
     SEARCH_SCOPE_ALL: 'Alle Felder'
     FILTER_ADD: 'Filter hinzufügen'
+    FILTER_MORE: 'Weitere Filter'
+    FILTER_SEARCH: 'Filter suchen'
+    FILTER_NONE_FOUND: 'Kein Filter gefunden'
+    FIELD_CLEAR: 'Zurücksetzen'
     FILTER_REMOVE: 'Filter entfernen'
     VIEW: 'Ansicht'
     ACTION_CLOSE: 'Schließen'
@@ -206,6 +210,10 @@ de:
     NOTHING: 'Nichts gefunden.'
     MORE: 'Weitere Ergebnisse ({count})'
   Atwx\SilverstripeFrontdeskKit\Filter\DateRangeFilter:
+    ANY: 'Beliebig'
+    CLEAR: 'Zurücksetzen'
+    CANCEL: 'Abbrechen'
+    APPLY: 'Übernehmen'
     FROM_DATE: 'ab {date}'
     TO_DATE: 'bis {date}'
     PERIOD: 'Zeitraum'
@@ -325,3 +333,5 @@ de:
     APPEARANCE: 'Darstellung'
     THEME: 'Farben'
     THEME_HELP: 'Gilt für diesen Browser und sofort.'
+  Atwx\SilverstripeFrontdeskKit\Forms\CheckboxTreeField:
+    SEARCH: 'Suchen…'

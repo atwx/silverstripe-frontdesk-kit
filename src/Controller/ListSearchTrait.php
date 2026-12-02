@@ -315,6 +315,15 @@ trait ListSearchTrait
     }
 
     /**
+     * Number of filters of the panel not shown yet (offered by "+").
+     */
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- template method
+    public function HiddenPanelFilterCount(): int
+    {
+        return count(array_filter($this->PanelFilters()->toArray(), fn ($filter) => !$filter->Shown));
+    }
+
+    /**
      * The top-level field of the filter form that belongs to a filter: the
      * field of that name, or a composite field holding it (e.g. a multiple
      * choice with its field "match all").

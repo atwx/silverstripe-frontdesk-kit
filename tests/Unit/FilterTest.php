@@ -2,6 +2,7 @@
 
 namespace Atwx\SilverstripeFrontdeskKitTests\Unit;
 
+use Atwx\SilverstripeFrontdeskKit\Filter\DateRangeField;
 use Atwx\SilverstripeFrontdeskKit\Filter\DateRangeFilter;
 use Atwx\SilverstripeFrontdeskKit\Filter\SelectFilter;
 use Atwx\SilverstripeFrontdeskKit\Filter\TextFilter;
@@ -167,6 +168,36 @@ class FilterTest extends SapphireTest
         $this->assertEquals(2, $children->count());
         $this->assertInstanceOf(\SilverStripe\Forms\DateField::class, $children->first());
         $this->assertInstanceOf(\SilverStripe\Forms\DateField::class, $children->last());
+    }
+
+    public function testDateRangeFilterFieldNamesThePartsForTheTemplate(): void
+    {
+        $plain = DateRangeFilter::create('Created', 'Created')->renderField();
+        $this->assertInstanceOf(DateRangeField::class, $plain);
+        $this->assertNull($plain->PeriodField());
+        $this->assertSame('Created_From', $plain->FromField()->getName());
+        $this->assertSame('Created_To', $plain->ToField()->getName());
+
+        $relative = DateRangeFilter::create('Created', 'Created')->relative()->renderField();
+        $this->assertSame('Created_Rel', $relative->PeriodField()->getName());
+        $this->assertSame('Created_From', $relative->FromField()->getName());
+        $this->assertSame('Created_To', $relative->ToField()->getName());
+        $this->assertStringContainsString('fdk-date-range', $relative->extraClass());
+    }
+
+    public function testDateRangeFieldOffersPeriodsWithTheirDatesAndLoadedValues(): void
+    {
+        $field = DateRangeFilter::create('Created', 'Created')->relative(['-4w..0d' => 'Last 4 weeks'])->renderField();
+        $field->PeriodField()->setValue('-12w..0d');
+        $field->FromField()->setValue('2026-03-01');
+
+        $options = $field->PeriodOptions()->toArray();
+        $this->assertSame(['-4w..0d', '-12w..0d'], array_map(fn ($o) => $o->Value, $options));
+        $this->assertSame('Last 4 weeks', $options[0]->Label);
+        $this->assertSame(DateRangeFilter::resolve('-4w..0d')[0], $options[0]->From);
+        $this->assertSame('-12w..0d', $field->PeriodValue());
+        $this->assertSame('2026-03-01', $field->FromValue());
+        $this->assertSame('', $field->ToValue());
     }
 
     public function testDateRangeFilterFieldNamesHaveSuffix(): void

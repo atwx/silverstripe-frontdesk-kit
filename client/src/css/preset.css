@@ -107,8 +107,9 @@
 }
 
 /* Not checkboxes/radios — a checkbox styled as a text input renders broken
-   (e.g. inside the checkbox-tree filter). */
-.fdk-filter-field input:not([type="checkbox"]):not([type="radio"]) {
+   (e.g. inside the checkbox-tree filter) — and not the search box inside a
+   multiple choice (treeselect draws the field around it). */
+.fdk-filter-field input:not([type="checkbox"]):not([type="radio"]):not(.treeselect-input__edit) {
     @apply input input-sm;
 }
 
@@ -274,13 +275,401 @@ details.fdk-collapse[open] > .collapse-content {
     @apply p-4 bg-base-100 rounded-box shadow-sm;
 }
 
+/* Any number of filters: as many columns as fit, each filter starts at the
+   top of its cell (tall ones like multiple choices do not push the others
+   down). */
 .fdk-filter-panel-fields {
-    @apply grid gap-3 items-end;
+    @apply grid gap-x-4 gap-y-3 items-start;
     grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
 }
 
 .fdk-filter-panel .fdk-filter-field[hidden] {
     display: none;
+}
+
+/* The grid gap is the spacing; not the margin of the field holder. */
+.fdk-filter-panel-fields .fdk-filter-field > * {
+    margin-bottom: 0;
+}
+
+.fdk-filter-panel-fields .fdk-filter-field {
+    min-width: 0;
+}
+
+/* ── Date range filter (Filter/DateRangeField_holder) ─────────────────────── */
+/* One control like a select; the panel (periods or dates from – to) opens
+   below it, over the fields that follow. */
+.fdk-date-range {
+    @apply relative min-w-0;
+}
+
+.fdk-filter-field .fdk-date-range-label,
+.fdk-date-range-label {
+    @apply block mb-1 text-sm font-medium;
+}
+
+.fdk-date-range-control {
+    @apply relative;
+}
+
+.fdk-date-range-button {
+    @apply input input-sm w-full flex items-center gap-2 cursor-pointer text-left;
+    padding-inline-end: 2rem;
+}
+
+.fdk-date-range-text {
+    @apply flex-1 min-w-0 truncate;
+}
+
+.fdk-date-range-text.is-empty {
+    @apply text-base-content/50;
+}
+
+.fdk-date-range-panel {
+    @apply absolute z-50 mt-1 p-3 bg-base-100 rounded-box shadow-lg border border-base-300 flex flex-col gap-3;
+    inset-inline-start: 0;
+    width: max(100%, 19rem);
+    max-width: calc(100vw - 1rem);
+}
+
+.fdk-date-range-panel.is-end {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+}
+
+.fdk-date-range [x-cloak] {
+    display: none !important;
+}
+
+.fdk-date-range-switch {
+    @apply w-full;
+}
+
+.fdk-date-range-switch > .btn {
+    @apply flex-1;
+}
+
+.fdk-date-range-periods {
+    @apply flex flex-col max-h-72 overflow-y-auto;
+}
+
+.fdk-date-range-periods button {
+    @apply w-full text-left text-sm px-2 py-1.5 rounded-field cursor-pointer;
+}
+
+.fdk-date-range-periods button:hover {
+    @apply bg-base-200;
+}
+
+.fdk-date-range-periods button.is-active {
+    @apply bg-primary text-primary-content;
+}
+
+.fdk-date-range-dates {
+    @apply flex flex-col gap-3;
+}
+
+.fdk-date-range-inputs {
+    @apply flex items-end gap-1;
+}
+
+.fdk-date-range-part {
+    @apply flex-1 min-w-0 flex flex-col gap-0.5;
+}
+
+.fdk-filter-field .fdk-date-range-part > span,
+.fdk-date-range-part > span {
+    @apply text-xs font-normal text-base-content/60;
+}
+
+.fdk-date-range-part > input {
+    @apply w-full min-w-0;
+}
+
+.fdk-date-range-dash {
+    @apply text-base-content/50 leading-8;
+}
+
+.fdk-date-range-actions {
+    @apply flex justify-end gap-2;
+}
+
+/* ── Filter controls: one look for every kind of field ────────────────────── */
+/* Text fields, selects, searchable dropdowns, multiple choices (treeselect)
+   and date ranges: same height, text size, padding, border and focus; empty
+   ("All", "Any time") in muted text; the same chevron and clear "x" at the
+   same places (chevron at the end, "x" before it). */
+.fdk-filter-field,
+.fdk-filter-add {
+    --fdk-control-h: 2rem;
+    --fdk-control-fs: 0.875rem;
+    --fdk-control-px: 0.75rem;
+    --fdk-control-border: color-mix(in oklab, var(--color-base-content) 20%, transparent);
+    --fdk-control-muted: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+    --fdk-chevron-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+}
+
+.fdk-filter-field :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], .treeselect-input__edit), select, .fdk-date-range-button) {
+    height: var(--fdk-control-h);
+    font-size: var(--fdk-control-fs);
+    padding-inline-start: var(--fdk-control-px);
+    border-color: var(--fdk-control-border);
+    line-height: 1.25rem;
+}
+
+.fdk-filter-field ::placeholder {
+    color: var(--fdk-control-muted);
+    opacity: 1;
+}
+
+/* Selects: the kit's chevron instead of daisyUI's arrow (drawn by the field
+   holder, a select cannot have one of its own); "All" muted. */
+.fdk-filter-field select {
+    background-image: none;
+    padding-inline-end: 2rem;
+}
+
+.fdk-filter-field select:has(option[value=""]:checked) {
+    color: var(--fdk-control-muted);
+}
+
+.fdk-filter-field select option {
+    color: var(--color-base-content);
+}
+
+.fdk-filter-field div:has(> select) {
+    position: relative;
+}
+
+.fdk-filter-field div:has(> select)::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 0.625rem;
+    bottom: calc((var(--fdk-control-h) - 14px) / 2);
+    width: 14px;
+    height: 14px;
+    background-color: currentColor;
+    opacity: 0.6;
+    pointer-events: none;
+    -webkit-mask: var(--fdk-chevron-mask) center / contain no-repeat;
+    mask: var(--fdk-chevron-mask) center / contain no-repeat;
+}
+
+/* Chevron and clear "x" of the kit's own fields (searchable dropdown, date
+   range); also used outside filters. */
+.fdk-field-chevron {
+    @apply absolute top-1/2 -translate-y-1/2 flex pointer-events-none opacity-60;
+    inset-inline-end: 0.625rem;
+}
+
+.fdk-field-chevron.fdk-open .fdk-chevron {
+    rotate: 180deg;
+}
+
+.fdk-field-clear {
+    @apply absolute top-1/2 -translate-y-1/2 size-5 rounded-full flex items-center justify-center cursor-pointer;
+    inset-inline-end: 1.75rem;
+    color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+}
+
+.fdk-field-clear:hover {
+    @apply bg-base-200 text-base-content;
+}
+
+.fdk-searchable input {
+    padding-inline-end: 2rem;
+}
+
+.fdk-searchable input.has-value,
+.fdk-date-range-button.has-value {
+    padding-inline-end: 3.25rem;
+}
+
+/* A chosen option shows as the field's text, not as a muted placeholder. */
+.fdk-searchable input.has-value::placeholder {
+    color: var(--color-base-content);
+}
+
+/* Multiple choices (treeselect): colours of the kit everywhere ... */
+.fdk-checkbox-tree .treeselect-input {
+    background-color: var(--color-base-100);
+    color: var(--color-base-content);
+    border-color: color-mix(in oklab, var(--color-base-content) 20%, transparent);
+    border-radius: var(--radius-field);
+}
+
+.fdk-checkbox-tree .treeselect-input--focused {
+    border-color: var(--color-base-content);
+    outline: 2px solid var(--color-base-content);
+    outline-offset: 2px;
+}
+
+.fdk-checkbox-tree .treeselect-input__edit {
+    background: transparent;
+    color: inherit;
+    font-size: 0.875rem;
+}
+
+.fdk-checkbox-tree .treeselect-input__edit::placeholder {
+    color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+    opacity: 1;
+}
+
+.fdk-checkbox-tree .treeselect-input__tags-element {
+    @apply bg-base-200 text-base-content text-xs;
+    border-radius: var(--radius-selector);
+    padding: 0.0625rem 0.375rem;
+}
+
+.fdk-checkbox-tree .treeselect-input__tags-element:hover {
+    @apply bg-base-300;
+}
+
+.fdk-checkbox-tree .treeselect-input__tags-count {
+    font-size: 0.875rem;
+}
+
+.fdk-checkbox-tree .treeselect-input__operators {
+    @apply items-center gap-0.5;
+    inset-inline-end: 0.375rem;
+    max-width: none;
+}
+
+[dir="rtl"] .fdk-checkbox-tree .treeselect-input__operators {
+    right: auto;
+}
+
+.fdk-checkbox-tree .treeselect-input__clear,
+.fdk-checkbox-tree .treeselect-input__arrow {
+    @apply size-5 rounded-full items-center justify-center;
+}
+
+.fdk-checkbox-tree .treeselect-input__clear {
+    color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+}
+
+.fdk-checkbox-tree .treeselect-input__clear:hover {
+    @apply bg-base-200 text-base-content;
+}
+
+.fdk-checkbox-tree .treeselect-input__arrow {
+    @apply opacity-60;
+}
+
+/* Like the other fields: "x" only when something is chosen. */
+.fdk-checkbox-tree .treeselect-input--value-not-selected .treeselect-input__clear {
+    display: none;
+}
+
+.fdk-checkbox-tree .treeselect-input__clear svg,
+.fdk-checkbox-tree .treeselect-input__arrow svg,
+.fdk-checkbox-tree .treeselect-input__clear:hover svg,
+.fdk-checkbox-tree .treeselect-input__arrow:hover svg {
+    stroke: currentColor;
+    width: 14px;
+    min-width: 14px;
+    height: 14px;
+}
+
+.fdk-checkbox-tree .treeselect-input--opened .treeselect-input__arrow svg {
+    rotate: 180deg;
+}
+
+.fdk-checkbox-tree .treeselect-list {
+    @apply bg-base-100 text-base-content;
+    border-color: var(--color-base-300);
+}
+
+.fdk-checkbox-tree .treeselect-list__item--focused {
+    @apply bg-base-200!;
+}
+
+.fdk-checkbox-tree .treeselect-list__item--checked {
+    background-color: color-mix(in oklab, var(--color-primary) 8%, transparent);
+}
+
+.fdk-checkbox-tree .treeselect-list__item-checkbox-container {
+    @apply bg-base-100;
+    border-color: color-mix(in oklab, var(--color-base-content) 30%, transparent);
+}
+
+.fdk-checkbox-tree .treeselect-list__item--checked .treeselect-list__item-checkbox-container,
+.fdk-checkbox-tree .treeselect-list__item--partial-checked .treeselect-list__item-checkbox-container {
+    @apply bg-primary border-primary;
+}
+
+.fdk-checkbox-tree .treeselect-list__item--checked .treeselect-list__item-checkbox-container svg {
+    stroke: var(--color-primary-content);
+}
+
+/* ... and in filters the size of the other fields (taller only when the
+   chosen values wrap). */
+.fdk-filter-field .treeselect-input {
+    min-height: var(--fdk-control-h);
+    font-size: var(--fdk-control-fs);
+    padding: 0.1875rem 3.25rem 0.1875rem var(--fdk-control-px);
+    border-color: var(--fdk-control-border);
+}
+
+.fdk-filter-field .treeselect-input:not(.treeselect-input--value-not-selected) {
+    padding-inline-start: 0.25rem;
+}
+
+.fdk-filter-field .treeselect-input--value-not-selected {
+    padding-inline-end: 2rem;
+}
+
+[dir="rtl"] .fdk-filter-field .treeselect-input {
+    padding: 0.1875rem var(--fdk-control-px) 0.1875rem 3.25rem;
+}
+
+/* "+" of the filter panel: a menu of the filters not shown yet. */
+.fdk-filter-panel-fields .fdk-filter-add {
+    @apply relative self-end justify-self-start;
+}
+
+.fdk-filter-add-button {
+    @apply btn btn-sm btn-square btn-ghost;
+    border: 1px dashed var(--fdk-control-border);
+}
+
+.fdk-filter-add-button:hover,
+.fdk-filter-add-button[aria-expanded="true"] {
+    @apply bg-base-200;
+    border-style: solid;
+}
+
+.fdk-filter-add-menu {
+    @apply absolute z-50 mt-1 p-2 bg-base-100 rounded-box shadow-lg border border-base-300 flex flex-col gap-2;
+    inset-inline-start: 0;
+    width: 16rem;
+    max-width: calc(100vw - 1rem);
+}
+
+.fdk-filter-add-menu.is-end {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+}
+
+.fdk-filter-add [x-cloak] {
+    display: none !important;
+}
+
+.fdk-filter-add-menu ul {
+    @apply flex flex-col max-h-72 overflow-y-auto;
+}
+
+.fdk-filter-add-menu ul button {
+    @apply w-full text-left text-sm px-2 py-1.5 rounded-field cursor-pointer;
+}
+
+.fdk-filter-add-menu ul button:hover,
+.fdk-filter-add-menu ul button:focus-visible {
+    @apply bg-base-200 outline-none;
+}
+
+.fdk-filter-add-empty {
+    @apply px-2 py-1.5 text-sm text-base-content/60;
 }
 
 /* Large screens: below the toolbar, opened with "Filter" (open while filters are active). */

@@ -14,6 +14,7 @@ import {
 } from 'lucide';
 import { initToasts, toast, toastSaved, toastsFromResponse } from './toasts.js';
 import { initTheme, setTheme } from './theme.js';
+import { fdkDateRange } from './daterange.js';
 
 window.Alpine = Alpine;
 window.htmx = htmx;
@@ -26,6 +27,8 @@ window.fdkToastsFromResponse = toastsFromResponse;
 window.fdkSetTheme = setTheme;
 
 htmx.config.defaultSwapStyle = 'innerHTML';
+
+window.fdkDateRange = fdkDateRange;
 
 window.fdkSearchable = () => ({
     open: false,
@@ -72,7 +75,7 @@ window.fdkSearchable = () => ({
 const fdkTypedFields = 'input[type=text], input[type=search], input:not([type]), textarea';
 
 window.fdkFilterChange = (el) => !(el instanceof Element && (el.matches(fdkTypedFields) || el.closest('[data-fdk-no-submit]')));
-window.fdkFilterInput = (el) => el instanceof Element && el.matches(fdkTypedFields) && !el.closest('.fdk-searchable');
+window.fdkFilterInput = (el) => el instanceof Element && el.matches(fdkTypedFields) && !el.closest('.fdk-searchable, [data-fdk-no-submit]');
 
 // Icons usable as data-lucide="<kebab-name>" (navigation, row actions, comment types).
 // Projects add more by setting window.fdkExtraIcons (name => lucide icon node) before this bundle loads.
@@ -105,6 +108,11 @@ window.fdkCreateIcons = () => createIcons({ icons: fdkIcons });
 // Options come from an embedded JSON script block; the selection is written
 // back to a hidden input as a JSON array of IDs.
 
+const fdkSvg = (body, cls, width) => `<svg class="${cls} shrink-0" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+// Same drawings as Includes/ClearIcon and Includes/Chevron.
+const fdkClearIcon = fdkSvg('<path d="M18 6 6 18M6 6l12 12"/>', 'fdk-clear-icon', 2.25);
+const fdkChevronIcon = fdkSvg('<polyline points="6 9 12 15 18 9"/>', 'fdk-chevron', 2);
+
 function initFdkCheckboxTrees(root = document) {
     root.querySelectorAll('[data-fdk-checkbox-tree]').forEach((el) => {
         if (el.__fdkTree) return;
@@ -132,7 +140,16 @@ function initFdkCheckboxTrees(root = document) {
             value: Array.isArray(value) ? value : [],
             options: options,
             isIndependentNodes: true,
+            placeholder: el.dataset.placeholder || '',
+            // The same clear "x" and chevron as the other fields of the kit.
+            iconElements: { clear: fdkClearIcon, arrowDown: fdkChevronIcon, arrowUp: fdkChevronIcon },
         });
+        // The clear icon is a span; name it for screen readers.
+        const clear = treeRoot.querySelector('.treeselect-input__clear');
+        if (clear && el.dataset.clearLabel) {
+            clear.setAttribute('title', el.dataset.clearLabel);
+            clear.setAttribute('aria-label', el.dataset.clearLabel);
+        }
 
         treeselect.srcElement.addEventListener('input', (e) => {
             input.value = JSON.stringify(e.detail);
@@ -692,22 +709,77 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// "Add filter": shows the chosen filter in the panel.
-document.addEventListener('change', (e) => {
-    const select = e.target instanceof HTMLSelectElement ? e.target : null;
-    if (!select || !select.matches('[data-fdk-add-filter]') || !select.value) {
-        return;
-    }
-    const field = document.querySelector('[data-fdk-filter-name="' + CSS.escape(select.value) + '"]');
-    if (field) {
-        field.hidden = false;
-        field.querySelector('input:not([type=hidden]), select, textarea')?.focus();
-    }
-    select.querySelector('option[value="' + CSS.escape(select.value) + '"]')?.remove();
-    select.value = '';
-    if (select.options.length < 2) {
-        select.closest('.fdk-filter-add')?.setAttribute('hidden', '');
-    }
+// "+" in the filter panel: a menu of the filters not shown yet; the chosen
+// one is shown (and focused), its entry leaves the menu. With many filters
+// a search box above the menu narrows it (Enter takes the first match).
+window.fdkAddFilter = () => ({
+    open: false,
+    alignEnd: false,
+    query: '',
+    items() {
+        return Array.from(this.$root.querySelectorAll('[data-fdk-add-filter-option]'));
+    },
+    matches(li) {
+        const q = this.query.trim().toLowerCase();
+        return !q || li.textContent.toLowerCase().includes(q);
+    },
+    anyMatch() {
+        return this.items().some((li) => this.matches(li));
+    },
+    toggle() {
+        if (this.open) {
+            this.close();
+            return;
+        }
+        this.query = '';
+        this.open = true;
+        this.$nextTick(() => {
+            this.alignEnd = false;
+            this.alignEnd = this.$refs.menu.getBoundingClientRect().right > document.documentElement.clientWidth - 8;
+            (this.$refs.query || this.$root.querySelector('[role=menuitem]'))?.focus();
+        });
+    },
+    close(focusButton = false) {
+        if (!this.open) {
+            return;
+        }
+        this.open = false;
+        if (focusButton) {
+            this.$refs.button.focus();
+        }
+    },
+    focusItem(step) {
+        const buttons = this.items().filter((li) => this.matches(li)).map((li) => li.querySelector('button'));
+        if (!buttons.length) {
+            return;
+        }
+        const at = buttons.indexOf(document.activeElement);
+        const next = step === 0 ? 0 : (at + step + buttons.length) % buttons.length;
+        buttons[at === -1 && step < 0 ? buttons.length - 1 : next].focus();
+    },
+    addFirst() {
+        const li = this.items().find((item) => this.matches(item));
+        if (li) {
+            this.add(li);
+        }
+    },
+    add(li) {
+        // Everything before the entry is removed: called from its button,
+        // Alpine finds $root and $refs through that element.
+        const field = document.querySelector('[data-fdk-filter-name="' + CSS.escape(li.dataset.fdkAddFilterOption) + '"]');
+        const root = this.$root;
+        const last = this.items().length <= 1;
+        this.open = false;
+        this.query = '';
+        li.remove();
+        if (last) {
+            root.hidden = true;
+        }
+        if (field) {
+            field.hidden = false;
+            field.querySelector('[data-fdk-autofocus], .treeselect-input__edit, input:not([type=hidden]), select, textarea')?.focus();
+        }
+    },
 });
 
 // The list was reloaded: update the count on "Filter (n)".

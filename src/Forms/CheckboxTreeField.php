@@ -17,6 +17,7 @@ class CheckboxTreeField extends FormField
 {
     protected string $titleField;
     protected string $childrenField;
+    protected ?string $placeholder = null;
 
     public function __construct(
         $name,
@@ -29,6 +30,20 @@ class CheckboxTreeField extends FormField
         parent::__construct($name, $title, $value);
         $this->titleField = $titleField;
         $this->childrenField = $childrenField;
+    }
+
+    /**
+     * Text in the empty field (default "Search…"); filters show "All".
+     */
+    public function setPlaceholder(?string $placeholder): static
+    {
+        $this->placeholder = $placeholder;
+        return $this;
+    }
+
+    public function getPlaceholder(): string
+    {
+        return $this->placeholder ?? _t(self::class . '.SEARCH', 'Search…');
     }
 
     public function getItems()

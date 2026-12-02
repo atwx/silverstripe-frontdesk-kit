@@ -235,7 +235,7 @@ class SearchTest extends SapphireTest
         $this->assertStringContainsString('name="Query_Scope"', $html);
         $this->assertStringContainsString('data-fdk-navigate', $html, 'views as a select field');
         $this->assertStringContainsString('data-fdk-filter-name="Street" hidden', $html);
-        $this->assertStringContainsString('<option value="Street">Street</option>', $html, 'add filter');
+        $this->assertMatchesRegularExpression('/data-fdk-add-filter-option="Street"[^>]*>\\s*<button[^>]*>Street<\\/button>/', $html, 'add filter');
         $this->assertStringContainsString('fdk-filter-panel basis-full order-last lg-open', $html);
         $this->assertStringContainsString('data-fdk-active-filters="1"', $html);
         $this->assertStringNotContainsString('class="fdk-filter-bar"', $html, 'no bar with all filters');

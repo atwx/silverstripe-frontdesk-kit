@@ -72,12 +72,32 @@
                 <% loop $PanelFilters %>
                 <div class="fdk-filter-field" data-fdk-filter-name="$Name.ATT"<% if not $Shown %> hidden<% end_if %>>$FormField.FieldHolder</div>
                 <% end_loop %>
-                <div class="fdk-filter-add" data-fdk-no-submit>
-                    <label class="sr-only" for="fdk-add-filter"><%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.FILTER_ADD 'Add filter' %></label>
-                    <select id="fdk-add-filter" class="select select-sm" data-fdk-add-filter>
-                        <option value="">+ <%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.FILTER_ADD 'Add filter' %></option>
-                        <% loop $PanelFilters %><% if not $Shown %><option value="$Name.ATT">$Label</option><% end_if %><% end_loop %>
-                    </select>
+                <%-- "+": menu of the filters not shown yet (with a search box when there are many). --%>
+                <div class="fdk-filter-add" data-fdk-no-submit x-data="fdkAddFilter()"
+                     @keydown.escape.stop="close(true)" @click.outside="close()"<% if not $HiddenPanelFilterCount %> hidden<% end_if %>>
+                    <button type="button" class="fdk-filter-add-button" x-ref="button" @click="toggle()"
+                            aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" aria-controls="fdk-add-filter-menu"
+                            aria-label="<%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.FILTER_MORE 'More filters' %>"
+                            title="<%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.FILTER_MORE 'More filters' %>">
+                        <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                    <div id="fdk-add-filter-menu" class="fdk-filter-add-menu" x-show="open" x-cloak x-ref="menu" :class="{ 'is-end': alignEnd }">
+                        <% if $HiddenPanelFilterCount > 7 %>
+                        <input type="search" class="input input-sm w-full" x-model="query" x-ref="query" autocomplete="off"
+                               @keydown.enter.prevent="addFirst()" @keydown.down.prevent="focusItem(0)"
+                               placeholder="<%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.FILTER_SEARCH 'Search filters' %>"
+                               aria-label="<%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.FILTER_SEARCH 'Search filters' %>">
+                        <% end_if %>
+                        <ul role="menu" aria-label="<%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.FILTER_MORE 'More filters' %>"
+                            @keydown.down.prevent="focusItem(1)" @keydown.up.prevent="focusItem(-1)">
+                            <% loop $PanelFilters %><% if not $Shown %>
+                            <li role="none" data-fdk-add-filter-option="$Name.ATT" x-show="matches(\$el)">
+                                <button type="button" role="menuitem" @click="add(\$el.parentElement)">$Label</button>
+                            </li>
+                            <% end_if %><% end_loop %>
+                        </ul>
+                        <p class="fdk-filter-add-empty" x-show="!anyMatch()" x-cloak><%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.FILTER_NONE_FOUND 'No filter found' %></p>
+                    </div>
                 </div>
             </div>
         </div>

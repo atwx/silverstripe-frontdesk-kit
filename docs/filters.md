@@ -107,7 +107,33 @@ DateRangeFilter::create('Created', 'Created between')
     })
 ```
 
-Request parameters are `Created_From` and `Created_To`.
+Request parameters are `Created_From` and `Created_To` (and `Created_Rel` with
+`relative()`).
+
+The filter is one control (`DateRangeField`, template
+`Filter/DateRangeField_holder`, script `fdkDateRange` in `client/src/js/daterange.js`):
+a button shows the range ("01.03.2026 – 31.03.2026", "ab 01.03.2026",
+"letzte 12 Wochen") and opens a panel. With `relative()` the panel has a
+switch "Zeitraum | Datum": a period applies on click, dates from – to apply
+with "Übernehmen" (or Enter). Switching from a period to dates starts with the
+dates of that period. ✕ on the control clears the filter. A period and dates
+exclude each other; the values are in hidden inputs with the request
+parameters above, so saved views and links work unchanged.
+
+---
+
+## Look of the filter panel
+
+All kinds of fields look the same in the panel (`preset.css`, "Filter
+controls"): 2rem high, text 0.875rem, the same padding, border and focus; an
+empty field ("Alle", "Beliebig") in muted text. Fields that open a list have
+the kit's chevron (`Includes/Chevron`) at the end, fields with a value that
+can be cleared the same "x" (`Includes/ClearIcon`, class `fdk-field-clear`)
+before it — selects, searchable dropdowns, multiple choices (treeselect, with
+the same icons via `iconElements`) and date ranges.
+
+Filters not shown yet are offered by "+" at the end of the panel: a menu of
+their titles, with a search box above it when there are more than seven.
 
 ---
 

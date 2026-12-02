@@ -4,7 +4,6 @@ namespace Atwx\SilverstripeFrontdeskKit\Filter;
 
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Forms\DateField;
-use SilverStripe\Forms\FieldGroup;
 use SilverStripe\Forms\FormField;
 use SilverStripe\ORM\DataList;
 
@@ -89,17 +88,20 @@ class DateRangeFilter extends Filter
 
     public function renderField(): FormField
     {
-        $fields = [];
+        $period = null;
         if ($this->hasRelative()) {
-            $fields[] = RelativeRangeField::create(
+            $period = RelativeRangeField::create(
                 $this->name . '_Rel',
                 _t(self::class . '.PERIOD', 'Period'),
                 $this->relativeOptions
             )->setEmptyString(_t(self::class . '.FIXED_DATES', 'Dates'));
         }
-        $fields[] = DateField::create($this->name . '_From', _t(self::class . '.FROM', 'From'));
-        $fields[] = DateField::create($this->name . '_To', _t(self::class . '.TO', 'To'));
-        return FieldGroup::create($this->label, ...$fields)->setName($this->name);
+        return DateRangeField::create(
+            $this->label,
+            $period,
+            DateField::create($this->name . '_From', _t(self::class . '.FROM', 'From')),
+            DateField::create($this->name . '_To', _t(self::class . '.TO', 'To'))
+        )->setName($this->name);
     }
 
     public function applyToList(DataList $list, mixed $value): DataList
