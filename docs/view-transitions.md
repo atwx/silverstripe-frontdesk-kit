@@ -22,7 +22,9 @@ Both pages of a change need it, so put it where every page's head is built
 
 - `client/dist/frontdesk-transitions.css`: `@view-transition { navigation:
   auto }`; `view-transition-name` for `.fdk-sidebar`, `.fdk-topbar`,
-  `.fdk-mobile-header`, `.fdk-mobilebar` (shown at once, no cross-fade) and
+  `.fdk-mobile-header`, `.fdk-mobilebar` (shown at once, no cross-fade, group
+  animation zeroed so the frame hands back to the live DOM right away instead
+  of holding its pre-`createIcons()` snapshot for the UA's default 250ms) and
   `.fdk-main` (out in 120ms, in with a slight rise in 220ms). Off with
   `prefers-reduced-motion`.
 - `client/dist/frontdesk-transitions.js` (small, not bundled, in `<head>`):
@@ -46,9 +48,15 @@ app's CSS, with the same "at once" treatment:
 
 ```css
 .app-statusbar { view-transition-name: app-statusbar; }
+::view-transition-group(app-statusbar) { animation-duration: 0s; }
 ::view-transition-old(app-statusbar) { animation: none; opacity: 0; }
 ::view-transition-new(app-statusbar) { animation: none; }
 ```
+
+Zero the group's animation duration too, not just old/new: without it the
+frame holds its "new" snapshot (captured right when the page is revealed, so
+before anything that fills in on `DOMContentLoaded`, e.g. icons) for the UA's
+default 250ms before handing over to the live DOM.
 
 A name must be unique on a page; an element hidden with `display: none` is
 left out.

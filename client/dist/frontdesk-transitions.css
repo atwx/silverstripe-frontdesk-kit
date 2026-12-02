@@ -25,7 +25,19 @@
     view-transition-name: fdk-main;
 }
 
-/* The frame: no cross-fade of two almost equal pictures, the new one at once. */
+/* The frame: no cross-fade of two almost equal pictures, the new one at once. Icons on
+   the new page are drawn by createIcons() on DOMContentLoaded, after the frame's "new"
+   snapshot is captured for the transition; keeping the frame's group animation at the UA
+   default (250ms) would hold that icon-less snapshot on screen until it times out, so the
+   icons would flicker in. Zeroing it hands back to the live (by-then icon-complete) DOM
+   right away. */
+::view-transition-group(fdk-sidebar),
+::view-transition-group(fdk-topbar),
+::view-transition-group(fdk-mobile-header),
+::view-transition-group(fdk-mobilebar) {
+    animation-duration: 0s;
+}
+
 ::view-transition-old(fdk-sidebar),
 ::view-transition-old(fdk-topbar),
 ::view-transition-old(fdk-mobile-header),
