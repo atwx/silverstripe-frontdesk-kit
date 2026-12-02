@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Ebene_2" data-name="Ebene 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 113.18 104.28">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #b23674;
+      }
+
+      .cls-2 {
+        fill: #f291c2;
+      }
+    </style>
+  </defs>
+  <g id="Ebene_1-2" data-name="Ebene 1">
+    <g>
+      <rect class="cls-2" width="104.28" height="104.28" rx="16.36" ry="16.36"/>
+      <path class="cls-1" d="M48.77,93.89c-20.6,0-37.37-16.76-37.37-37.37h9.08c0,15.6,12.69,28.28,28.28,28.28,6.14,0,11.97-1.93,16.88-5.58l5.43,7.28c-6.48,4.83-14.19,7.38-22.3,7.38Z"/>
+      <rect class="cls-1" x="11.4" y="16.98" width="101.78" height="29.86" rx="3" ry="3"/>
+      <circle class="cls-2" cx="98.23" cy="31.9" r="9.47"/>
+    </g>
+  </g>
+</svg>

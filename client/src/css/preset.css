@@ -34,6 +34,14 @@
    `textarea` that appear nowhere else are still generated. */
 @source "../../../src/**/*.php";
 
+/* Sidebar/MobileBar icon_color and Indicators variant (FrontdeskSidebarEntries,
+   FrontdeskSidebarSwitcher) build their class names from a server-side DaisyUI
+   token at runtime (`text-$IconColor`, `badge-$Variant`): content scanning only
+   ever sees the literal "text-$IconColor"/"badge-$Variant" in the .ss source,
+   never the actual values, so without this every token that is not ALSO used
+   literally somewhere else would silently generate no CSS at all. */
+@source inline("{text,badge}-{primary,secondary,accent,neutral,error,warning,success,info}");
+
 /* treeselectjs styles for the fdk checkbox-tree component */
 @import "./treeselectjs.css";
 
@@ -425,4 +433,549 @@ details[open] > summary .fdk-chevron,
 .dropdown:focus-within > [role="button"] .fdk-chevron,
 .fdk-searchable-chevron.fdk-open .fdk-chevron {
     rotate: 180deg;
+}
+
+/* ── Sidebar (Includes/FrontdeskSidebar) ──────────────────────────────────── */
+/* The width lives in ONE custom property; anything else that needs to know it
+   (e.g. an app's own fixed elements next to the sidebar) reads the same var
+   instead of a hardcoded value appearing in more than one place. */
+:root {
+    --fdk-sidebar-width: 16rem;
+}
+
+.fdk-sidebar {
+    width: var(--fdk-sidebar-width);
+}
+
+.fdk-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+}
+
+/* The small external-link marker after an entry's title (see
+   Includes/FrontdeskSidebarEntry, FrontdeskMobileBarTab): a hint, not an area
+   icon, so it stays small and muted regardless of the entry's own IconColor. */
+.fdk-icon-external {
+    width: 0.8125rem;
+    height: 0.8125rem;
+}
+
+.fdk-sidebar .menu :where(li > a).menu-active {
+    background-color: var(--color-base-300);
+    color: var(--color-base-content);
+}
+
+/* ── Topbar (Includes/FrontdeskTopbar) ────────────────────────────────────── */
+/* --fdk-topbar: static layout var reserving space below a fixed app header on
+   phones/tablets (0 from lg up, where the header is no longer fixed above the
+   topbar). --fdk-bar (main.js, ResizeObserver): the topbar's own measured
+   height, for anything stacked right below it — the two are distinct on
+   purpose: one is a layout constant, the other follows the topbar's actual
+   (wrapping) content. */
+:root {
+    --fdk-topbar: 4rem;
+}
+
+@media (min-width: 1024px) {
+    :root {
+        --fdk-topbar: 0px;
+    }
+}
+
+.fdk-focus {
+    --fdk-topbar: 0px;
+}
+
+.fdk-topbar {
+    position: sticky;
+    top: var(--fdk-topbar);
+    z-index: 20;
+}
+
+.fdk-topbar [data-topbar-panel] {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--color-base-100);
+    border-bottom: 1px solid var(--color-base-300);
+    box-shadow: 0 6px 12px -8px rgb(0 0 0 / 0.25);
+}
+
+@media (max-width: 639.98px) {
+    .fdk-topbar:has(.join) .fdk-topbar-title {
+        flex-basis: 100%;
+    }
+}
+
+/* ── Only the page scrolls (FrontdeskShell.scroll_main, .fdk-scroll-main) ──── */
+/* The column next to the sidebar is exactly as tall as the window; the page
+   (.fdk-main) scrolls inside it, so the top bar, the phone header and the bar
+   at the bottom never move, and a scroll bar on long pages does not change the
+   top bar's width. Printing gets the whole page. */
+.fdk-scroll-main > .drawer-content {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.fdk-scroll-main .fdk-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+}
+
+@media print {
+    .fdk-scroll-main > .drawer-content {
+        height: auto;
+        overflow: visible;
+    }
+
+    .fdk-scroll-main .fdk-main {
+        overflow: visible;
+    }
+}
+
+/* ── Fullscreen / focus mode (Includes/FrontdeskFullscreenButton) ─────────── */
+/* The app shell's DaisyUI drawer (Includes/FrontdeskAppShell): in focus mode
+   it gives up the menu's column and the page takes the full width. */
+.fdk-focus .drawer {
+    display: block;
+}
+
+.fdk-focus .drawer-side {
+    display: none;
+}
+
+.fdk-focus .fdk-main {
+    max-width: none;
+}
+
+/* .fdk-focus hides Sidebar, MobileBar and Statusbar — deliberately NEVER the
+   Topbar, which stays visible in focus mode. */
+.fdk-focus .fdk-sidebar,
+.fdk-focus .fdk-mobile-header,
+.fdk-focus .fdk-mobilebar,
+.fdk-focus .fdk-statusbar {
+    display: none;
+}
+
+.fdk-fs-exit,
+.fdk-focus .fdk-fs-enter {
+    display: none;
+}
+
+.fdk-focus .fdk-fs-exit {
+    display: inline;
+}
+
+/* ── Avatar (Includes/FrontdeskAvatar) ────────────────────────────────────── */
+.fdk-avatar {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    font-weight: 600;
+    line-height: 1;
+    background: oklch(0.86 0.07 var(--fdk-avatar-hue));
+    color: oklch(0.32 0.08 var(--fdk-avatar-hue));
+}
+
+[data-theme="dark"] .fdk-avatar {
+    background: oklch(0.42 0.08 var(--fdk-avatar-hue));
+    color: oklch(0.93 0.04 var(--fdk-avatar-hue));
+}
+
+.fdk-avatar-xs {
+    width: 1.125rem;
+    height: 1.125rem;
+    font-size: 0.5rem;
+}
+
+.fdk-avatar-sm {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.625rem;
+}
+
+.fdk-avatar-md {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.75rem;
+}
+
+.fdk-avatar-lg {
+    width: 4rem;
+    height: 4rem;
+    font-size: 1.25rem;
+}
+
+.fdk-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 639.98px) {
+    .fdk-avatar-xs {
+        width: 1.375rem;
+        height: 1.375rem;
+        font-size: 0.625rem;
+    }
+}
+
+/* The app's mark in the sidebar's head ($Icon, or the image in $Brand): as
+   wide as from the left edge of the search field and the entries to where the
+   entries' icons end, so the head lines up with what is below it. */
+.fdk-sidebar-head img {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+}
+
+/* A wide mark (e.g. a tenant's own logo): as high, as wide as it needs up to
+   6rem, never distorted. */
+.fdk-sidebar-head img.fdk-sidebar-mark-wide {
+    width: auto;
+    max-width: 6rem;
+    object-fit: contain;
+}
+
+/* Switcher with the product's name (FrontdeskSidebarSwitcher::withProduct()):
+   the whole button is as high as the head's mark (36px), the name on top, the
+   current title at the bottom. */
+.fdk-sidebar-switcher > summary.fdk-switcher-with-product {
+    height: 2.25rem;
+    min-height: 2.25rem;
+    padding-block: 0;
+    align-items: stretch;
+}
+
+.fdk-switcher-lines {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    line-height: 1;
+}
+
+.fdk-switcher-with-product .fdk-icon {
+    align-self: center;
+}
+
+.fdk-sidebar-product {
+    display: block;
+    font-size: 0.6875rem;
+    line-height: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--color-primary);
+}
+
+/* Switcher menus stay inside the sidebar (which would cut them off): a
+   section's as wide as its switcher; the head's from the mark's left edge to
+   the right edge, like the search field and the entries below. */
+.fdk-sidebar .fdk-sidebar-switcher > .dropdown-content {
+    min-width: 0;
+}
+
+.fdk-sidebar-head {
+    position: relative;
+}
+
+.fdk-sidebar-head .fdk-sidebar-switcher {
+    position: static;
+}
+
+.fdk-sidebar-head .fdk-sidebar-switcher > .dropdown-content {
+    top: calc(100% - 0.25rem);
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+}
+
+/* Foot of the sidebar: one flat row, the member and the suite's apps. Their
+   menus open upwards over the whole width of the foot, inside the sidebar. */
+.fdk-sidebar-foot {
+    position: relative;
+}
+
+.fdk-sidebar-foot > .dropdown {
+    position: static;
+}
+
+.fdk-sidebar-foot > .dropdown > .dropdown-content {
+    bottom: calc(100% - 0.25rem);
+    top: auto;
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+}
+
+.fdk-member-menu .menu :where(li > a, li > details > summary) {
+    gap: 0.625rem;
+}
+
+.fdk-menu-divider {
+    height: 1px;
+    margin: 0.25rem 0.5rem;
+    background-color: var(--color-base-200);
+    pointer-events: none;
+}
+
+/* A menu row with an entry and an icon button beside it (Profile | Log out). */
+.fdk-menu-split {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.fdk-menu-split > .fdk-menu-icon-button {
+    flex: none;
+    justify-content: center;
+    width: 2rem;
+    padding-inline: 0;
+}
+
+.fdk-app-switcher-app {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    border-radius: var(--radius-field);
+}
+
+a.fdk-app-switcher-app:hover,
+a.fdk-app-switcher-app:focus-visible {
+    background-color: var(--color-base-200);
+}
+
+.fdk-app-switcher-current {
+    background-color: color-mix(in oklab, var(--color-base-200) 60%, transparent);
+}
+
+/* A section's switcher: its icon in line with the entries' icons below it
+   (the same inner space as a menu entry). */
+.fdk-sidebar .fdk-sidebar-switcher > summary {
+    padding-inline: 0.75rem;
+}
+
+/* The switcher in the sidebar's head names the current area: as large as an
+   app name next to the logo (18px, semibold, like friendlyboard's brand);
+   switchers further down (a section's) stay at the menu's size. */
+.fdk-sidebar-head .fdk-sidebar-switcher > summary {
+    font-size: 1.125rem;
+    font-weight: 600;
+    /* Little room left and right: the name gets the width. */
+    padding-inline: 0.25rem;
+    gap: 0.25rem;
+}
+
+/* ── MobileBar (Includes/FrontdeskMobileBar) ──────────────────────────────── */
+@media (max-width: 1023.98px) {
+    .fdk-mobilebar {
+        position: sticky;
+        bottom: 0;
+        z-index: 30;
+        display: grid;
+        /* Any number of visible tabs (Leading/CenterAction/More/Trailing, in
+           whatever combination a consuming app uses) sizes evenly, instead of
+           a fixed column count assuming a particular set of tabs. */
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .fdk-mobilebar-item,
+    .fdk-mobilebar-button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.125rem;
+        min-height: 3.5rem;
+        font-size: 0.75rem;
+        color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+    }
+
+    .fdk-mobilebar-button {
+        width: 100%;
+        cursor: pointer;
+    }
+
+    .fdk-mobilebar .fdk-icon {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .fdk-mobilebar-add {
+        width: 3.25rem;
+        height: 3.25rem;
+        margin-top: -1.25rem;
+        box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+    }
+
+    .fdk-mobilebar .fdk-mobilebar-add .fdk-icon {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    .fdk-mobilebar-active {
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+
+    .fdk-mobilebar-badge {
+        position: absolute;
+        top: -0.375rem;
+        left: 1rem;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+/* ── Statusbar (Includes/FrontdeskStatusbar) ──────────────────────────────── */
+/* Scaffold only — nothing in the kit renders content into it yet. Fixed to the
+   bottom, reserving its height via --fdk-statusbar-height (analogous to
+   --fdk-topbar); hidden by default and shown only once it actually has
+   content. */
+:root {
+    --fdk-statusbar-height: 2.5rem;
+}
+
+.fdk-statusbar {
+    display: none;
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    min-height: var(--fdk-statusbar-height);
+    background-color: var(--color-base-100);
+    border-top: 1px solid var(--color-base-300);
+}
+
+.fdk-statusbar:not(:empty) {
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+}
+
+/* ── Toasts (Includes/FrontdeskToasts, js/toasts.js) ──────────────────────── */
+/* Fixed to the bottom right edge, above everything, without moving the page;
+   new ones push the older ones up. A bar along the lower edge runs down the
+   time a message has left (stops while hovered or focused); leaving, a message
+   fades and slides out, then its gap closes. */
+.fdk-toasts {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 2147483000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    width: min(24rem, calc(100vw - 2rem));
+    pointer-events: none;
+}
+
+.fdk-toast {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.5rem;
+    overflow: hidden;
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        height 0.2s ease 0.25s,
+        padding 0.2s ease 0.25s;
+}
+
+.fdk-toast-box {
+    position: relative;
+    overflow: hidden;
+    pointer-events: auto;
+    width: auto;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.5rem 0.625rem 1rem;
+}
+
+.fdk-toast-box > span {
+    flex: 1;
+    min-width: 0;
+}
+
+.fdk-toast-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background-color: var(--color-primary);
+    opacity: 0.6;
+    transform-origin: left center;
+    transition: opacity 0.2s ease;
+}
+
+.fdk-toast-paused .fdk-toast-progress {
+    opacity: 0.25;
+}
+
+/* Marked messages (FrontdeskToast::add(…, type: 'error' | 'info')): a
+   coloured edge on the left, the bar in the same colour. */
+.fdk-toast-error .fdk-toast-box,
+.fdk-toast-info .fdk-toast-box {
+    border-left-width: 4px;
+}
+
+.fdk-toast-error .fdk-toast-box {
+    border-left-color: var(--color-error);
+}
+
+.fdk-toast-error .fdk-toast-progress {
+    background-color: var(--color-error);
+}
+
+.fdk-toast-info .fdk-toast-box {
+    border-left-color: var(--color-info);
+}
+
+.fdk-toast-info .fdk-toast-progress {
+    background-color: var(--color-info);
+}
+
+.fdk-toast-enter {
+    opacity: 0;
+    transform: translateY(0.75rem);
+}
+
+.fdk-toast-leave {
+    opacity: 0;
+    transform: translateX(1.5rem) scale(0.96);
+    padding-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fdk-toast {
+        transition: opacity 0.25s ease;
+    }
+    .fdk-toast-enter,
+    .fdk-toast-leave {
+        transform: none;
+    }
+}
+
+/* Phones and tablets: above the MobileBar, where the page has one (not in
+   focus mode, which hides it). */
+@media (max-width: 1023.98px) {
+    :root:not(.fdk-focus) body:has(.fdk-mobilebar) .fdk-toasts {
+        bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
 }

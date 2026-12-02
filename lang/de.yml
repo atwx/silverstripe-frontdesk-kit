@@ -1,5 +1,11 @@
 de:
   Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController:
+    TOAST_CREATED: '{type} „{title}“ angelegt.'
+    TOAST_CREATED_UNTITLED: '{type} angelegt.'
+    TOAST_SAVED: '{type} „{title}“ gespeichert.'
+    TOAST_SAVED_UNTITLED: '{type} gespeichert.'
+    TOAST_DELETED: '{type} „{title}“ gelöscht.'
+    TOAST_DELETED_UNTITLED: '{type} gelöscht.'
     EXPORTS_TITLE: 'Exporte: {list}'
     EXPORT_EDIT: 'Export bearbeiten'
     EXPORT_NEW: 'Export anlegen'
@@ -251,3 +257,71 @@ de:
   Atwx\SilverstripeFrontdeskKit\Model\SavedListView:
     PERMISSION_MANAGE: 'Geteilte Berichte anderer ändern und löschen'
     PERMISSION_MANAGE_HELP: 'Nur wirksam, wenn SavedListView.manage_permission auf diesen Code gesetzt ist.'
+  Atwx\SilverstripeFrontdeskKit\View\FrontdeskToast:
+    UNDO: 'Rückgängig'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskToasts:
+    SAVED: 'Gespeichert.'
+    CLOSE: 'Schließen'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskThemeToggle:
+    LABEL: 'Farben'
+    SYSTEM: 'Wie das System'
+    LIGHT: 'Hell'
+    DARK: 'Dunkel'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileHeader:
+    OPEN_MENU: 'Menü öffnen'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskFullscreenButton:
+    ENTER: 'Vollbild'
+    EXIT: 'Vollbild beenden'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileBar:
+    LABEL: 'Schnellnavigation'
+    MORE: 'Weitere Ansichten'
+    MORE_SHORT: 'Mehr'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskNotificationBell:
+    LABEL: 'Benachrichtigungen: {count} ungelesen'
+    TITLE: 'Benachrichtigungen'
+  Atwx\SilverstripeFrontdeskKit\View\FrontdeskSidebarTree:
+    LOADING: 'Lädt …'
+    LOAD_ERROR: 'Fehler beim Laden'
+    NO_DATA: 'Noch nichts da'
+    QUERY_RESULT: '${matches} von ${count}'
+    NO_MATCH: 'Keine Treffer'
+    MATCH_INDEX: '${match} von ${matches}'
+    NO_DROP: 'Hier kann nichts liegen.'
+    FORBIDDEN: 'Dafür fehlt die Berechtigung.'
+    FAILED: 'Das hat nicht geklappt. Bitte die Seite neu laden.'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskSidebar:
+    ADMIN: 'Verwaltung'
+    HOME: 'Startseite'
+    LOGIN: 'Anmelden'
+    LOGOUT: 'Logout'
+    NAVIGATION: 'Navigation'
+    PREFERENCES: 'Meine Einstellungen'
+    PROFILE: 'Profil'
+  Atwx\SilverstripeFrontdeskKit\View\FrontdeskTopbar:
+    NO_MATCH: 'Nichts gefunden.'
+    RESET: 'Zurücksetzen'
+    SEARCH: 'Suchen'
+    VIEW: 'Ansicht'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskAppSwitcher:
+    HEADING: 'Mehr aus der {suite}'
+    HERE: 'Du bist hier'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskAppShell:
+    CLOSE_MENU: 'Menü schließen'
+  Atwx\SilverstripeFrontdeskKit\View\FrontdeskShell:
+    NO_TENANT: 'Noch kein Mandant'
+    NEW_TENANT: 'Neuer Mandant'
+    MANAGE_TENANTS: 'Mandanten verwalten'
+  Atwx\SilverstripeFrontdeskKit\Tenancy\TenantManageController:
+    CREATED_SWITCH: '„{title}“ ist angelegt: Wechsel im Menü oben links.'
+    ACTIVE: 'Aktiv'
+    CONTACT: 'Kontaktadresse'
+    DOMAIN: 'Domain'
+    NAME: 'Name'
+    NEW: 'Neuer Mandant'
+    SWITCHED: 'Du arbeitest jetzt in „{title}“.'
+    TITLE: 'Mandanten'
+  Atwx\SilverstripeFrontdeskKit\Controller\PreferencesController:
+    TITLE: 'Meine Einstellungen'
+    APPEARANCE: 'Darstellung'
+    THEME: 'Farben'
+    THEME_HELP: 'Gilt für diesen Browser und sofort.'

@@ -9,6 +9,7 @@ SilverStripe\Control\Director:
     'fdk-search': 'Atwx\SilverstripeFrontdeskKit\Search\SearchController'
     'reports//$Action/$ID': 'Atwx\SilverstripeFrontdeskKit\Controller\ReportsController'
     'profile//$Action/$ID': 'Atwx\SilverstripeFrontdeskKit\Controller\ProfileController'
+    'preferences//$Action': 'Atwx\SilverstripeFrontdeskKit\Controller\PreferencesController'
     'users//$Action/$ID':   'Atwx\SilverstripeFrontdeskKit\Controller\UserManageController'
     'groups//$Action/$ID':  'Atwx\SilverstripeFrontdeskKit\Controller\GroupManageController'
     'site-config//$Action': 'Atwx\SilverstripeFrontdeskKit\Controller\SiteConfigController'

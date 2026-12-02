@@ -18,6 +18,7 @@ use Atwx\SilverstripeFrontdeskKit\Table\ColumnCollection;
 use Atwx\SilverstripeFrontdeskKit\Table\Export;
 use Atwx\SilverstripeFrontdeskKit\Table\RecordAction;
 use Atwx\SilverstripeFrontdeskKit\Table\RowAction;
+use Atwx\SilverstripeFrontdeskKit\View\FrontdeskToast;
 use Atwx\SilverstripeFrontdeskKit\View\RecordPage;
 use Atwx\SilverstripeFrontdeskKit\View\ViewRow;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -241,6 +242,28 @@ class FrontdeskController extends Controller implements PermissionProvider
      * the add action answers 403).
      */
     private static $allow_add = true;
+
+    /**
+     * A toast after the standard save and delete ("Leaderboard „Highscore“
+     * saved."); see recordToast() and docs/toasts.md. The page needs the
+     * FrontdeskToasts include to show it.
+     */
+    private static bool $record_toasts = true;
+
+    /**
+     * Messages of flash() (record actions, saved exports …) as toasts instead
+     * of the one-time banner (Includes/FlashMessage), for apps whose layouts
+     * leave the banner out.
+     */
+    private static bool $flash_as_toast = false;
+
+    /**
+     * Title and actions ("New", "Export", "Edit", record actions) of the list,
+     * detail and edit pages in the top bar (Includes/FrontdeskTopbar) instead
+     * of the page's own head; for apps with the kit's app shell
+     * (docs/app-shell.md).
+     */
+    private static bool $topbar = false;
 
     private static $allowed_actions = [
         'index',
@@ -813,6 +836,7 @@ class FrontdeskController extends Controller implements PermissionProvider
         $this->beforeWrite($item, $data);
         $item->write();
         $this->afterWrite($item, $data);
+        $this->recordToast($item, $isNew ? 'created' : 'saved');
 
         if ($isNew) {
             return $this->redirect($this->Link('view/' . $item->ID));
@@ -836,11 +860,13 @@ class FrontdeskController extends Controller implements PermissionProvider
             $item = $class::create();
         }
 
+        $isNew = !$item->isInDB();
         $form->saveInto($item);
-        $this->formLayout($item->isInDB() ? $item : null)?->resetLockedChanges($item);
+        $this->formLayout($isNew ? null : $item)?->resetLockedChanges($item);
         $this->beforeWrite($item, $data);
         $item->write();
         $this->afterWrite($item, $data);
+        $this->recordToast($item, $isNew ? 'created' : 'saved');
 
         return $this->redirect($this->Link('edit/' . $item->ID));
     }
@@ -853,9 +879,11 @@ class FrontdeskController extends Controller implements PermissionProvider
             $item = $this->findRecord((int) $id, 'canDelete');
             if ($item) {
                 $this->beforeDelete($item);
+                $deleted = clone $item;
                 $item->delete();
                 RecentView::forget($item);
                 $this->afterDelete($item);
+                $this->recordToast($deleted, 'deleted');
             }
         }
 
@@ -1399,6 +1427,31 @@ class FrontdeskController extends Controller implements PermissionProvider
             $fields->dataFieldByName($name)?->setValue($this->getRequest()->getVar($name));
         }
         return $form;
+    }
+
+    /**
+     * Whether the page's title and actions go into the top bar (config topbar).
+     */
+    public function UsesTopbar(): bool
+    {
+        return (bool) static::config()->get('topbar');
+    }
+
+    /**
+     * Which actions Includes/FrontdeskTopbar shows for this page: 'list' (New,
+     * Export), 'view' (record actions, Edit, Back) or '' (none: forms and
+     * pages that keep their own head, like record pages and history).
+     */
+    public function TopbarPageActions(): string
+    {
+        if (!$this->UsesTopbar()) {
+            return '';
+        }
+        return match ((string) $this->getAction()) {
+            '', 'index' => 'list',
+            'view' => 'view',
+            default => '',
+        };
     }
 
     public function Title(): string
@@ -1997,6 +2050,32 @@ class FrontdeskController extends Controller implements PermissionProvider
             return $this->Link();
         }
         return $path;
+    }
+
+    /**
+     * The toast after the standard save or delete of $record ($event:
+     * 'created', 'saved', 'deleted'), unless record_toasts is off. Override
+     * for other wording or to leave some out.
+     */
+    protected function recordToast(DataObject $record, string $event): void
+    {
+        if (!static::config()->get('record_toasts')) {
+            return;
+        }
+        $title = trim((string) ($record->hasMethod('Title') ? $record->Title() : $record->getTitle()));
+        $params = ['type' => $record->i18n_singular_name(), 'title' => $title];
+        $text = match ($event) {
+            'created' => $title !== ''
+                ? _t(self::class . '.TOAST_CREATED', '{type} "{title}" created.', $params)
+                : _t(self::class . '.TOAST_CREATED_UNTITLED', '{type} created.', $params),
+            'deleted' => $title !== ''
+                ? _t(self::class . '.TOAST_DELETED', '{type} "{title}" deleted.', $params)
+                : _t(self::class . '.TOAST_DELETED_UNTITLED', '{type} deleted.', $params),
+            default => $title !== ''
+                ? _t(self::class . '.TOAST_SAVED', '{type} "{title}" saved.', $params)
+                : _t(self::class . '.TOAST_SAVED_UNTITLED', '{type} saved.', $params),
+        };
+        FrontdeskToast::add($text);
     }
 
     protected function isHtmxRequest(): bool

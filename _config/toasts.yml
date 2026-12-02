@@ -1,0 +1,11 @@
+---
+Name: silverstripe-frontdesk-kit-toasts
+After: '#requestprocessors'
+---
+# Toasts collected during an HTMX request go out with its answer (HX-Trigger
+# "fdk-toast"); see FrontdeskToast and docs/toasts.md.
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Control\Director:
+    properties:
+      Middlewares:
+        FrontdeskToastMiddleware: '%$Atwx\SilverstripeFrontdeskKit\View\FrontdeskToastMiddleware'

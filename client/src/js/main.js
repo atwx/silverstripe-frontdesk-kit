@@ -7,11 +7,23 @@ import {
     Phone, Mail, School, Calendar, CalendarDays, Bell, SquareCheck, Square, MessageSquare, MessageCircle, Users, User,
     AlarmClock, Pin, Reply, Undo2, Star, Paperclip, ListTodo, Inbox, Clock, Tag, Info, TriangleAlert, CircleCheck,
     StickyNote, Plus, Filter, House, Building2, GraduationCap, Plane, Euro, Handshake, Briefcase, Flag, Check, Search,
+    LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
+    Settings, Circle, Ellipsis, ChevronsUpDown,
+    UsersRound, List, Archive, Target, Columns3, WandSparkles, Repeat, Contrast, Pause,
+    Wrench, LogOut, LogIn, Map as MapIcon, MapPin, Palette, Megaphone, LayoutTemplate,
 } from 'lucide';
+import { initToasts, toast, toastSaved, toastsFromResponse } from './toasts.js';
+import { initTheme, setTheme } from './theme.js';
 
 window.Alpine = Alpine;
 window.htmx = htmx;
 window.Chart = Chart;
+// Toasts for the app's own scripts (docs/toasts.md).
+window.fdkToast = toast;
+window.fdkToastSaved = toastSaved;
+window.fdkToastsFromResponse = toastsFromResponse;
+// Light/dark for the app's own scripts (docs/theme.md).
+window.fdkSetTheme = setTheme;
 
 htmx.config.defaultSwapStyle = 'innerHTML';
 
@@ -69,9 +81,24 @@ const fdkIcons = {
     Phone, Mail, School, Calendar, CalendarDays, Bell, SquareCheck, Square, MessageSquare, MessageCircle, Users, User,
     AlarmClock, Pin, Reply, Undo2, Star, Paperclip, ListTodo, Inbox, Clock, Tag, Info, TriangleAlert, CircleCheck,
     StickyNote, Plus, Filter, House, Building2, GraduationCap, Plane, Euro, Handshake, Briefcase, Flag, Check, Search,
+    // Sidebar/topbar/mobilebar icon mapping (overview/games, games, statistics, signals, rounds, achievements,
+    // languages, wiki, players, leaderboards, playspace, playspaces, members, admin users, settings, project bullet).
+    LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
+    Settings, Circle, Ellipsis, ChevronsUpDown,
+    // friendlyboard's views (team inbox, my work, someday, week, board, ask, ongoing, projects, waiting).
+    UsersRound, List, Archive, Target, Columns3, WandSparkles, Repeat, Contrast, Pause,
+    // The member menu in the sidebar's foot; "Log in" for visitors (FrontdeskShell guests).
+    Wrench, LogOut, LogIn,
+    // friendlymaps' views (base maps, location maps, styles); Map imported as MapIcon,
+    // not to hide JavaScript's Map.
+    Map: MapIcon, MapPin, Palette,
+    // friendlydesk's views (campaigns, templates).
+    Megaphone, LayoutTemplate,
     ...(window.fdkExtraIcons || {}),
 };
 window.fdkIcons = fdkIcons;
+// Draws [data-lucide] icons added by the app's own scripts (htmx swaps do it themselves).
+window.fdkCreateIcons = () => createIcons({ icons: fdkIcons });
 
 // ─── Checkbox tree ([data-fdk-checkbox-tree]) ────────────────────────────────
 // Hierarchical, independent-node checkbox tree rendered by treeselectjs.
@@ -138,6 +165,37 @@ function initFdkToggleAll(root = document) {
 // A search box above the options filters them; Enter opens the first match,
 // Escape closes the list.
 
+// ─── Sidebar dropdowns (switchers, member menu, suite apps) ─────────────────
+// <details class="dropdown"> in the sidebar: one open at a time, a click
+// outside or Escape closes them.
+
+function fdkCloseSidebarDropdowns(except = null) {
+    document.querySelectorAll('.fdk-sidebar details.dropdown[open]').forEach((d) => {
+        if (d !== except && !d.contains(except)) d.open = false;
+    });
+}
+
+document.addEventListener('toggle', (e) => {
+    const details = e.target;
+    if (details instanceof HTMLDetailsElement && details.open && details.matches('.fdk-sidebar details.dropdown')) {
+        fdkCloseSidebarDropdowns(details);
+    }
+}, true);
+
+document.addEventListener('click', (e) => {
+    const inside = e.target instanceof Element ? e.target.closest('.fdk-sidebar details.dropdown') : null;
+    fdkCloseSidebarDropdowns(inside);
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = document.querySelector('.fdk-sidebar details.dropdown[open]');
+    if (open) {
+        open.open = false;
+        open.querySelector('summary')?.focus();
+    }
+});
+
 // ─── Navigation dropdowns ([data-fdk-nav-group]) ────────────────────────────
 // Submenus of the horizontal navigation are <details>: only one is open at a
 // time, and a click outside or Escape closes them.
@@ -165,6 +223,100 @@ document.addEventListener('keydown', (e) => {
     fdkCloseNavGroups();
     if (open) open.querySelector('summary').focus();
 });
+
+// ─── Topbar ([data-topbar], Includes/FrontdeskTopbar) ───────────────────────
+// Opens/closes the search panel below the topbar (one at a time; a click
+// outside or Escape closes it); a ResizeObserver exposes the topbar's height
+// as --fdk-bar (the dynamic counterpart of the static --fdk-topbar layout var,
+// e.g. for a sticky element positioned right below the topbar).
+
+function fdkCloseTopbarPanels(bar, except, keepFiltering = false) {
+    bar.querySelectorAll('[data-topbar-panel]').forEach((panel) => {
+        if (panel === except || panel.hidden) return;
+        if (keepFiltering && panel.querySelector('[data-topbar-filter]')?.value) return;
+        fdkSetTopbarPanel(bar, panel, false);
+    });
+}
+
+function fdkSetTopbarPanel(bar, panel, open, focusToggle = false) {
+    const toggle = bar.querySelector(`[data-topbar-toggle="${panel.dataset.topbarPanel}"]`);
+    panel.hidden = !open;
+    toggle?.setAttribute('aria-expanded', String(open));
+    if (open) {
+        panel.querySelector('input:not([type="hidden"]), select')?.focus();
+    } else if (focusToggle) {
+        toggle?.focus();
+    }
+}
+
+function initFrontdeskTopbar() {
+    const bar = document.querySelector('[data-topbar]');
+    if (!bar || bar.__fdkTopbar) return;
+    bar.__fdkTopbar = true;
+
+    if ('ResizeObserver' in window) {
+        new ResizeObserver(() => {
+            document.documentElement.style.setProperty('--fdk-bar', bar.offsetHeight + 'px');
+        }).observe(bar);
+    }
+
+    document.addEventListener('click', (event) => {
+        const toggle = event.target.closest('[data-topbar-toggle]');
+        if (toggle && bar.contains(toggle)) {
+            const panel = bar.querySelector(`[data-topbar-panel="${toggle.dataset.topbarToggle}"]`);
+            if (panel) {
+                const open = panel.hidden;
+                fdkCloseTopbarPanels(bar, panel);
+                fdkSetTopbarPanel(bar, panel, open);
+            }
+            return;
+        }
+        if (!bar.contains(event.target)) fdkCloseTopbarPanels(bar, null, true);
+    });
+
+    document.addEventListener('keydown', (event) => {
+        const input = event.target.closest?.('[data-topbar-filter]');
+        if (event.key !== 'Escape' || !input) return;
+        if (input.value) {
+            input.value = '';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        } else {
+            fdkSetTopbarPanel(bar, input.closest('[data-topbar-panel]'), false, true);
+        }
+        event.stopPropagation();
+    });
+}
+
+// ─── Fullscreen toggle ([data-fullscreen-toggle], Includes/FrontdeskFullscreenButton) ──
+// Toggles .fdk-focus on <html> (hides Sidebar/MobileBar/Statusbar via CSS,
+// never the Topbar) and, where supported, the browser's Fullscreen API. A
+// failed/unavailable Fullscreen API call (common on iOS Safari) must not
+// block the CSS-only toggle.
+
+function fdkSetFocusMode(button, on) {
+    document.documentElement.classList.toggle('fdk-focus', on);
+    button.setAttribute('aria-pressed', String(on));
+    button.title = on ? button.dataset.labelOff : button.dataset.labelOn;
+    button.setAttribute('aria-label', on ? button.dataset.labelOff : button.dataset.labelOn);
+}
+
+function initFrontdeskFullscreen() {
+    document.addEventListener('click', (event) => {
+        const button = event.target instanceof Element ? event.target.closest('[data-fullscreen-toggle]') : null;
+        if (!button) return;
+        const on = button.getAttribute('aria-pressed') !== 'true';
+        fdkSetFocusMode(button, on);
+        try {
+            if (on && document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (!on && document.exitFullscreen && document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+        } catch (e) {
+            // Fullscreen API unsupported/denied: the CSS-only toggle above already ran.
+        }
+    });
+}
 
 // ─── Row action menus in scrolling tables ───────────────────────────────────
 // Wide tables scroll horizontally inside .fdk-table-wrapper, which would clip
@@ -293,13 +445,41 @@ function initFdkSelectAll(root = document) {
     });
 }
 
+// Chart colours may name the theme's colours ("var(--color-warning)"), so a
+// chart matches the icons and badges of the same thing and follows the theme.
+// The canvas does not know CSS variables: they become rgb() here, read back
+// from a painted pixel (theme colours are oklch(), which Chart.js cannot mix).
+const fdkCssVar = /^var\((--[\w-]+)\)$/;
+let fdkColorProbe = null;
+
+function fdkResolveColor(value) {
+    const match = typeof value === 'string' ? value.match(fdkCssVar) : null;
+    if (!match) return value;
+    const css = getComputedStyle(document.documentElement).getPropertyValue(match[1]).trim();
+    if (!css) return value;
+    fdkColorProbe ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    fdkColorProbe.clearRect(0, 0, 1, 1);
+    fdkColorProbe.fillStyle = css;
+    fdkColorProbe.fillRect(0, 0, 1, 1);
+    const [r, g, b] = fdkColorProbe.getImageData(0, 0, 1, 1).data;
+    return `rgb(${r}, ${g}, ${b})`;
+}
+
+function fdkResolveColors(node) {
+    if (Array.isArray(node)) return node.map(fdkResolveColors);
+    if (node && typeof node === 'object') {
+        return Object.fromEntries(Object.entries(node).map(([key, value]) => [key, fdkResolveColors(value)]));
+    }
+    return fdkResolveColor(node);
+}
+
 function initFdkCharts(root = document) {
     root.querySelectorAll('[data-fdk-chart]').forEach((canvas) => {
         if (canvas.__fdkChart) {
             canvas.__fdkChart.destroy();
         }
         try {
-            const config = JSON.parse(canvas.getAttribute('data-fdk-chart'));
+            const config = fdkResolveColors(JSON.parse(canvas.getAttribute('data-fdk-chart')));
             canvas.__fdkChart = new Chart(canvas, config);
         } catch (err) {
             console.error('fdk-chart: invalid config', err, canvas);
@@ -626,6 +806,10 @@ document.addEventListener('DOMContentLoaded', () => {
     initFdkCheckboxTrees();
     initFdkToggleAll();
     initFdkSelectAll();
+    initFrontdeskTopbar();
+    initFrontdeskFullscreen();
+    initToasts(document.getElementById('fdk-toasts'));
+    initTheme();
 });
 
 // ─── Bulk bar: selection, counter, "all matches", dialogs ───────────────────
@@ -790,3 +974,37 @@ document.addEventListener('click', (e) => {
     const query = params.toString();
     link.href = link.href.split('?')[0] + (query ? '?' + query : '');
 });
+
+// ─── Only the page scrolls (FrontdeskShell.scroll_main) ─────────────────────
+// The browser restores the window's position on back and forward, not that of
+// .fdk-main: kept per address for the session and set again on back/forward.
+(() => {
+    const KEY = 'fdk-main-scroll:';
+    const main = () => document.querySelector('.fdk-scroll-main .fdk-main');
+    window.addEventListener('pagehide', () => {
+        const el = main();
+        if (!el) {
+            return;
+        }
+        try {
+            sessionStorage.setItem(KEY + location.href, String(el.scrollTop));
+        } catch (e) {
+            // No storage: back starts at the top.
+        }
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+        const el = main();
+        const nav = performance.getEntriesByType('navigation')[0];
+        if (!el || !nav || nav.type !== 'back_forward') {
+            return;
+        }
+        try {
+            const top = sessionStorage.getItem(KEY + location.href);
+            if (top !== null) {
+                el.scrollTop = Number(top) || 0;
+            }
+        } catch (e) {
+            // No storage.
+        }
+    });
+})();

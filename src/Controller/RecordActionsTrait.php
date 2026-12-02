@@ -5,6 +5,7 @@ namespace Atwx\SilverstripeFrontdeskKit\Controller;
 use Atwx\SilverstripeFrontdeskKit\Table\ActionException;
 use Atwx\SilverstripeFrontdeskKit\Table\ActionResult;
 use Atwx\SilverstripeFrontdeskKit\Table\RecordAction;
+use Atwx\SilverstripeFrontdeskKit\View\FrontdeskToast;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
@@ -244,13 +245,23 @@ trait RecordActionsTrait
     }
 
     /**
-     * Message shown once on the next page (type: success, error, info).
+     * Message shown once on the next page (type: success, error, info); a
+     * toast instead with flash_as_toast (its first link as the button).
      */
     protected function flash(string|ActionResult $message, string $type = 'success'): void
     {
         $data = $message instanceof ActionResult
             ? ['Text' => $message->getText(), 'Type' => $message->getType(), 'Links' => $message->getLinks()]
             : ['Text' => $message, 'Type' => $type, 'Links' => []];
+        if (static::config()->get('flash_as_toast')) {
+            $link = $data['Links'][0] ?? null;
+            FrontdeskToast::add(
+                $data['Text'],
+                $link ? FrontdeskToast::open($link['Title'], $link['Link']) : null,
+                $data['Type']
+            );
+            return;
+        }
         $this->getRequest()->getSession()->set('FrontdeskFlash', $data);
     }
 
