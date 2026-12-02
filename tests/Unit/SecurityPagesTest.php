@@ -9,6 +9,8 @@ use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\FunctionalTest;
 use SilverStripe\Dev\TestOnly;
+use SilverStripe\Core\Injector\Injector;
+use SilverStripe\Security\MemberAuthenticator\MemberAuthenticator;
 use SilverStripe\Security\Security;
 
 class ErrorPageController extends Controller implements TestOnly
@@ -21,6 +23,13 @@ class ErrorPageController extends Controller implements TestOnly
     {
         $this->httpError(404, 'Record 7 not found');
     }
+}
+
+/**
+ * A second way to log in; it only has to show up as a second form.
+ */
+class ExtraLoginAuthenticator extends MemberAuthenticator implements TestOnly
+{
 }
 
 class SecurityPagesTest extends FunctionalTest
@@ -48,6 +57,23 @@ class SecurityPagesTest extends FunctionalTest
 
         $lost = (string) $this->get('Security/lostpassword')->getBody();
         $this->assertStringContainsString('fdk-security-card', $lost);
+    }
+
+    public function testFurtherAuthenticatorsShareOneDivider(): void
+    {
+        $dividers = static fn (string $body): int => substr_count($body, 'class="divider');
+        $this->assertFalse(Security::singleton()->HasAlternativeLogins());
+
+        Injector::inst()->load([
+            Security::class => ['properties' => ['Authenticators' => [
+                'default' => '%$' . MemberAuthenticator::class,
+                'one' => '%$' . ExtraLoginAuthenticator::class,
+                'two' => '%$' . ExtraLoginAuthenticator::class,
+            ]]],
+        ]);
+        $this->assertTrue(Security::singleton()->HasAlternativeLogins());
+        $body = (string) $this->get('Security/login')->getBody();
+        $this->assertSame(1, $dividers($body), 'one "or" for all further login options');
     }
 
     public function testAlertClassesAndSilvergateLink(): void

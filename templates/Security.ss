@@ -24,7 +24,11 @@
             <% end_if %>
             $Form
             <% if $SilvergateLoginLink %>
-                <div class="divider"><%t Atwx\SilverstripeFrontdeskKit\Security\FrontdeskSecurityExtension.OR 'or' %></div>
+                <% if $HasAlternativeLogins %>
+                    <div class="mt-3"></div>
+                <% else %>
+                    <div class="divider"><%t Atwx\SilverstripeFrontdeskKit\Security\FrontdeskSecurityExtension.OR 'or' %></div>
+                <% end_if %>
                 <a href="$SilvergateLoginLink" class="btn btn-outline w-full fdk-silvergate-login">
                     <%t Atwx\SilverstripeFrontdeskKit\Security\FrontdeskSecurityExtension.SILVERGATE 'Log in via Silvergate' %>
                 </a>

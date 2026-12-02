@@ -6,6 +6,7 @@ use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Environment;
 use SilverStripe\Core\Extension;
+use SilverStripe\Security\Authenticator;
 use SilverStripe\Security\Security;
 use SilverStripe\View\SSViewer;
 
@@ -13,6 +14,10 @@ use SilverStripe\View\SSViewer;
  * Shows the Security pages (log in, MFA, lost and change password, log out,
  * permission denied) in the frontdesk layout: templates/Security.ss, which
  * projects override like any template.
+ *
+ * Several authenticators are shown together: the first (email and password), one
+ * "or", then every further login option one below the other (see
+ * HasAlternativeLogins() and docs/security.md).
  *
  * silverstripe/mfa requires silverstripe/login-forms, which switches these
  * pages to its own theme; with replace_login_forms the site's themes are used
@@ -65,6 +70,19 @@ class FrontdeskSecurityExtension extends Extension
             'warning' => 'alert-warning',
             default => 'alert-info',
         };
+    }
+
+    /**
+     * True when the login page offers more than the password form: every
+     * further authenticator registered on Security (FriendlyTeam, Google, ...)
+     * is shown under the password form, below one "or". Link buttons such as
+     * Silvergate follow below them without a second "or".
+     *
+     * See docs/security.md.
+     */
+    public function HasAlternativeLogins(): bool
+    {
+        return count($this->getOwner()->getApplicableAuthenticators(Authenticator::LOGIN)) > 1;
     }
 
     /**

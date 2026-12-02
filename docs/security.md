@@ -1,3 +1,29 @@
+# Login page
+
+`templates/Security.ss` shows log in, MFA, lost and change password in the frontdesk
+layout. The login page can offer several ways to log in:
+
+1. the first authenticator, normally email and password;
+2. one "or" divider;
+3. every further authenticator registered on `Security`, one below the other (no tabs);
+4. link buttons such as Silvergate, below them (the "or" only if nothing else was shown).
+
+Adding a way to log in therefore needs no template work: register its authenticator and its
+form appears in this layout (FriendlyTeam, Google, ...):
+
+```yaml
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Security\Security:
+    properties:
+      Authenticators:
+        friendlyteam: '%$Atwx\FriendlyTeam\Security\FriendlyTeamAuthenticator'
+```
+
+The authenticator's login form should render its own button (e.g. `btn w-full`); the kit
+supplies the divider and spacing. Templates can ask `$HasAlternativeLogins` on the Security
+controller. Override `SilverStripe/Security/Security_MultiAuthenticatorTabbedForms.ss` to change
+the arrangement.
+
 # Record access and hooks
 
 ## Base list
