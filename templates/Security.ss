@@ -13,6 +13,14 @@
 <body class="fdk-app fdk-security">
 <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskBareHeader %>
 <main class="fdk-main">
+    <%-- The apps of the suite (FrontdeskAppSwitcher show_on_login): this signs in to all of them. --%>
+    <% if $FrontdeskSuiteLogos %>
+        <ul class="fdk-suite-logos" style="display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin:0 0 1.25rem;padding:0;list-style:none">
+            <% loop $FrontdeskSuiteLogos %>
+                <li><img src="$Logo.ATT" alt="$Title.ATT" title="$Title.ATT" width="40" height="40" style="width:2.5rem;height:2.5rem"></li>
+            <% end_loop %>
+        </ul>
+    <% end_if %>
     <div class="fdk-security-card card bg-base-100 shadow-sm">
         <div class="card-body">
             <% if $Title %><h1 class="fdk-page-title mb-2">$Title</h1><% end_if %>

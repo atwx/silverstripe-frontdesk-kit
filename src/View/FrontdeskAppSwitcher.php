@@ -4,6 +4,7 @@ namespace Atwx\SilverstripeFrontdeskKit\View;
 
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Manifest\ModuleResourceLoader;
 use SilverStripe\Model\ArrayData;
 use SilverStripe\Model\List\ArrayList;
@@ -40,11 +41,29 @@ class FrontdeskAppSwitcher implements TemplateGlobalProvider
     private static string $logo = 'friendlysuite.svg';
 
     /**
+     * Class (implementing AppSwitcherFilter) that decides which of the apps the person sees, e.g. only
+     * those they may use. Without one every app is listed.
+     */
+    private static string $filter = '';
+
+    /**
+     * Whether the log in page shows the logos of all apps of the suite above the form, to say that this
+     * signs in to the whole suite (the app that is the sign-in switches it on).
+     */
+    private static bool $show_on_login = false;
+
+    /**
      * key => [title, description, logo (file in client/suite/ or URL), url (optional)].
      *
      * @var array<string, array<string, string>>
      */
     private static array $apps = [
+        'friendlyteam' => [
+            'title' => 'friendlyteam',
+            'description' => 'Anmeldung und Zugriff für die friendly-Apps',
+            'logo' => 'friendlyteam.svg',
+            'url' => 'https://friendlyteam.atw.cx',
+        ],
         'friendlyboard' => [
             'title' => 'friendlyboard',
             'description' => 'Projekte, Aufgaben und Wochenplanung im Team',
@@ -79,7 +98,10 @@ class FrontdeskAppSwitcher implements TemplateGlobalProvider
 
     public static function get_template_global_variables(): array
     {
-        return ['FrontdeskAppSwitcher' => 'forTemplate'];
+        return [
+            'FrontdeskAppSwitcher' => 'forTemplate',
+            'FrontdeskSuiteLogos' => 'suiteLogos',
+        ];
     }
 
     public static function forTemplate(): ?ArrayData
@@ -89,8 +111,16 @@ class FrontdeskAppSwitcher implements TemplateGlobalProvider
             return null;
         }
         $current = (string) $config->get('current');
+        $list = (array) $config->get('apps');
+        $filter = (string) $config->get('filter');
+        if ($filter !== '' && class_exists($filter)) {
+            $filterer = Injector::inst()->get($filter);
+            if ($filterer instanceof AppSwitcherFilter) {
+                $list = $filterer->filter($list, $current);
+            }
+        }
         $apps = ArrayList::create();
-        foreach ((array) $config->get('apps') as $key => $app) {
+        foreach ($list as $key => $app) {
             if (!is_array($app) || empty($app['title'])) {
                 continue;
             }
@@ -112,6 +142,29 @@ class FrontdeskAppSwitcher implements TemplateGlobalProvider
             'Logo' => static::logoURL((string) $config->get('logo')),
             'Apps' => $apps,
         ]);
+    }
+
+    /**
+     * The logos of every app of the suite (not narrowed by the filter: nobody is signed in on the log in
+     * page), for above the log in form; null unless show_on_login is on.
+     */
+    public static function suiteLogos(): ?ArrayList
+    {
+        $config = static::config();
+        if (!$config->get('enabled') || !$config->get('show_on_login')) {
+            return null;
+        }
+        $logos = ArrayList::create();
+        foreach ((array) $config->get('apps') as $key => $app) {
+            if (is_array($app) && !empty($app['title'])) {
+                $logos->push(ArrayData::create([
+                    'Key' => (string) $key,
+                    'Title' => (string) $app['title'],
+                    'Logo' => static::logoURL((string) ($app['logo'] ?? '')),
+                ]));
+            }
+        }
+        return $logos->count() ? $logos : null;
     }
 
     /**

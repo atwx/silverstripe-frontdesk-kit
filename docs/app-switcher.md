@@ -26,6 +26,15 @@ Atwx\SilverstripeFrontdeskKit\View\FrontdeskAppSwitcher:
       url: 'https://friendlyshop.eu'
 ```
 
+To list only some of the apps for a person (e.g. the ones they may use, as the sign-in knows),
+name a class implementing `View\AppSwitcherFilter`; it gets the apps and the key of the current one and
+returns the apps to list, in order (it may add apps of its own):
+
+```yaml
+Atwx\SilverstripeFrontdeskKit\View\FrontdeskAppSwitcher:
+  filter: 'App\Security\SuiteAppsForMember'
+```
+
 `title` and `logo` of the suite itself are config too. The template is
 `Includes/FrontdeskAppSwitcher` (scope `$FrontdeskAppSwitcher`, null when off).
 
@@ -38,3 +47,15 @@ Lucide icon. `$FooterExtra` rows should
 carry one too (`<li><a href="…"><i data-lucide="plane" class="fdk-icon"></i>…</a></li>`).
 Both menus open over the foot's width, inside the sidebar; a click outside or
 Escape closes them, and only one sidebar menu is open at a time.
+
+## On the log in page
+
+The app that is the suite's sign-in can show the logos of all apps above the log in form, to say that
+this signs in to the whole suite (`$FrontdeskSuiteLogos`, in the kit's `Security.ss`):
+
+```yaml
+Atwx\SilverstripeFrontdeskKit\View\FrontdeskAppSwitcher:
+  show_on_login: true
+```
+
+All apps of the list are shown there, whatever the `filter` says: nobody is signed in yet.
