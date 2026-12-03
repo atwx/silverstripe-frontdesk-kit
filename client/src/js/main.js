@@ -15,6 +15,7 @@ import {
 import { initToasts, toast, toastSaved, toastsFromResponse } from './toasts.js';
 import { initTheme, setTheme } from './theme.js';
 import { fdkDateRange } from './daterange.js';
+import { initPasswordGenerators } from './password.js';
 
 window.Alpine = Alpine;
 window.htmx = htmx;
@@ -1080,3 +1081,11 @@ document.addEventListener('click', (e) => {
         }
     });
 })();
+
+// "Generate a secure password" below confirmed password fields (password.js).
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initPasswordGenerators());
+} else {
+    initPasswordGenerators();
+}
+document.addEventListener('htmx:afterSettle', (e) => initPasswordGenerators(e.target));
