@@ -6,6 +6,8 @@ releases").
 
 ## Unreleased
 
+## 0.3.0 – 2026-12-03
+
 - App switcher: filter per person, friendlyteam entry, suite logos on the login page.
 
 ## 0.2.0 – 2026-12-03
