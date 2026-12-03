@@ -1,0 +1,36 @@
+# Changelog
+
+Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
+version may break; a patch version only fixes (see README, "Versions and
+releases").
+
+## Unreleased
+
+- App switcher: filter per person, friendlyteam entry, suite logos on the login page.
+
+## 0.2.0 – 2026-12-03
+
+Everything from 2026-11-20 to 2026-12-03, among it:
+
+- App shell from config (sidebar from `main_navigation`, top bar), suite
+  components (sidebar, switcher, search field, avatar, toasts, theme toggle,
+  mobile header, notification bell), sidebar tree on Wunderbaum.
+- Tenants (with atwx/silverstripe-tenancy): tenant menu, switching, management
+  at `mandanten` with deleting a tenant (`TenantEraser`); saved views, reports
+  and exports stay in the tenant they were saved in (`TenantSavedSettingsExtension`).
+- Lists: weighted search (`SearchDefinition`), filter panel with chips, views as
+  tabs, reports (`ListView::report()`, `/reports`), saved exports, group counts
+  by relations, actions at sub-lists.
+- Records: layout "cards and tabs" (`RecordPages::layout('tabs')`, `RecordCard`),
+  editing cards in the modal, history page (`timeline_page`), "⋯" menu.
+- Forms: radio and checkbox groups as fieldset/legend, section headings,
+  "Generate a secure password" on password fields.
+- Security pages: one divider for further login options; no access while
+  logged in shows a 403 page instead of the login form.
+- Opt-in view transitions and page-only scrolling.
+
+New database tables and fields: run `dev/build`.
+
+## 0.1.0 – 2026-11-19
+
+State of `main` as used by friendlydesk (8abb277, "wide tables").

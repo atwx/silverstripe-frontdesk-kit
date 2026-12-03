@@ -13,8 +13,25 @@ Rather than rigid table columns from `$summary_fields` and FieldList blobs for f
 ## Installation
 
 ```bash
-composer require atwx/silverstripe-frontdesk-kit
+composer require atwx/silverstripe-frontdesk-kit:^0.2
 ```
+
+### Versions and releases
+
+The kit is used by many projects, so projects require a release, never a
+branch: `"atwx/silverstripe-frontdesk-kit": "^0.2"`. A project's `main` never
+has `dev-main` or another `dev-…` constraint for an atwx module.
+
+- While the kit is 0.x, the minor version may break (0.2 → 0.3: new features,
+  changed behaviour or markup), the patch version only fixes (0.2.0 → 0.2.1).
+  A project with `^0.2` gets fixes from `composer update`, never a new minor.
+- Working on the kit for a project: a branch (`dev-my-feature`) is fine while
+  developing. Before the project is deployed, merge into `main`, tag a release
+  (fix: next patch, otherwise next minor), add it to `CHANGELOG.md` and require
+  that release in the project.
+- `main` is aliased as the current minor (`extra.branch-alias`), so modules
+  that require `^0.2` still resolve in projects that are on `dev-main` until
+  they move to a release. Raise the alias together with a new minor.
 
 Expose assets and flush Silverstripe:
 
