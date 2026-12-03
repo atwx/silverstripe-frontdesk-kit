@@ -33,7 +33,8 @@ class TenantEraser
                 ClassInfo::subclassesFor(DataObject::class, false),
                 fn (string $class) => $class !== Tenant::class
                     && !is_a($class, Tenant::class, true)
-                    && DataObject::has_extension($class, TenantScopedExtension::class)
+                    && (DataObject::has_extension($class, TenantScopedExtension::class)
+                        || DataObject::has_extension($class, TenantSavedSettingsExtension::class))
                     && DB::get_schema()->hasTable(DataObject::getSchema()->tableName($class))
             ));
             // Several rounds: a record may be removed by what a record of another class cascades to,

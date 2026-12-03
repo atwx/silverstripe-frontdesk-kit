@@ -11,3 +11,18 @@ SilverStripe\Control\Director:
   rules:
     'mandant': 'Atwx\SilverstripeFrontdeskKit\Tenancy\TenantSwitchController'
     'mandanten//$Action/$ID': 'Atwx\SilverstripeFrontdeskKit\Tenancy\TenantManageController'
+---
+Name: silverstripe-frontdesk-kit-tenancy-scoping
+Only:
+  classexists: 'Atwx\Tenancy\Model\Tenant'
+---
+# Saved views, reports and exports stay in the tenant they were saved in (docs/tenants.md).
+Atwx\SilverstripeFrontdeskKit\Model\SavedListView:
+  extensions:
+    - Atwx\SilverstripeFrontdeskKit\Tenancy\TenantSavedSettingsExtension
+Atwx\SilverstripeFrontdeskKit\Model\SavedExport:
+  extensions:
+    - Atwx\SilverstripeFrontdeskKit\Tenancy\TenantSavedSettingsExtension
+Atwx\SilverstripeFrontdeskKit\Model\ReportImport:
+  extensions:
+    - Atwx\SilverstripeFrontdeskKit\Tenancy\TenantSavedSettingsExtension

@@ -50,6 +50,18 @@ creator becomes its owner and works in it right away.
 
 A tenant is deleted from the "⋯" menu of its page, by whoever manages it (platform staff, its
 owners), after typing its name. `TenantEraser` deletes everything that belongs to it: the records of
-every class with the `TenantScopedExtension` (each as a record of its own, so what it cascades to
+every class with the `TenantScopedExtension` or the kit's `TenantSavedSettingsExtension` (each as a record of its own, so what it cascades to
 goes too), then the tenant with its memberships and domains. The default tenant cannot be deleted.
 An app that keeps more per tenant, outside of the scoped classes, hooks `onBeforeDelete` of `Tenant`.
+
+## Saved views, reports and exports
+
+With tenancy installed, saved list views and reports (`SavedListView`), saved
+exports (`SavedExport`) and imported reports (`ReportImport`) get the
+`TenantSavedSettingsExtension`: they stay in the tenant they were saved in, so
+a view shared with "everyone" is shared with the members of that tenant only.
+On a host without a current tenant they are saved without one, and only those
+are shown there. Settings saved before (no tenant) are shown in a tenant only
+to their owner and move into that tenant when the owner saves them again.
+The report import (`ReportImporter`) runs without a tenant; its reports are
+shown on hosts without a current tenant only.
