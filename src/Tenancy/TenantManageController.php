@@ -58,6 +58,11 @@ class TenantManageController extends FrontdeskController
 
     public function canView($member = null): bool
     {
+        // Found by everything that collects FrontdeskController subclasses
+        // (reports, search, permissions), also without atwx/silverstripe-tenancy.
+        if (!class_exists(Tenant::class)) {
+            return false;
+        }
         $member = $member ?: Security::getCurrentUser();
         return $member instanceof Member && TenantSwitch::canCreate($member);
     }

@@ -46,7 +46,8 @@ class TenantSwitch
     public static function canCreate(?Member $member = null): bool
     {
         $member ??= Security::getCurrentUser();
-        if (!$member) {
+        // Without atwx/silverstripe-tenancy there are no tenants to create.
+        if (!$member || !class_exists(Tenant::class)) {
             return false;
         }
         if (Tenant::isPlatformStaff($member)) {
