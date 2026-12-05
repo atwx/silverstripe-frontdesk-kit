@@ -24,6 +24,7 @@ use Atwx\SilverstripeFrontdeskKit\View\RecordPage;
 use Atwx\SilverstripeFrontdeskKit\View\ViewRow;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Atwx\SilverstripeFrontdeskKit\Export\XlsxStream;
 use SilverStripe\Assets\File;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
@@ -100,6 +101,17 @@ class FrontdeskController extends Controller implements PermissionProvider
      * members with the permission <prefix>_EXPORT.
      */
     private static bool $saved_exports = true;
+
+    /**
+     * Exports with at least this many rows are written as a stream (OpenSpout),
+     * row by row and loaded in chunks of export_chunk_size: memory stays the same
+     * whatever the size (PhpSpreadsheet keeps every cell in memory, about 1 KB
+     * each, and runs out of memory at a few thousand rows under a limit of 128M).
+     * The hook updateSpreadsheet only applies to smaller exports. 0: never.
+     */
+    private static int $export_stream_rows = 1000;
+
+    private static int $export_chunk_size = 500;
 
     private static string $timeline_page_segment = 'history';
 
@@ -1233,15 +1245,69 @@ class FrontdeskController extends Controller implements PermissionProvider
     }
 
     /**
-     * Writes the records with the columns as xlsx download.
+     * Writes the records with the columns as xlsx download: large exports as a
+     * stream (export_stream_rows), the others with PhpSpreadsheet
+     * (buildSpreadsheet(), hook updateSpreadsheet).
      */
     protected function writeXlsx(iterable $items, ColumnCollection $columns, string $fileName): void
     {
-        $spreadsheet = $this->buildSpreadsheet($items, $columns);
-        $writer = new Xlsx($spreadsheet);
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment; filename="' . rawurlencode($fileName) . '"');
+        if ($this->streamsExport($items)) {
+            XlsxStream::write($this->exportRows($items), $columns, 'php://output');
+            return;
+        }
+        $writer = new Xlsx($this->buildSpreadsheet($items, $columns));
         $writer->save('php://output');
+    }
+
+    /**
+     * Whether the export is written as a stream: from export_stream_rows rows, and
+     * always for lists that cannot be counted (e.g. a generator).
+     */
+    protected function streamsExport(iterable $items): bool
+    {
+        $limit = (int) static::config()->get('export_stream_rows');
+        if ($limit <= 0) {
+            return false;
+        }
+        return !$items instanceof \Countable || count($items) >= $limit;
+    }
+
+    /**
+     * The records of an export one by one: a DataList in chunks of
+     * export_chunk_size, so that only one chunk is in memory. Override to load
+     * relations of a chunk at once (e.g. DataList::eagerLoad()).
+     *
+     * @param iterable<DataObject> $items
+     * @return iterable<DataObject>
+     */
+    protected function exportRows(iterable $items): iterable
+    {
+        if (!$items instanceof DataList) {
+            yield from $items;
+            return;
+        }
+        $size = max(1, (int) static::config()->get('export_chunk_size'));
+        for ($offset = 0;; $offset += $size) {
+            $chunk = $this->exportChunk($items->limit($size, $offset));
+            yield from $chunk;
+            if (count($chunk) < $size) {
+                return;
+            }
+        }
+    }
+
+    /**
+     * One chunk of an export as records: the place to load relations of the
+     * chunk at once.
+     *
+     * @param DataList<DataObject> $chunk
+     * @return array<int, DataObject>
+     */
+    protected function exportChunk(DataList $chunk): array
+    {
+        return $chunk->toArray();
     }
 
     /**
@@ -1267,7 +1333,7 @@ class FrontdeskController extends Controller implements PermissionProvider
             $index++;
         }
         $row = 2;
-        foreach ($items as $item) {
+        foreach ($this->exportRows($items) as $item) {
             $index = 1;
             foreach ($columns as $column) {
                 $sheet->setCellValue([$index, $row], $column->exportValue($item));

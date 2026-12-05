@@ -12,6 +12,7 @@ releases").
   web root or a URL; a bare file name no longer means one of the kit's logos.
   Without a suite logo the switcher's button shows a grid icon.
 - Tenancy stays opt-in: no "Class Tenant not found" without silverstripe-tenancy.
+- Lists on phones: cells that only show an image (thumbnails) or an icon are no longer hidden as empty.
 - Lists on phones: cells with mixed content (a link, line breaks, text) stay one block next to their label instead of falling apart into columns.
 
 ## 0.3.0 – 2026-12-03

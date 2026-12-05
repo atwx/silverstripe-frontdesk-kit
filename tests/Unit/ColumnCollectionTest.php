@@ -183,4 +183,19 @@ class ColumnCollectionTest extends SapphireTest
         $this->assertFalse((bool) $cell->HasLink);
         $this->assertEmpty($cell->Link);
     }
+
+    // ─── isEmptyValue ─────────────────────────────────────────────────────────
+
+    public function testCellWithOnlyAnImageIsNotEmpty(): void
+    {
+        $this->assertFalse(ColumnCollection::isEmptyValue('<img src="/thumb.jpg" alt="">'));
+        $this->assertFalse(ColumnCollection::isEmptyValue('<a href="/x"><svg viewBox="0 0 1 1"></svg></a>'));
+        $this->assertFalse(ColumnCollection::isEmptyValue('<span>Text</span>'));
+    }
+
+    public function testCellWithoutTextOrImageIsEmpty(): void
+    {
+        $this->assertTrue(ColumnCollection::isEmptyValue(''));
+        $this->assertTrue(ColumnCollection::isEmptyValue("  <span> </span>\n<br>"));
+    }
 }
