@@ -89,14 +89,13 @@ const fdkIcons = {
     // languages, wiki, players, leaderboards, playspace, playspaces, members, admin users, settings, project bullet).
     LayoutGrid, Gamepad2, BarChart3, Radio, RefreshCw, Award, Languages, BookOpen, Trophy, Box, Layers, UserCircle,
     Settings, Circle, Ellipsis, ChevronsUpDown,
-    // friendlyboard's views (team inbox, my work, someday, week, board, ask, ongoing, projects, waiting).
+    // Planning views (inbox, my work, someday, week, board, ask, ongoing, projects, waiting).
     UsersRound, List, Archive, Target, Columns3, WandSparkles, Repeat, Contrast, Pause,
     // The member menu in the sidebar's foot; "Log in" for visitors (FrontdeskShell guests).
     Wrench, LogOut, LogIn,
-    // friendlymaps' views (base maps, location maps, styles); Map imported as MapIcon,
-    // not to hide JavaScript's Map.
+    // Maps (base maps, location maps, styles); Map imported as MapIcon, not to hide JavaScript's Map.
     Map: MapIcon, MapPin, Palette,
-    // friendlydesk's views (campaigns, templates).
+    // Campaigns and templates.
     Megaphone, LayoutTemplate,
     ...(window.fdkExtraIcons || {}),
 };

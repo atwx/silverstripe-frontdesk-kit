@@ -15,6 +15,26 @@ class AppSwitcherTest extends SapphireTest
         Config::modify()->set(FrontdeskAppSwitcher::class, 'enabled', true);
         Config::modify()->set(FrontdeskAppSwitcher::class, 'current', 'friendlyteam');
         Config::modify()->set(FrontdeskAppSwitcher::class, 'filter', '');
+        // The kit brings no apps; a suite configures them.
+        Config::modify()->set(FrontdeskAppSwitcher::class, 'apps', [
+            'friendlyteam' => ['title' => 'friendlyteam', 'logo' => 'atwx/silverstripe-frontdesk-kit:client/dist/frontdesk.css', 'url' => 'https://friendlyteam.example'],
+            'friendlyplay' => ['title' => 'friendlyplay', 'logo' => '/play.svg', 'url' => 'https://friendlyplay.example'],
+            'friendlyboard' => ['title' => 'friendlyboard', 'logo' => 'https://cdn.example/board.svg', 'url' => 'https://friendlyboard.example'],
+        ]);
+    }
+
+    public function testTheKitBringsNoAppsOfItsOwn(): void
+    {
+        Config::modify()->remove(FrontdeskAppSwitcher::class, 'apps');
+        $this->assertNull(FrontdeskAppSwitcher::forTemplate());
+    }
+
+    public function testLogosAreModuleResourcesPathsOrURLs(): void
+    {
+        $apps = FrontdeskAppSwitcher::forTemplate()->Apps;
+        $this->assertSame('/play.svg', $apps->find('Key', 'friendlyplay')->Logo);
+        $this->assertSame('https://cdn.example/board.svg', $apps->find('Key', 'friendlyboard')->Logo);
+        $this->assertStringNotContainsString(':client', $apps->find('Key', 'friendlyteam')->Logo);
     }
 
     public function testWithoutAFilterEveryAppIsListedAndTheCurrentOneIsMarked(): void
@@ -26,7 +46,7 @@ class AppSwitcherTest extends SapphireTest
         $this->assertTrue((bool) $apps->find('Key', 'friendlyteam')->IsCurrent);
         $this->assertSame('', $apps->find('Key', 'friendlyteam')->Href, 'the current one is no link');
         $this->assertNotSame('', $apps->find('Key', 'friendlyplay')->Href);
-        $this->assertStringContainsString('friendlyteam.svg', $apps->find('Key', 'friendlyteam')->Logo);
+        $this->assertStringContainsString('_resources/vendor/atwx/silverstripe-frontdesk-kit/client/dist/frontdesk.css', $apps->find('Key', 'friendlyteam')->Logo);
     }
 
     public function testAFilterDecidesWhichAppsAreListedAndMayAddSome(): void
@@ -50,7 +70,7 @@ class AppSwitcherTest extends SapphireTest
 
         $this->assertContains('friendlyteam', $logos->column('Key'));
         $this->assertContains('friendlyboard', $logos->column('Key'), 'not narrowed by the filter');
-        $this->assertStringContainsString('friendlyteam.svg', $logos->find('Key', 'friendlyteam')->Logo);
+        $this->assertStringContainsString('frontdesk.css', $logos->find('Key', 'friendlyteam')->Logo);
     }
 }
 

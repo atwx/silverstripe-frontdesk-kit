@@ -1,30 +1,33 @@
 # App switcher (the suite)
 
 Next to the member in the sidebar's foot, a button with the suite's mark
-(`friendlysuite`) opens a list of the apps upwards: logo, name and a short
+opens a list of the apps upwards: logo, name and a short
 description each, the current one marked with a check. Without single sign-on
 yet, it only points to the other apps (their site, in a new tab); an app
 without a `url` is listed without a link.
 
-Off by default. An app switches it on and names itself:
+Off by default, and the kit brings no apps: the suite configures its apps,
+name and mark once (the friendly apps get them from `atwx/silverstripe-friendly`),
+and each app switches the switcher on and names itself:
 
 ```yaml
+Atwx\SilverstripeFrontdeskKit\View\FrontdeskAppSwitcher:
+  title: 'mysuite'
+  logo: 'vendor/mysuite:client/suite/mysuite.svg'
+  apps:
+    myshop:
+      title: 'myshop'
+      description: 'Shop for …'
+      logo: 'vendor/mysuite:client/suite/myshop.svg'
+      url: 'https://myshop.example'
+---
 Atwx\SilverstripeFrontdeskKit\View\FrontdeskAppSwitcher:
   enabled: true
-  current: friendlyboard
+  current: myshop
 ```
 
-The list (`apps`) comes with the kit; change or extend it the same way:
-
-```yaml
-Atwx\SilverstripeFrontdeskKit\View\FrontdeskAppSwitcher:
-  apps:
-    friendlyshop:
-      title: 'friendlyshop'
-      description: 'Shop for …'
-      logo: 'friendlyshop.svg'   # a file in the kit's client/suite/, or a URL
-      url: 'https://friendlyshop.eu'
-```
+A logo is a module resource (`vendor/module:path`), a path below the web root
+(`/favicon.svg`) or a URL. Without a suite logo the button shows a grid icon.
 
 To list only some of the apps for a person (e.g. the ones they may use, as the sign-in knows),
 name a class implementing `View\AppSwitcherFilter`; it gets the apps and the key of the current one and
@@ -35,7 +38,7 @@ Atwx\SilverstripeFrontdeskKit\View\FrontdeskAppSwitcher:
   filter: 'App\Security\SuiteAppsForMember'
 ```
 
-`title` and `logo` of the suite itself are config too. The template is
+The template is
 `Includes/FrontdeskAppSwitcher` (scope `$FrontdeskAppSwitcher`, null when off).
 
 ## The sidebar's foot

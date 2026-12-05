@@ -26,11 +26,10 @@
     },
     "extra": {
         "expose": [
-            "client/dist",
-            "client/suite"
+            "client/dist"
         ],
         "branch-alias": {
-            "dev-main": "0.3.x-dev"
+            "dev-main": "0.4.x-dev"
         }
     },
     "minimum-stability": "dev",

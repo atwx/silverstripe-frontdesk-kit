@@ -19,7 +19,7 @@ composer require atwx/silverstripe-frontdesk-kit:^0.3
 ### Versions and releases
 
 The kit is used by many projects, so projects require a release, never a
-branch: `"atwx/silverstripe-frontdesk-kit": "^0.3"`. A project's `main` never
+branch: `"atwx/silverstripe-frontdesk-kit": "^0.4"`. A project's `main` never
 has `dev-main` or another `dev-…` constraint for an atwx module.
 
 - While the kit is 0.x, the minor version may break (0.2 → 0.3: new features,

@@ -17,11 +17,13 @@ use SilverStripe\View\TemplateGlobalProvider;
  * description; the current one is marked. Without single sign-on yet it only
  * points to the other apps.
  *
- * Off by default; an app switches it on and names itself:
+ * Off by default and without apps: a suite (e.g. the module of a product
+ * family) configures its apps, title and logo; an app switches it on and
+ * names itself:
  *
  *   Atwx\SilverstripeFrontdeskKit\View\FrontdeskAppSwitcher:
  *     enabled: true
- *     current: friendlyboard
+ *     current: myapp
  *
  * Available in templates as $FrontdeskAppSwitcher (null when off).
  */
@@ -35,10 +37,14 @@ class FrontdeskAppSwitcher implements TemplateGlobalProvider
     /** Key in apps of the app this is. */
     private static string $current = '';
 
-    private static string $title = 'friendlysuite';
+    /** The suite's name, e.g. in the list's heading. */
+    private static string $title = '';
 
-    /** The suite's mark: a file of the kit (client/suite/) or a URL. */
-    private static string $logo = 'friendlysuite.svg';
+    /**
+     * The suite's mark: a module resource ('vendor/module:path/logo.svg'), a path below the
+     * web root ('/logo.svg') or a URL. Without one the button shows a grid icon.
+     */
+    private static string $logo = '';
 
     /**
      * Class (implementing AppSwitcherFilter) that decides which of the apps the person sees, e.g. only
@@ -53,48 +59,11 @@ class FrontdeskAppSwitcher implements TemplateGlobalProvider
     private static bool $show_on_login = false;
 
     /**
-     * key => [title, description, logo (file in client/suite/ or URL), url (optional)].
+     * key => [title, description, logo (as $logo), url (optional)].
      *
      * @var array<string, array<string, string>>
      */
-    private static array $apps = [
-        'friendlyteam' => [
-            'title' => 'friendlyteam',
-            'description' => 'Anmeldung und Zugriff für die friendly-Apps',
-            'logo' => 'friendlyteam.svg',
-            'url' => 'https://friendlyteam.atw.cx',
-        ],
-        'friendlyboard' => [
-            'title' => 'friendlyboard',
-            'description' => 'Projekte, Aufgaben und Wochenplanung im Team',
-            'logo' => 'friendlyboard.svg',
-            'url' => 'https://friendlyboard.eu',
-        ],
-        'friendlyplay' => [
-            'title' => 'friendlyplay',
-            'description' => 'Bestenlisten, Signale und Achievements für Spiele',
-            'logo' => 'friendlyplay.svg',
-            'url' => 'https://friendlyplay.eu',
-        ],
-        'friendlybase' => [
-            'title' => 'friendlybase',
-            'description' => 'Dokumentation und Konzepte in gemeinsamen Räumen',
-            'logo' => 'friendlybase.svg',
-            'url' => 'https://friendlybase.eu',
-        ],
-        'friendlymaps' => [
-            'title' => 'friendlymaps',
-            'description' => 'Eigene Vektorkarten für Websites und Apps',
-            'logo' => 'friendlymaps.svg',
-            'url' => 'https://friendlymaps.eu',
-        ],
-        'friendlydesk' => [
-            'title' => 'friendlydesk',
-            'description' => 'Formulare, Kampagnen und Vorlagen',
-            'logo' => 'friendlydesk.svg',
-            'url' => 'https://friendlydesk.eu',
-        ],
-    ];
+    private static array $apps = [];
 
     public static function get_template_global_variables(): array
     {
@@ -168,14 +137,14 @@ class FrontdeskAppSwitcher implements TemplateGlobalProvider
     }
 
     /**
-     * A file name means one of the kit's logos (client/suite/), anything with a
-     * slash a URL of its own.
+     * A URL or a path below the web root stays as it is; anything else is a
+     * module resource ('vendor/module:client/logo.svg').
      */
     private static function logoURL(string $logo): string
     {
-        if ($logo === '' || str_contains($logo, '/')) {
+        if ($logo === '' || str_starts_with($logo, '/') || preg_match('#^[a-z][a-z0-9+.-]*://#i', $logo)) {
             return $logo;
         }
-        return (string) ModuleResourceLoader::resourceURL('atwx/silverstripe-frontdesk-kit:client/suite/' . $logo);
+        return (string) ModuleResourceLoader::resourceURL($logo);
     }
 }

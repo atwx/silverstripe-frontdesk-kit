@@ -4,8 +4,14 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
-## Unreleased
+## 0.4.0 – 2026-12-05
 
+- **Breaking:** the app switcher brings no apps, suite title or logos any more
+  (the friendly apps moved to `atwx/silverstripe-friendly`); `client/suite/` is
+  gone. A logo is now a module resource (`vendor/module:path`), a path below the
+  web root or a URL; a bare file name no longer means one of the kit's logos.
+  Without a suite logo the switcher's button shows a grid icon.
+- Tenancy stays opt-in: no "Class Tenant not found" without silverstripe-tenancy.
 - Lists on phones: cells with mixed content (a link, line breaks, text) stay one block next to their label instead of falling apart into columns.
 
 ## 0.3.0 – 2026-12-03
