@@ -751,20 +751,31 @@ details.fdk-collapse[open] > .collapse-content {
         @apply relative py-2 border-b border-base-200;
     }
 
+    /* The value stays one block in the right column, so cells with mixed
+       content (a link, <br>, text) keep their lines; the label sits in the
+       left column, out of the flow. */
     table.fdk-stack td {
-        @apply flex gap-3 px-4 py-0.5 border-0;
+        @apply relative px-4 py-0.5 border-0;
         overflow-wrap: anywhere;
+        --fdk-stack-label: calc((100% - 2rem) * 0.4);
+    }
+
+    table.fdk-stack td[data-label]:not([data-label=""]) {
+        padding-left: calc(1rem + var(--fdk-stack-label) + 0.75rem);
     }
 
     table.fdk-stack td[data-label]:not([data-label=""])::before {
         content: attr(data-label);
-        @apply shrink-0 w-2/5 text-base-content/60 text-sm;
+        @apply absolute left-4 text-base-content/60 text-sm;
+        width: var(--fdk-stack-label);
+        line-height: inherit;
     }
 
     /* Values shrink and wrap instead of widening the card (badge groups,
        long badges) */
     table.fdk-stack td > * {
         min-width: 0;
+        max-width: 100%;
     }
 
     table.fdk-stack td .badge {
@@ -784,10 +795,12 @@ details.fdk-collapse[open] > .collapse-content {
         display: none;
     }
 
-    /* Room for the actions in the top right corner */
+    /* Room for the actions in the top right corner; no label column */
     table.fdk-stack tr > td:first-child,
-    table.fdk-stack tr > td.fdk-row-select + td {
-        @apply pr-24 font-semibold;
+    table.fdk-stack tr > td.fdk-row-select + td,
+    table.fdk-stack tr > td[data-label]:first-child,
+    table.fdk-stack tr > td.fdk-row-select + td[data-label] {
+        @apply pl-4 pr-24 font-semibold;
     }
 
     table.fdk-stack td.fdk-row-select {

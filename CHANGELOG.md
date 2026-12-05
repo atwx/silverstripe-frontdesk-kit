@@ -6,6 +6,8 @@ releases").
 
 ## Unreleased
 
+- Lists on phones: cells with mixed content (a link, line breaks, text) stay one block next to their label instead of falling apart into columns.
+
 ## 0.3.0 – 2026-12-03
 
 - App switcher: filter per person, friendlyteam entry, suite logos on the login page.
