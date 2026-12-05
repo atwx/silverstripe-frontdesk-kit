@@ -145,7 +145,7 @@ class ColumnCollection extends ArrayList
                 'Label'   => $col->getLabel(),
                 'Value'   => $value,
                 // Hidden in the stacked phone layout
-                'IsEmpty' => trim(strip_tags((string) $value)) === '',
+                'IsEmpty' => self::isEmptyValue((string) $value),
                 'Link'    => $link,
                 'HasLink' => (bool) $rawLink,
                 'IsFirst' => $isFirst,
@@ -199,5 +199,14 @@ class ColumnCollection extends ArrayList
             }
         }
         return $collection;
+    }
+
+    /**
+     * A cell without text counts as empty, unless it shows an image or another
+     * element without text (thumbnails, icons, checkboxes).
+     */
+    public static function isEmptyValue(string $value): bool
+    {
+        return trim(strip_tags($value, '<img><svg><picture><video><iframe><input><select><canvas>')) === '';
     }
 }

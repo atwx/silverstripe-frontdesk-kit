@@ -10,7 +10,6 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\Dev\TestOnly;
-use SilverStripe\Forms\LookupField;
 use SilverStripe\ORM\DataObject;
 
 /**
@@ -100,7 +99,7 @@ class LargeDataTest extends SapphireTest
     {
         $columns = ColumnCollection::create()
             ->make('Name', 'Name')->width(30)->end()
-            ->make('Note', 'Bemerkung')->format(fn ($value, $record) => '<b>Text</b> von ' . $record->Name)->end();
+            ->make('Note', 'Bemerkung')->type('html')->format(fn ($value, $record) => '<b>Text</b> von ' . $record->Name)->end();
         $people = [];
         foreach (range(1, 3) as $i) {
             $people[] = LargeDataPerson::create(['Name' => 'Person ' . $i]);
@@ -133,7 +132,7 @@ class LargeDataTest extends SapphireTest
 
         Config::modify()->set(SearchableDropdownField::class, 'max_options', 3);
         $field = SearchableDropdownField::replaceCmsFields($note->scaffoldFormFields())->dataFieldByName('PersonID');
-        $this->assertInstanceOf(LookupField::class, $field, 'large table: read-only');
+        $this->assertTrue($field->isReadonly(), 'large table: read-only');
         $this->assertSame([$person->ID => 'Person 3'], $field->getSource(), 'only the current record');
         $this->assertStringContainsString('Person 3', (string) $field->Field());
     }
