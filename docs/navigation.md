@@ -101,6 +101,13 @@ entry from `lg` up), the image `fdk-header-logo` (height `h-8`), e.g.
 .fdk-header-logo { height: 2.5rem; }
 ```
 
+`logo_title` puts a text next to the logo (also on the log in page), e.g. the
+app's name beside the company logo; style it with `.fdk-header-logo-title`:
+
+```yaml
+  logo_title: 'Datenbank'
+```
+
 ### Submenus
 
 An entry with `children` is a group: a dropdown in the horizontal navigation

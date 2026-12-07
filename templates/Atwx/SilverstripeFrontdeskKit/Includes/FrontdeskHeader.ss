@@ -26,6 +26,7 @@
         <a href="$BaseHref" class="fdk-header-brand flex items-center gap-2 font-bold text-lg px-2 lg:me-4 truncate">
             <% if $FrontdeskLogo %>
                 <img src="$FrontdeskLogo" alt="$SiteConfig.Title" class="fdk-header-logo h-8">
+                <% if $FrontdeskLogoTitle %><span class="fdk-header-logo-title">$FrontdeskLogoTitle</span><% end_if %>
             <% else %>
                 <% if $SiteConfig.Title %>$SiteConfig.Title<% else %>Home<% end_if %>
             <% end_if %>
