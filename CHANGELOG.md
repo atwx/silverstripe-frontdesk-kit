@@ -6,6 +6,11 @@ releases").
 
 ## Unreleased
 
+- Password fields (ConfirmedPasswordField): an eye button shows the password,
+  the confirmation input is hidden and filled from the password input (without
+  JavaScript both stay), and "Generate a secure password" writes the password
+  visibly into the input instead of a separate box.
+
 - Config `FrontdeskController.logo_title`: a text next to the logo in the header
   and on the log in page (class `fdk-header-logo-title`).
 
