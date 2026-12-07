@@ -28,6 +28,7 @@ class FrontdeskTemplateProvider implements TemplateGlobalProvider
             'FrontdeskUserInitials',
             'FrontdeskUserName',
             'FrontdeskSearchOverlay',
+            'FrontdeskUserMenuAdminLinks',
         ];
     }
 
@@ -38,6 +39,15 @@ class FrontdeskTemplateProvider implements TemplateGlobalProvider
     public static function FrontdeskSearchOverlay(): bool
     {
         return (bool) FrontdeskController::config()->get('search_overlay') && Security::getCurrentUser() !== null;
+    }
+
+    /**
+     * Whether the user menu shows Users, Groups and Settings (config
+     * FrontdeskController.user_menu_admin_links).
+     */
+    public static function FrontdeskUserMenuAdminLinks(): bool
+    {
+        return (bool) FrontdeskController::config()->get('user_menu_admin_links');
     }
 
     public static function FrontdeskLogo(): ?string

@@ -4,6 +4,12 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
+## Unreleased
+
+- Config `FrontdeskController.user_menu_admin_links` (default true): false hides
+  Users, Groups and Settings in the user menu, e.g. when an admin submenu of
+  `main_navigation` shows them.
+
 ## 0.4.0 – 2026-12-05
 
 - **Breaking:** the app switcher brings no apps, suite title or logos any more

@@ -180,6 +180,13 @@ class FrontdeskController extends Controller implements PermissionProvider
     private static bool $search_overlay = false;
 
     /**
+     * The links Users, Groups and Settings in the user menu of the header.
+     * false: an app shows them elsewhere, e.g. in an admin submenu of
+     * main_navigation (users, groups, site-config).
+     */
+    private static bool $user_menu_admin_links = true;
+
+    /**
      * Template of a hit of this list in the global search (default
      * Includes/SearchHit) and of its group (Includes/SearchGroup).
      */

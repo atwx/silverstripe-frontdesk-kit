@@ -122,6 +122,22 @@ one of them is, and shows the sum of the children's numeric badges unless it
 has a `badge` of its own. Only one dropdown is open at a time; a click outside
 or Escape closes it.
 
+A `permission` (or `controller`) on the group itself hides the whole group,
+e.g. an admin menu that also takes the user menu's fixed links. Turn those off
+with `user_menu_admin_links: false`, so they are not shown twice:
+
+```yaml
+  user_menu_admin_links: false
+  main_navigation:
+    admin:
+      title: 'Admin'
+      permission: 'ADMIN'
+      children:
+        users:    { title: 'Benutzer', segment: 'users' }
+        groups:   { title: 'Gruppen', segment: 'groups' }
+        settings: { title: 'Einstellungen', segment: 'site-config' }
+```
+
 Entries are keyed, so a project can change or remove one by its key. The
 entries are template globals (`$FrontdeskMainNavigation`,
 `$FrontdeskSecondaryNavigation`) and work on every controller, not only on

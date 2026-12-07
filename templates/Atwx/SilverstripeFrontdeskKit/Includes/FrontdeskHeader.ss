@@ -65,6 +65,7 @@
                     <li class="max-lg:hidden"><hr class="my-1 p-0 border-base-200"></li>
                 <% end_if %>
                 <li><a href="profile"><%t Atwx\SilverstripeFrontdeskKit\Navigation\FrontdeskNavigation.PROFILE 'Profile' %></a></li>
+                <% if $FrontdeskUserMenuAdminLinks %>
                 <% if $HasPerm('FDK_USERS_VIEW') %>
                 <li><a href="users"><%t Atwx\SilverstripeFrontdeskKit\Navigation\FrontdeskNavigation.USERS 'Users' %></a></li>
                 <% end_if %>
@@ -73,6 +74,7 @@
                 <% end_if %>
                 <% if $HasPerm('ADMIN') %>
                 <li><a href="site-config"><%t Atwx\SilverstripeFrontdeskKit\Navigation\FrontdeskNavigation.SETTINGS 'Settings' %></a></li>
+                <% end_if %>
                 <% end_if %>
                 <li><a href="Security/logout"><%t Atwx\SilverstripeFrontdeskKit\Navigation\FrontdeskNavigation.LOGOUT 'Log out' %></a></li>
             </ul>
