@@ -29,6 +29,7 @@ class FrontdeskTemplateProvider implements TemplateGlobalProvider
             'FrontdeskUserName',
             'FrontdeskSearchOverlay',
             'FrontdeskUserMenuAdminLinks',
+            'FrontdeskLogoTitle',
         ];
     }
 
@@ -48,6 +49,15 @@ class FrontdeskTemplateProvider implements TemplateGlobalProvider
     public static function FrontdeskUserMenuAdminLinks(): bool
     {
         return (bool) FrontdeskController::config()->get('user_menu_admin_links');
+    }
+
+    /**
+     * Text next to the logo in the header, e.g. the app's name beside the
+     * company logo (config FrontdeskController.logo_title, empty: none).
+     */
+    public static function FrontdeskLogoTitle(): string
+    {
+        return (string) FrontdeskController::config()->get('logo_title');
     }
 
     public static function FrontdeskLogo(): ?string

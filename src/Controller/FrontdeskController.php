@@ -187,6 +187,12 @@ class FrontdeskController extends Controller implements PermissionProvider
     private static bool $user_menu_admin_links = true;
 
     /**
+     * Text next to the logo in the header (and on the log in page), e.g. the
+     * app's name beside the company logo. Styled by .fdk-header-logo-title.
+     */
+    private static string $logo_title = '';
+
+    /**
      * Template of a hit of this list in the global search (default
      * Includes/SearchHit) and of its group (Includes/SearchGroup).
      */

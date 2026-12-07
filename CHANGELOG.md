@@ -6,6 +6,9 @@ releases").
 
 ## Unreleased
 
+- Config `FrontdeskController.logo_title`: a text next to the logo in the header
+  and on the log in page (class `fdk-header-logo-title`).
+
 - Config `FrontdeskController.user_menu_admin_links` (default true): false hides
   Users, Groups and Settings in the user menu, e.g. when an admin submenu of
   `main_navigation` shows them.
