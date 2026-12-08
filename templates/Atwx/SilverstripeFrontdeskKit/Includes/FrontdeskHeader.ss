@@ -86,3 +86,4 @@
     </div>
 </header>
 <% if $FrontdeskSearchOverlay %><% include Atwx\\SilverstripeFrontdeskKit\\Includes\\SearchOverlay %><% end_if %>
+<% include Atwx\\SilverstripeFrontdeskKit\\Includes\\FrontdeskHotkeys %>

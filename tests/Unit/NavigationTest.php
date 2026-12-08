@@ -217,4 +217,26 @@ class NavigationTest extends SapphireTest
         $this->assertMatchesRegularExpression('#</i>To-dos <span class="badge#', $html, 'burger: with title');
         $this->assertStringContainsString('badge-neutral fdk-badge-secondary">7</span>', $html);
     }
+
+    public function testHotkeyOnTheEntry(): void
+    {
+        Config::modify()->set(FrontdeskController::class, 'main_navigation', [
+            'followups' => ['title' => 'Wiedervorlagen', 'segment' => 'followups', 'hotkey' => 'g w'],
+            'students' => ['title' => 'Schüler', 'segment' => 'students'],
+        ]);
+        $this->logInWithPermission('SOMETHING');
+        $main = $this->entries('main_navigation', '');
+        $this->assertSame('g w', $main[0]['Hotkey']);
+        $this->assertSame('', $main[1]['Hotkey']);
+
+        $html = (string) SSViewer::create('Atwx\\SilverstripeFrontdeskKit\\Includes\\FrontdeskHeader')
+            ->process(Security::singleton());
+        $this->assertStringContainsString('href="followups" data-fdk-hotkey="g w" data-fdk-hotkey-label="Wiedervorlagen"', $html);
+        $this->assertSame(
+            substr_count($html, 'href="followups" data-fdk-hotkey="g w"'),
+            substr_count($html, 'data-fdk-hotkey='),
+            'only the entry with a key (horizontal and in the burger menu)'
+        );
+        $this->assertStringContainsString('id="fdk-hotkeys"', $html, 'the list of keys comes with the header');
+    }
 }

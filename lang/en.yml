@@ -248,6 +248,15 @@ en:
   Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskToasts:
     SAVED: 'Saved.'
     CLOSE: 'Close'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskHotkeys:
+    HELP: 'Show keyboard shortcuts'
+    SEARCH: 'Search'
+    GENERAL: 'General'
+    THEN: 'then'
+    EMPTY: 'No keyboard shortcuts on this page.'
+    TITLE: 'Keyboard shortcuts'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskHotkeysToggle:
+    LABEL: 'Use keyboard shortcuts'
   Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskThemeToggle:
     LABEL: 'Colours'
     SYSTEM: 'Like the system'
@@ -284,5 +293,7 @@ en:
     APPEARANCE: 'Appearance'
     THEME: 'Colours'
     THEME_HELP: 'Kept in this browser and applied at once.'
+    HOTKEYS: 'Keyboard'
+    HOTKEYS_HELP: 'Press "?" for the list of keys. Kept in this browser.'
   Atwx\SilverstripeFrontdeskKit\Forms\CheckboxTreeField:
     SEARCH: 'Search…'

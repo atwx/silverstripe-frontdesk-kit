@@ -17,6 +17,7 @@ import { initToasts, toast, toastSaved, toastsFromResponse } from './toasts.js';
 import { initTheme, setTheme } from './theme.js';
 import { fdkDateRange } from './daterange.js';
 import { initPasswordGenerators } from './password.js';
+import { initHotkeys, register as registerHotkey, list as listHotkeys, openHelp as openHotkeyHelp, setHotkeysEnabled } from './hotkeys.js';
 
 window.Alpine = Alpine;
 window.htmx = htmx;
@@ -27,6 +28,8 @@ window.fdkToastSaved = toastSaved;
 window.fdkToastsFromResponse = toastsFromResponse;
 // Light/dark for the app's own scripts (docs/theme.md).
 window.fdkSetTheme = setTheme;
+// Keyboard shortcuts for the app's own scripts (docs/hotkeys.md).
+window.fdkHotkeys = { register: registerHotkey, list: listHotkeys, help: openHotkeyHelp, setEnabled: setHotkeysEnabled };
 
 htmx.config.defaultSwapStyle = 'innerHTML';
 
@@ -820,25 +823,13 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// "/" opens the search, unless one is typing; Escape closes it (also from the
-// search field, which would otherwise only clear its text).
+// Escape closes the search (also from the search field, which would otherwise
+// only clear its text). "/" opens it: a key of hotkeys.js, see initHotkeys below.
 document.addEventListener('keydown', (e) => {
     const dialog = document.getElementById('fdk-search');
     if (e.key === 'Escape' && dialog && dialog.open) {
         e.preventDefault();
         dialog.close();
-        return;
-    }
-    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) {
-        return;
-    }
-    const target = e.target instanceof Element ? e.target : null;
-    if (target && (target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'))) {
-        return;
-    }
-    if (document.getElementById('fdk-search')) {
-        e.preventDefault();
-        fdkOpenSearch();
     }
 });
 
@@ -883,6 +874,23 @@ document.addEventListener('DOMContentLoaded', () => {
     initFrontdeskFullscreen();
     initToasts(document.getElementById('fdk-toasts'));
     initTheme();
+    initHotkeys();
+    // "/": the search overlay, else the search field of the sidebar.
+    const fdkSidebarSearch = () => document.querySelector('.fdk-sidebar-search input[type=search]');
+    registerHotkey({
+        keys: '/',
+        label: document.getElementById('fdk-hotkeys')?.dataset.labelSearch || 'Search',
+        when: () => !!document.getElementById('fdk-search') || !!fdkSidebarSearch()?.checkVisibility?.(),
+        handler: () => {
+            if (document.getElementById('fdk-search')) {
+                fdkOpenSearch();
+                return;
+            }
+            const input = fdkSidebarSearch();
+            input.focus();
+            input.select();
+        },
+    });
 });
 
 // ─── Bulk bar: selection, counter, "all matches", dialogs ───────────────────

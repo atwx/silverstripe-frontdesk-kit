@@ -34,6 +34,8 @@ use SilverStripe\Model\List\ArrayList;
  *   - external: optional bool; opens in a new tab (target="_blank") and shows
  *     an external-link icon after the title, so it is clear before clicking
  *     that the entry leaves the app (e.g. a wiki hosted elsewhere)
+ *   - hotkey: optional keyboard shortcut that opens the entry, e.g. 'g i'
+ *     (data-fdk-hotkey, docs/hotkeys.md)
  */
 class FrontdeskSidebarEntries
 {
@@ -59,6 +61,7 @@ class FrontdeskSidebarEntries
                 'Indicators' => static::indicators($row),
                 'External' => (bool) ($row['external'] ?? false),
                 'Marker' => static::marker($row['marker'] ?? null),
+                'Hotkey' => (string) ($row['hotkey'] ?? ''),
             ]));
         }
         return $entries;
@@ -68,7 +71,7 @@ class FrontdeskSidebarEntries
      * Sections of Includes/FrontdeskSidebar from navigation config in the shape
      * of FrontdeskController.main_navigation (segment/link, title, icon,
      * icon_color, controller, permission, badge, badge_secondary, children,
-     * pinned): consecutive entries form one section, an entry with children a
+     * pinned, hotkey): consecutive entries form one section, an entry with children a
      * section of its own with the entry's title as heading. Badges become
      * indicators like in the horizontal navigation (badge primary,
      * badge_secondary neutral). Each entry keeps its config key (Key) and
@@ -136,6 +139,7 @@ class FrontdeskSidebarEntries
                 'title' => (string) ($entry['title'] ?? $segment),
                 'link' => $link,
                 'external' => (bool) preg_match('#^[a-z][a-z0-9+.-]*://#i', $link),
+                'hotkey' => $entry['hotkey'] ?? null,
                 'indicators' => [
                     ['value' => NavigationEntries::badge($entry['badge'] ?? null), 'variant' => 'primary'],
                     ['value' => NavigationEntries::badge($entry['badge_secondary'] ?? null), 'variant' => 'neutral'],
