@@ -4,7 +4,7 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
-## Unreleased
+## 0.6.0 – 2026-12-08
 
 - Keyboard shortcuts (`docs/hotkeys.md`): `data-fdk-hotkey` on buttons, links and
   fields, sequences (`g p`), scopes for panels and dialogs,
