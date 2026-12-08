@@ -4,7 +4,10 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
-## Unreleased
+## 0.5.0 – 2026-12-08
+
+- Icons `send`, `contact` and `clipboard-pen` (mailings, contacts, sign-up
+  forms) bundled.
 
 - Password fields (ConfirmedPasswordField): an eye button shows the password,
   the confirmation input is hidden and filled from the password input (without

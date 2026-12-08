@@ -66,7 +66,8 @@ The kit bundles a set of Lucide icons (see `fdkIcons` in
 square-check, message-square, users, user, alarm-clock, pin, reply, undo-2,
 star, paperclip, list-todo, inbox, clock, tag, info, triangle-alert,
 circle-check, sticky-note, house, building-2, graduation-cap, plane, euro,
-handshake, briefcase, flag, check, pencil, file-text, …). A project adds more
+handshake, briefcase, flag, check, pencil, file-text, megaphone,
+layout-template, send, contact, clipboard-pen, …). A project adds more
 by defining `window.fdkExtraIcons = { Name: iconNode }` before the kit's
 script loads.
 
