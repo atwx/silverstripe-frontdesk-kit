@@ -1,6 +1,7 @@
 <%-- The app shell (FrontdeskShell, docs/app-shell.md): on large screens the sidebar on the left
      and next to it the top bar and the page; on phones the header with the menu button, the
-     sidebar sliding in and the bar at the bottom. Toasts above everything. Place in <body>
+     sidebar sliding in and the bar at the bottom. Toasts above everything, the list of keyboard
+     shortcuts ("?"). Place in <body>
      when $FrontdeskShell is set, with the page as PageContent=$Layout ($Layout itself is
      only filled in the main template, not in an include). With FrontdeskShell.scroll_main only
      the page scrolls (.fdk-scroll-main). --%>
@@ -20,3 +21,4 @@
     </div>
 </div>
 <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskToasts %>
+<% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskHotkeys %>

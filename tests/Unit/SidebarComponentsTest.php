@@ -144,4 +144,20 @@ class SidebarComponentsTest extends SapphireTest
             FrontdeskCsp::scriptHashes()
         );
     }
+
+    public function testSidebarAndMobileBarEntriesCarryTheirHotkey(): void
+    {
+        $items = \Atwx\SilverstripeFrontdeskKit\Navigation\FrontdeskSidebarEntries::entries([
+            ['icon' => 'inbox', 'title' => 'Inbox', 'link' => 'inbox', 'hotkey' => 'g i'],
+            ['icon' => 'sun', 'title' => 'Today', 'link' => 'today'],
+        ], 'inbox');
+        $this->assertSame('g i', $items->first()->Hotkey);
+
+        $html = $this->sidebar(['Items' => $items]);
+        $this->assertStringContainsString('<a href="inbox" data-fdk-hotkey="g i"', $html);
+        $this->assertSame(1, substr_count($html, 'data-fdk-hotkey='));
+
+        $tab = (string) $items->first()->renderWith(SSViewer::create(['Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskMobileBarTab']));
+        $this->assertStringContainsString('data-fdk-hotkey="g i"', $tab);
+    }
 }

@@ -4,6 +4,20 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
+## 0.6.0 – 2026-12-08
+
+- Keyboard shortcuts (`docs/hotkeys.md`): `data-fdk-hotkey` on buttons, links and
+  fields, sequences (`g p`), scopes for panels and dialogs,
+  `window.fdkHotkeys.register()`, list of keys with `?`
+  (`Includes/FrontdeskHotkeys`, part of the app shell and the header). `/` for
+  the search now goes through it and, without the search overlay, focuses the
+  sidebar's search field. A select with a key opens its list; keys do not
+  fire in an open select list (Chrome's customisable select).
+- Navigation entries (`main_navigation`, `FrontdeskSidebarEntries::entries()`)
+  take a `hotkey` (e.g. `g i`); sidebar, mobile bar and header render it.
+- Preferences: switch "Use keyboard shortcuts", kept in this browser
+  (`Includes/FrontdeskHotkeysToggle` for apps with their own page).
+
 ## 0.5.0 – 2026-12-08
 
 - Icons `send`, `contact` and `clipboard-pen` (mailings, contacts, sign-up

@@ -114,6 +114,7 @@ class FrontdeskNavigation
                 'Icon' => (string) ($entry['icon'] ?? ''),
                 'IconOnly' => !empty($entry['icon_only']) && !empty($entry['icon']),
                 'OpenSearch' => !empty($entry['open_search']),
+                'Hotkey' => (string) ($entry['hotkey'] ?? ''),
                 'AlignEnd' => ($entry['align'] ?? '') === 'end',
                 'Children' => null,
             ]));

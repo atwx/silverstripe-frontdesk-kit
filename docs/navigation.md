@@ -42,6 +42,11 @@ Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController:
       link: 'https://example.org/help'    # absolute: opens in a new tab
 ```
 
+### Keyboard shortcuts
+
+`hotkey: 'g s'` on an entry opens it with the keyboard (first g, then s); see
+[hotkeys.md](hotkeys.md).
+
 ### Icons and a second counter
 
 `icon` puts a Lucide icon before the title; with `icon_only: true` the

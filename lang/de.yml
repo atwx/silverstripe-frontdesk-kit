@@ -270,6 +270,15 @@ de:
   Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskToasts:
     SAVED: 'Gespeichert.'
     CLOSE: 'Schließen'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskHotkeys:
+    HELP: 'Tastenkürzel anzeigen'
+    SEARCH: 'Suchen'
+    GENERAL: 'Allgemein'
+    THEN: 'dann'
+    EMPTY: 'Auf dieser Seite gibt es keine Tastenkürzel.'
+    TITLE: 'Tastenkürzel'
+  Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskHotkeysToggle:
+    LABEL: 'Tastenkürzel verwenden'
   Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskThemeToggle:
     LABEL: 'Farben'
     SYSTEM: 'Wie das System'
@@ -339,5 +348,7 @@ de:
     APPEARANCE: 'Darstellung'
     THEME: 'Farben'
     THEME_HELP: 'Gilt für diesen Browser und sofort.'
+    HOTKEYS: 'Tastatur'
+    HOTKEYS_HELP: '„?“ zeigt die Liste der Tasten. Gilt für diesen Browser.'
   Atwx\SilverstripeFrontdeskKit\Forms\CheckboxTreeField:
     SEARCH: 'Suchen…'
