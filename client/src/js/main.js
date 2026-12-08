@@ -11,6 +11,7 @@ import {
     Settings, Circle, Ellipsis, ChevronsUpDown,
     UsersRound, List, Archive, Target, Columns3, WandSparkles, Repeat, Contrast, Pause,
     Wrench, LogOut, LogIn, Map as MapIcon, MapPin, Palette, Megaphone, LayoutTemplate,
+    Send, Contact, ClipboardPen,
 } from 'lucide';
 import { initToasts, toast, toastSaved, toastsFromResponse } from './toasts.js';
 import { initTheme, setTheme } from './theme.js';
@@ -95,8 +96,8 @@ const fdkIcons = {
     Wrench, LogOut, LogIn,
     // Maps (base maps, location maps, styles); Map imported as MapIcon, not to hide JavaScript's Map.
     Map: MapIcon, MapPin, Palette,
-    // Campaigns and templates.
-    Megaphone, LayoutTemplate,
+    // Campaigns and templates; mailings, contacts and sign-up forms.
+    Megaphone, LayoutTemplate, Send, Contact, ClipboardPen,
     ...(window.fdkExtraIcons || {}),
 };
 window.fdkIcons = fdkIcons;
