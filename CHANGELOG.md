@@ -4,6 +4,12 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
+## 0.7.0 – 2026-12-10
+
+- Sidebar tree: rows take an optional `icon` (CSS class `fdk-tree-icon-<name>`,
+  shipped: `database`), shown before the title in Wunderbaum and in the plain
+  list (`docs/sidebar-tree.md`).
+
 ## 0.6.0 – 2026-12-08
 
 - Keyboard shortcuts (`docs/hotkeys.md`): `data-fdk-hotkey` on buttons, links and

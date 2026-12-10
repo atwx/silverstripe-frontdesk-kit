@@ -13,8 +13,20 @@ $tree = FrontdeskSidebarTree::create($rows)
 $sections->push(ArrayData::create(['Title' => 'Seiten', 'Tree' => $tree]));
 ```
 
-Rows: `id`, `title`, `link`, `current`, `version`, `children` (rows again);
-`ArrayData`/`ArrayList` with the same fields (`Title`, `Link`, … ) work too.
+Rows: `id`, `title`, `link`, `current`, `version`, `icon`, `children` (rows
+again); `ArrayData`/`ArrayList` with the same fields (`Title`, `Link`, … ) work
+too.
+
+`icon` (optional) puts a small icon before the title, e.g. `database` for a
+page that is a database. It names the CSS class `fdk-tree-icon-<name>` in
+`client/src/css/tree.css` (Lucide outlines as masks, drawn in the text colour);
+the kit ships `database`. An app adds more in its own CSS:
+
+```css
+.fdk-tree-icon-folder { --fdk-tree-icon: url("data:image/svg+xml,…"); }
+```
+
+Rows without `icon` show none, as before.
 
 ## Without JavaScript
 

@@ -22,6 +22,7 @@ use SilverStripe\Model\ModelData;
  *       ->withAction('event', 'Unterseite anlegen', 'new', ['editable' => true]);
  *
  * Rows: id, title, link, current, version (base version for moves and renames),
+ * icon (optional name, e.g. "database": CSS class fdk-tree-icon-<name>),
  * children (rows again); ArrayData/ArrayList with the same fields (any case) too.
  */
 class FrontdeskSidebarTree extends ModelData
@@ -163,6 +164,7 @@ class FrontdeskSidebarTree extends ModelData
                     'Link' => $row['link'],
                     'Current' => $row['current'],
                     'InPath' => $row['inPath'],
+                    'Icon' => $row['icon'],
                     'Children' => $convert($row['children']),
                 ]),
                 $rows
@@ -188,6 +190,10 @@ class FrontdeskSidebarTree extends ModelData
                     'current' => $row['current'],
                     'expanded' => $row['inPath'] && $row['children'] !== [],
                 ];
+                if ($row['icon'] !== '') {
+                    // A class name: Wunderbaum renders <i class="wb-icon …">.
+                    $node['icon'] = 'fdk-tree-icon fdk-tree-icon-' . $row['icon'];
+                }
                 if ($row['children'] !== []) {
                     $node['children'] = $convert($row['children']);
                 }
@@ -218,7 +224,7 @@ class FrontdeskSidebarTree extends ModelData
     }
 
     /**
-     * @return list<array{id: string, title: string, link: string, current: bool, version: int, inPath: bool, children: list<array<string, mixed>>}>
+     * @return list<array{id: string, title: string, link: string, current: bool, version: int, inPath: bool, icon: string, children: list<array<string, mixed>>}>
      */
     protected static function normalise(iterable $rows): array
     {
@@ -243,6 +249,7 @@ class FrontdeskSidebarTree extends ModelData
                 'current' => $current,
                 'version' => (int) $get('version'),
                 'inPath' => $current || (bool) array_filter($children, static fn (array $child): bool => $child['inPath']),
+                'icon' => (string) preg_replace('/[^a-z0-9-]/', '', strtolower((string) $get('icon'))),
                 'children' => $children,
             ];
         }
