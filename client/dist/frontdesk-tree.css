@@ -668,6 +668,34 @@ i.wb-icon > span.wb-badge {
     display: none;
 }
 
+/* Node icons (row field `icon`): a Lucide outline as a mask in the text colour.
+   An app adds names with .fdk-tree-icon-<name> { --fdk-tree-icon: url("…svg"); }. */
+.fdk-tree-icon {
+    display: inline-block;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.375rem;
+    vertical-align: -0.125rem;
+    background-color: currentColor;
+    opacity: 0.6;
+    -webkit-mask: var(--fdk-tree-icon) center / 1rem 1rem no-repeat;
+    mask: var(--fdk-tree-icon) center / 1rem 1rem no-repeat;
+}
+
+.fdk-wunderbaum.wunderbaum span.wb-node i.wb-icon.fdk-tree-icon {
+    width: var(--wb-icon-outer-width);
+    height: var(--wb-icon-outer-height);
+    margin-right: 0;
+    padding: 0;
+    color: var(--wb-node-text-color);
+}
+
+/* Lucide "database" */
+.fdk-tree-icon-database {
+    --fdk-tree-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='5' rx='9' ry='3'/%3E%3Cpath d='M3 5V19A9 3 0 0 0 21 19V5'/%3E%3Cpath d='M3 12A9 3 0 0 0 21 12'/%3E%3C/svg%3E");
+}
+
 .fdk-tree-menu .text-error:hover {
     background: color-mix(in oklab, var(--color-error) 10%, transparent);
 }

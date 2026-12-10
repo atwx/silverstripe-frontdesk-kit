@@ -82,6 +82,23 @@ class SidebarComponentsTest extends SapphireTest
         $this->assertSame(['open'], array_column($config['actions'], 'type'), 'no editing actions in a read-only tree');
     }
 
+    public function testNodesMayCarryAnIcon(): void
+    {
+        $rows = [
+            ['id' => 1, 'title' => 'Sponsors', 'link' => 's/doc/sponsors', 'icon' => 'database'],
+            ['id' => 2, 'title' => 'Page', 'link' => 's/doc/page', 'icon' => 'x" onclick="y'],
+            ['id' => 3, 'title' => 'Plain', 'link' => 's/doc/plain'],
+        ];
+        $config = json_decode(FrontdeskSidebarTree::create($rows)->withWunderbaum()->ConfigJSON(), true);
+        $this->assertSame('fdk-tree-icon fdk-tree-icon-database', $config['source'][0]['icon']);
+        $this->assertSame('fdk-tree-icon fdk-tree-icon-xonclicky', $config['source'][1]['icon'], 'only a class name gets through');
+        $this->assertArrayNotHasKey('icon', $config['source'][2], 'no icon unless asked for');
+
+        $html = $this->sidebar(['Tree' => FrontdeskSidebarTree::create($rows)]);
+        $this->assertStringContainsString('<a href="s/doc/sponsors"><i class="fdk-tree-icon fdk-tree-icon-database" aria-hidden="true"></i>Sponsors</a>', $html);
+        $this->assertStringContainsString('<a href="s/doc/plain">Plain</a>', $html);
+    }
+
     public function testSwitcherMenuLinksSitAboveTheOptions(): void
     {
         $switcher = FrontdeskSidebarSwitcher::create()->withIcon('book-open')
