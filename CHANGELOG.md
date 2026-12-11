@@ -24,6 +24,11 @@ releases").
   choice is applied only after the page has loaded.
 - `main` aliased as `0.9.x-dev`.
 
+## 0.8.2 – 2026-12-11
+
+- Record view "tabs": status and header actions aligned on the baseline of their
+  text (the buttons sat lower than the status line).
+
 ## 0.8.1 – 2026-12-11
 
 - Record view "tabs": the header actions (back, more) sit on the right beside the

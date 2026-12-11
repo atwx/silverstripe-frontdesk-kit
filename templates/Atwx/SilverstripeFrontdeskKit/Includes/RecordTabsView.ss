@@ -12,7 +12,7 @@
     </div>
     <%-- Status and actions (back, more) side by side on the right: no own row for the actions --%>
     <% if $HeaderStatus || $HasHeaderActions %>
-    <div class="fdk-record-header-end flex flex-wrap items-start justify-end gap-x-6 gap-y-2 ms-auto">
+    <div class="fdk-record-header-end flex flex-wrap items-baseline justify-end gap-x-6 gap-y-2 ms-auto">
         <% if $HeaderStatus %>
         <dl class="fdk-header-status grid grid-cols-[auto_auto] gap-x-3 gap-y-1 text-sm">
             <% loop $HeaderStatus %>
