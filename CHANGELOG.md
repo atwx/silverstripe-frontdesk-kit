@@ -4,6 +4,11 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
+## 0.9.2 – 2026-12-11
+
+- Record view "tabs": status and header actions aligned on the baseline of their
+  text (the buttons sat lower than the status line).
+
 ## 0.9.1 – 2026-12-11
 
 - Security: `FrontdeskController` checks `canView()` before an action runs
@@ -23,11 +28,6 @@ releases").
   `Includes/FrontdeskThemeScript` in `<head>` (`docs/theme.md`), otherwise the
   choice is applied only after the page has loaded.
 - `main` aliased as `0.9.x-dev`.
-
-## 0.8.2 – 2026-12-11
-
-- Record view "tabs": status and header actions aligned on the baseline of their
-  text (the buttons sat lower than the status line).
 
 ## 0.8.1 – 2026-12-11
 
