@@ -116,6 +116,8 @@ class FrontdeskSidebarTree extends ModelData
             'danger' => !empty($options['danger']),
             'confirm' => (string) ($options['confirm'] ?? ''),
             'remove' => !empty($options['remove']),
+            // A right click on the row's icon runs this action directly.
+            'icon' => !empty($options['icon']),
         ];
         return $this;
     }
