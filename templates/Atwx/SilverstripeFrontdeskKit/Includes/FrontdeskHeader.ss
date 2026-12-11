@@ -66,6 +66,9 @@
                     <li class="max-lg:hidden"><hr class="my-1 p-0 border-base-200"></li>
                 <% end_if %>
                 <li><a href="profile"><%t Atwx\SilverstripeFrontdeskKit\Navigation\FrontdeskNavigation.PROFILE 'Profile' %></a></li>
+                <% if $FrontdeskPreferencesLink %>
+                <li><a href="$FrontdeskPreferencesLink.ATT"><%t Atwx\SilverstripeFrontdeskKit\Navigation\FrontdeskNavigation.PREFERENCES 'My settings' %></a></li>
+                <% end_if %>
                 <% if $FrontdeskUserMenuAdminLinks %>
                 <% if $HasPerm('FDK_USERS_VIEW') %>
                 <li><a href="users"><%t Atwx\SilverstripeFrontdeskKit\Navigation\FrontdeskNavigation.USERS 'Users' %></a></li>

@@ -29,6 +29,7 @@ class FrontdeskTemplateProvider implements TemplateGlobalProvider
             'FrontdeskUserName',
             'FrontdeskSearchOverlay',
             'FrontdeskUserMenuAdminLinks',
+            'FrontdeskPreferencesLink',
             'FrontdeskLogoTitle',
         ];
     }
@@ -49,6 +50,15 @@ class FrontdeskTemplateProvider implements TemplateGlobalProvider
     public static function FrontdeskUserMenuAdminLinks(): bool
     {
         return (bool) FrontdeskController::config()->get('user_menu_admin_links');
+    }
+
+    /**
+     * The member's settings page in the user menu of the header (config
+     * FrontdeskController.preferences_link, empty: no entry).
+     */
+    public static function FrontdeskPreferencesLink(): string
+    {
+        return (string) FrontdeskController::config()->get('preferences_link');
     }
 
     /**

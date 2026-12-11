@@ -187,6 +187,13 @@ class FrontdeskController extends Controller implements PermissionProvider
     private static bool $user_menu_admin_links = true;
 
     /**
+     * "My settings" in the user menu of the header: the member's settings page
+     * with the theme toggle (the kit's PreferencesController by default).
+     * Empty: no entry, e.g. for an app with a settings page of its own elsewhere.
+     */
+    private static string $preferences_link = 'preferences';
+
+    /**
      * Text next to the logo in the header (and on the log in page), e.g. the
      * app's name beside the company logo. Styled by .fdk-header-logo-title.
      */
