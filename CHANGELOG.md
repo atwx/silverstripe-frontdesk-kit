@@ -4,6 +4,12 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
+## 0.8.1 – 2026-12-11
+
+- Record view "tabs": the header actions (back, more) sit on the right beside the
+  status instead of in their own row below the header (wrapper
+  `.fdk-record-header-end`).
+
 ## 0.8.0 – 2026-12-11
 
 - Sidebar tree: an `event` action with `icon` runs on a right click on a row's

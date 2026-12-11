@@ -10,23 +10,28 @@
         </dl>
         <% end_if %>
     </div>
-    <% if $HeaderStatus %>
-    <dl class="fdk-header-status grid grid-cols-[auto_auto] gap-x-3 gap-y-1 text-sm ms-auto">
-        <% loop $HeaderStatus %>
-        <dt class="font-semibold text-end">$Title</dt>
-        <dd><% if $Color %><span class="badge badge-sm badge-$Color">$Value</span><% else %>$Value<% end_if %></dd>
-        <% end_loop %>
-    </dl>
+    <%-- Status and actions (back, more) side by side on the right: no own row for the actions --%>
+    <% if $HeaderStatus || $HasHeaderActions %>
+    <div class="fdk-record-header-end flex flex-wrap items-start justify-end gap-x-6 gap-y-2 ms-auto">
+        <% if $HeaderStatus %>
+        <dl class="fdk-header-status grid grid-cols-[auto_auto] gap-x-3 gap-y-1 text-sm">
+            <% loop $HeaderStatus %>
+            <dt class="font-semibold text-end">$Title</dt>
+            <dd><% if $Color %><span class="badge badge-sm badge-$Color">$Value</span><% else %>$Value<% end_if %></dd>
+            <% end_loop %>
+        </dl>
+        <% end_if %>
+        <% if $HasHeaderActions %>
+        <div class="fdk-page-actions flex flex-wrap justify-end gap-2">
+            <% include Atwx\\SilverstripeFrontdeskKit\\Includes\\RecordActionButtons %>
+            <% loop $ViewActions %>
+                <a href="$Link" class="btn btn-sm btn-ghost" <% if $Target %>target="$Target"<% end_if %>>$Title</a>
+            <% end_loop %>
+        </div>
+        <% end_if %>
+    </div>
     <% end_if %>
 </div>
-<% if $HasHeaderActions %>
-<div class="fdk-page-actions flex-wrap justify-end mb-4">
-    <% include Atwx\\SilverstripeFrontdeskKit\\Includes\\RecordActionButtons %>
-    <% loop $ViewActions %>
-        <a href="$Link" class="btn btn-sm btn-ghost" <% if $Target %>target="$Target"<% end_if %>>$Title</a>
-    <% end_loop %>
-</div>
-<% end_if %>
 
 <% include Atwx\\SilverstripeFrontdeskKit\\Includes\\FlashMessage %>
 
