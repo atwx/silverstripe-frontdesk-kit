@@ -4,6 +4,16 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
+## 0.9.1 – 2026-12-11
+
+- Security: `FrontdeskController` checks `canView()` before an action runs
+  (`handleAction()`), not only afterwards in `handleRequest()`. Until now an
+  action ran for anybody and only its response was replaced by the login
+  redirect, so actions that send their output themselves (PDF or file streams)
+  or change data were public (seen in itaw-db: participant PDFs and a ZIP of
+  class lists). Apps whose `canView()` opens single actions via `getAction()`
+  keep working: the action is set before the check.
+
 ## 0.9.0 – 2026-12-11
 
 - Header (`Includes/FrontdeskHeader`): "My settings" in the user menu, linking to

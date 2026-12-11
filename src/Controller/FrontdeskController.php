@@ -364,6 +364,23 @@ class FrontdeskController extends Controller implements PermissionProvider
         ];
     }
 
+    /**
+     * Checks canView() before the action runs, not only afterwards in
+     * handleRequest(): an action that sends its output itself (a PDF or file
+     * stream) or changes data would otherwise run for anybody, and only its
+     * response would be replaced. The 403 becomes the login redirect or the
+     * access-denied page in handleRequest().
+     */
+    protected function handleAction($request, $action)
+    {
+        // canView() of an app's controller may look at getAction() (public actions).
+        $this->action = $action;
+        if (!$this->canView()) {
+            return HTTPResponse::create('', 403);
+        }
+        return parent::handleAction($request, $action);
+    }
+
     public function handleRequest(HTTPRequest $request): HTTPResponse
     {
         $response = parent::handleRequest($request);

@@ -55,6 +55,32 @@ class TestFdkController extends FrontdeskController implements TestOnly
     }
 }
 
+/**
+ * Its index action has a side effect (like a PDF stream), for the access check before actions.
+ * index is used because it is always allowed, so no allowed_actions are needed.
+ */
+class TestFdkSideEffectController extends TestFdkController implements TestOnly
+{
+    public static int $runs = 0;
+
+    public function index(HTTPRequest $request)
+    {
+        self::$runs++;
+        return 'ran';
+    }
+}
+
+/**
+ * The same, but open to guests (an app's public action).
+ */
+class TestFdkPublicController extends TestFdkSideEffectController implements TestOnly
+{
+    public function canView($member = null): bool
+    {
+        return true;
+    }
+}
+
 class TestFdkNoAddController extends TestFdkController implements TestOnly
 {
     private static $allow_add = false;
@@ -302,6 +328,29 @@ class FrontdeskControllerTest extends SapphireTest
     {
         $ctrl = $this->makeController();
         $this->assertFalse($ctrl->canView());
+    }
+
+    public function testActionDoesNotRunWithoutViewPermission(): void
+    {
+        TestFdkSideEffectController::$runs = 0;
+        $req = new HTTPRequest('GET', '');
+        $req->setSession(new Session([]));
+        $response = TestFdkSideEffectController::create()->handleRequest($req);
+
+        $this->assertSame(0, TestFdkSideEffectController::$runs, 'the action must not run for a guest');
+        $this->assertNotSame(200, $response->getStatusCode());
+    }
+
+    public function testActionRunsWhenCanViewAllowsIt(): void
+    {
+        TestFdkSideEffectController::$runs = 0;
+        $req = new HTTPRequest('GET', '');
+        $req->setSession(new Session([]));
+        $response = TestFdkPublicController::create()->handleRequest($req);
+
+        $this->assertSame(1, TestFdkSideEffectController::$runs);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('ran', (string) $response->getBody());
     }
 
     public function testAllowAddFalseHidesNewAndRefusesAdd(): void
