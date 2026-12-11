@@ -4,6 +4,16 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
+## 0.9.0 – 2026-12-11
+
+- Header (`Includes/FrontdeskHeader`): "My settings" in the user menu, linking to
+  the kit's preferences page with the light/dark/system toggle. Config
+  `FrontdeskController.preferences_link` (default `preferences`, empty: no
+  entry). Apps with the header should also include
+  `Includes/FrontdeskThemeScript` in `<head>` (`docs/theme.md`), otherwise the
+  choice is applied only after the page has loaded.
+- `main` aliased as `0.9.x-dev`.
+
 ## 0.8.1 – 2026-12-11
 
 - Record view "tabs": the header actions (back, more) sit on the right beside the

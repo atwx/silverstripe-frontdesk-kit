@@ -23,8 +23,10 @@ An app that kept the choice under a key of its own before takes it over once
 
 ## Toggle
 
-Three buttons — like the system, light, dark — with the current one marked,
-e.g. on a preferences page or in the member menu:
+The kit's preferences page (`/preferences`, "My settings" in the member menu
+of the app shell and of the header, `FrontdeskController.preferences_link`)
+has it. Elsewhere, three buttons — like the system, light, dark — with the
+current one marked:
 
 ```html
 <% include Atwx\SilverstripeFrontdeskKit\Includes\FrontdeskThemeToggle %>
