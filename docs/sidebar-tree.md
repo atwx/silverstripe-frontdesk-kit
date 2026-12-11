@@ -28,6 +28,12 @@ the kit ships `database`. An app adds more in its own CSS:
 
 Rows without `icon` show none, as before.
 
+An `event` action with the option `icon` (`['editable' => true, 'icon' => true]`)
+also runs on a right click on a row's icon, without the menu, e.g. for the
+app's own icon picker. Its `fdk-tree:action` detail carries `x`/`y` (where to
+open it) and `update({icon, version})` to change the row once the app saved the
+new icon.
+
 ## Without JavaScript
 
 `Includes/FrontdeskSidebarTree` renders nested entries like the sidebar's

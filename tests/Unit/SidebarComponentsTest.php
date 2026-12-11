@@ -72,6 +72,7 @@ class SidebarComponentsTest extends SapphireTest
         $this->assertTrue($config['source'][0]['children'][0]['current']);
         $this->assertSame(['open', 'post'], array_column($config['actions'], 'type'));
         $this->assertTrue($config['actions'][1]['remove']);
+        $this->assertFalse($config['actions'][1]['icon']);
         $this->assertStringNotContainsString('<b>', $m[1], 'no markup breaks out of the JSON');
 
         $readOnly = $this->tree()->withWunderbaum()

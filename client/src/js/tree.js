@@ -15,9 +15,12 @@ import { Wunderbaum } from 'wunderbaum';
  *   open:   the node's link
  *   rename: edit the title in place
  *   link:   <link>/<action>
- *   event:  dispatches "fdk-tree:action" on the tree ({node, action, url}); unless
- *           a listener calls preventDefault(), the url opens like a link (e.g. an
- *           app's own modal for "new child")
+ *   event:  dispatches "fdk-tree:action" on the tree ({node, action, url, x, y,
+ *           update}); unless a listener calls preventDefault(), the url opens like
+ *           a link (e.g. an app's own modal for "new child"). update({icon,
+ *           version, title}) changes the row after the app saved something.
+ *           With `icon`, a right click on the row's icon runs the action directly
+ *           (e.g. an icon picker).
  *   post:   POST <link>/<action> (BaseVersion), after `confirm` if set; with `remove`
  *           the node goes from the tree, or the page goes to the answer's `redirect`
  *           when the current node is in that subtree; otherwise the page reloads.
@@ -229,7 +232,19 @@ function initTree(container) {
         },
     });
 
-    const run = async (node, action) => {
+    const update = (node, changes) => {
+        if (changes.icon !== undefined) {
+            node.setIcon(changes.icon ? `fdk-tree-icon fdk-tree-icon-${String(changes.icon).replace(/[^a-z0-9-]/g, '')}` : '');
+        }
+        if (changes.version !== undefined) {
+            node.data.version = changes.version;
+        }
+        if (changes.title !== undefined) {
+            node.setTitle(changes.title);
+        }
+    };
+
+    const run = async (node, action, x = null, y = null) => {
         const url = action.action ? actionUrl(node, action.action) : node.data.link;
         switch (action.type) {
             case 'rename':
@@ -239,7 +254,14 @@ function initTree(container) {
                 const event = new CustomEvent('fdk-tree:action', {
                     bubbles: true,
                     cancelable: true,
-                    detail: { node: { key: node.key, title: node.title, link: node.data.link, version: node.data.version }, action: action.action, url },
+                    detail: {
+                        node: { key: node.key, title: node.title, link: node.data.link, version: node.data.version },
+                        action: action.action,
+                        url,
+                        x,
+                        y,
+                        update: (changes) => update(node, changes || {}),
+                    },
                 });
                 if (container.dispatchEvent(event)) {
                     window.location.href = url;
@@ -288,8 +310,9 @@ function initTree(container) {
                 button.classList.add('text-error');
             }
             button.addEventListener('click', () => {
+                const box = menu.getBoundingClientRect();
                 closeMenu();
-                run(node, action);
+                run(node, action, box.left, box.top);
             });
             li.append(button);
             menu.append(li);
@@ -312,6 +335,11 @@ function initTree(container) {
             return;
         }
         event.preventDefault();
+        const iconAction = editable && event.target.closest?.('.wb-icon') && actions.find((action) => action.icon);
+        if (iconAction) {
+            run(node, iconAction, event.clientX, event.clientY);
+            return;
+        }
         openMenu(node, event.target, event.clientX, event.clientY);
     });
     document.addEventListener('pointerdown', (event) => {

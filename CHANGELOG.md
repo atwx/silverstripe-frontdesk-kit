@@ -4,6 +4,12 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
+## 0.8.0 – 2026-12-11
+
+- Sidebar tree: an `event` action with `icon` runs on a right click on a row's
+  icon (e.g. an icon picker); the `fdk-tree:action` detail has `x`, `y` and
+  `update({icon, version, title})` to change the row afterwards.
+
 ## 0.7.0 – 2026-12-10
 
 - Sidebar tree: rows take an optional `icon` (CSS class `fdk-tree-icon-<name>`,
