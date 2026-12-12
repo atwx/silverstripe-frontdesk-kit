@@ -4,6 +4,13 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
+## 0.9.3 – 2026-12-12
+
+- German: "Anwenden" instead of "Übernehmen" for applying columns and dates
+  ("Übernehmen" also means taking over a task); delete confirmation "Diesen
+  Eintrag löschen?" instead of the formal "Sind Sie sicher, …".
+- Row actions use the same "⋯" as the record header (was "···").
+
 ## 0.9.2 – 2026-12-11
 
 - Record view "tabs": status and header actions aligned on the baseline of their
