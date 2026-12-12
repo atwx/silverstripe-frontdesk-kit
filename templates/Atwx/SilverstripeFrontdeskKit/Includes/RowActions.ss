@@ -18,7 +18,7 @@
 
     <% if $Actions.HasDropdownActions %>
     <details class="fdk-row-actions-wrap dropdown dropdown-end">
-        <summary class="btn btn-ghost btn-xs list-none">···</summary>
+        <summary class="btn btn-ghost btn-xs list-none">⋯</summary>
         <ul class="dropdown-content menu p-1 shadow bg-base-100 rounded-box w-44 z-10">
             <% loop $Actions.DropdownActions %>
                 <% if $IsDelete %>

@@ -79,7 +79,7 @@ de:
     BULK_FOR_COUNT: 'Für {count} Einträge'
     COLUMNS: 'Spalten'
     COLUMNS_SHARED: 'Gilt für alle.'
-    COLUMNS_APPLY: 'Übernehmen'
+    COLUMNS_APPLY: 'Anwenden'
     COLUMNS_RESET: 'Standard'
     # Filterleiste
     ACTION_FILTER: 'Filtern'
@@ -98,7 +98,7 @@ de:
     TITLE_EDIT: '{name} bearbeiten'
     TITLE_NEW: 'Neu: {name}'
     # Löschbestätigung
-    CONFIRM_DELETE: 'Sind Sie sicher, dass Sie diesen Datensatz löschen möchten?'
+    CONFIRM_DELETE: 'Diesen Eintrag löschen?'
     # Liste
     NO_RECORDS: 'Keine Einträge gefunden.'
     LABEL_RECORDS_FOUND: 'Einträge gefunden'
@@ -214,7 +214,7 @@ de:
     ANY: 'Beliebig'
     CLEAR: 'Zurücksetzen'
     CANCEL: 'Abbrechen'
-    APPLY: 'Übernehmen'
+    APPLY: 'Anwenden'
     FROM_DATE: 'ab {date}'
     TO_DATE: 'bis {date}'
     PERIOD: 'Zeitraum'
