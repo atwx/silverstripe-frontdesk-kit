@@ -42,11 +42,13 @@ class TenantSwitch
     /**
      * Roles that may create tenants and manage the tenants where they have
      * one of them (besides platform staff), e.g. ['admin'] in apps where
-     * owners run a tenant but do not create new ones.
+     * owners run a tenant but do not create new ones. Empty: ['owner'] (an
+     * empty default, because config lists merge: a default ['owner'] could
+     * not be replaced by ['admin'] in YAML).
      *
      * @var string[]
      */
-    private static array $create_roles = ['owner'];
+    private static array $create_roles = [];
 
     /**
      * The role of the creator in a tenant they create.

@@ -6,7 +6,7 @@ releases").
 
 ## Unreleased
 
-- Tenants: config `TenantSwitch.create_roles` (default `[owner]`), the roles that
+- Tenants: config `TenantSwitch.create_roles` (none set: `[owner]`), the roles that
   may create tenants and manage those where they have one of them, and
   `TenantSwitch.creator_role` (default `owner`), the creator's role in a new
   tenant (e.g. `[admin]` / `admin` where owners run a tenant but do not create

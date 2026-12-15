@@ -53,7 +53,7 @@ administrator creates tenants and owners only run them:
 
 ```yaml
 Atwx\SilverstripeFrontdeskKit\Tenancy\TenantSwitch:
-  create_roles: [admin]    # may create tenants and manage those where they have the role (default: [owner])
+  create_roles: [admin]    # may create tenants and manage those where they have the role (none set: [owner])
   creator_role: admin      # the creator's role in a new tenant (default: owner)
 ```
 
