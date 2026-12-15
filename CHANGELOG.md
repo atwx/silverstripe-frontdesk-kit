@@ -4,6 +4,14 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
+## Unreleased
+
+- Tenants: config `TenantSwitch.create_roles` (default `[owner]`), the roles that
+  may create tenants and manage those where they have one of them, and
+  `TenantSwitch.creator_role` (default `owner`), the creator's role in a new
+  tenant (e.g. `[admin]` / `admin` where owners run a tenant but do not create
+  new ones). Without configuration nothing changes.
+
 ## 0.9.3 – 2026-12-12
 
 - German: "Anwenden" instead of "Übernehmen" for applying columns and dates

@@ -48,6 +48,15 @@ Otherwise:
 platform staff all (and may switch one off). A new tenant needs no domain; its
 creator becomes its owner and works in it right away.
 
+Which roles count as "owner" here is configurable, e.g. for apps where an
+administrator creates tenants and owners only run them:
+
+```yaml
+Atwx\SilverstripeFrontdeskKit\Tenancy\TenantSwitch:
+  create_roles: [admin]    # may create tenants and manage those where they have the role (default: [owner])
+  creator_role: admin      # the creator's role in a new tenant (default: owner)
+```
+
 A tenant is deleted from the "⋯" menu of its page, by whoever manages it (platform staff, its
 owners), after typing its name. `TenantEraser` deletes everything that belongs to it: the records of
 every class with the `TenantScopedExtension` or the kit's `TenantSavedSettingsExtension` (each as a record of its own, so what it cascades to

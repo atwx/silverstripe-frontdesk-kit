@@ -85,7 +85,7 @@ class TenantManageController extends FrontdeskController
     }
 
     /**
-     * All for platform staff, else those the member owns.
+     * All for platform staff, else those where the member has one of TenantSwitch.create_roles.
      */
     protected function getBaseList(): DataList
     {
@@ -94,7 +94,7 @@ class TenantManageController extends FrontdeskController
             return Tenant::get();
         }
         $ids = TenantScope::withoutScope(fn () => TenantMembership::get()
-            ->filter(['MemberID' => (int) $member?->ID, 'Role' => 'owner'])
+            ->filter(['MemberID' => (int) $member?->ID, 'Role' => TenantSwitch::createRoles()])
             ->column('TenantID'));
         return Tenant::get()->filter('ID', $ids ?: [0]);
     }
@@ -193,11 +193,11 @@ class TenantManageController extends FrontdeskController
         if (!empty($data['ID']) || !$item instanceof Tenant || !$member instanceof Member) {
             return;
         }
-        // The new tenant: its creator owns it and works in it from now on.
+        // The new tenant: its creator gets TenantSwitch.creator_role and works in it from now on.
         TenantScope::withoutScope(fn () => TenantMembership::create([
             'TenantID' => $item->ID,
             'MemberID' => $member->ID,
-            'Role' => 'owner',
+            'Role' => TenantSwitch::creatorRole(),
         ])->write());
         SessionStrategy::remember($this->getRequest(), $item);
         // On a tenant's domain the host decides the tenant: switch in the menu (to the main site).

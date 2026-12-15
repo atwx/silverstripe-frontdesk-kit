@@ -40,8 +40,38 @@ class TenantSwitch
     private static string $main_url = '';
 
     /**
+     * Roles that may create tenants and manage the tenants where they have
+     * one of them (besides platform staff), e.g. ['admin'] in apps where
+     * owners run a tenant but do not create new ones.
+     *
+     * @var string[]
+     */
+    private static array $create_roles = ['owner'];
+
+    /**
+     * The role of the creator in a tenant they create.
+     */
+    private static string $creator_role = 'owner';
+
+    /**
+     * Roles of create_roles (never empty: 'owner' without configuration).
+     *
+     * @return string[]
+     */
+    public static function createRoles(): array
+    {
+        $roles = array_values(array_filter((array) static::config()->get('create_roles'), 'is_string'));
+        return $roles ?: ['owner'];
+    }
+
+    public static function creatorRole(): string
+    {
+        return (string) static::config()->get('creator_role') ?: 'owner';
+    }
+
+    /**
      * Whether the member may create tenants (and manage their own): platform
-     * staff, and owners of a tenant.
+     * staff, and members with one of create_roles in a tenant.
      */
     public static function canCreate(?Member $member = null): bool
     {
@@ -54,7 +84,7 @@ class TenantSwitch
             return true;
         }
         return (bool) TenantScope::withoutScope(fn () => TenantMembership::get()
-            ->filter(['MemberID' => (int) $member->ID, 'Role' => 'owner'])
+            ->filter(['MemberID' => (int) $member->ID, 'Role' => static::createRoles()])
             ->exists());
     }
 
