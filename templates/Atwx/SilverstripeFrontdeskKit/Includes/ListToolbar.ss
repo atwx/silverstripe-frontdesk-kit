@@ -56,12 +56,12 @@
         <% end_with %><% end_if %>
         <% if $PanelFilters %>
         <button type="button" class="btn btn-sm fdk-filter-button" data-fdk-filter-toggle aria-controls="fdk-filter-panel"
-                aria-expanded="<% if $ActiveFilterCount %>true<% else %>false<% end_if %>">
+                aria-expanded="<% if $FilterPanelOpen %>true<% else %>false<% end_if %>">
             <i data-lucide="filter" class="size-4" aria-hidden="true"></i>
             $FilterButtonLabel
             <span class="badge badge-sm badge-primary" data-fdk-filter-count<% if not $ActiveFilterCount %> hidden<% end_if %>>$ActiveFilterCount</span>
         </button>
-        <div id="fdk-filter-panel" class="fdk-filter-panel basis-full order-last<% if $ActiveFilterCount %> lg-open<% end_if %>"
+        <div id="fdk-filter-panel" class="fdk-filter-panel basis-full order-last<% if $FilterPanelOpen %> lg-open<% end_if %>"
              aria-label="<%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.ACTION_FILTER 'Filter' %>">
             <div class="fdk-filter-panel-head flex items-center justify-between mb-2 lg:hidden">
                 <span class="font-semibold"><%t Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController.ACTION_FILTER 'Filter' %></span>

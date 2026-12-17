@@ -40,6 +40,15 @@ abstract class Filter
     }
 
     /**
+     * Whether this is the context of the list instead of a filter the user
+     * chooses (see ContextFilter).
+     */
+    public function isContext(): bool
+    {
+        return false;
+    }
+
+    /**
      * Set a custom apply callable: fn(DataList $list, mixed $value): DataList
      */
     public function apply(callable $fn): static

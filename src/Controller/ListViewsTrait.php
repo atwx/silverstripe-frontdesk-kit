@@ -407,7 +407,7 @@ trait ListViewsTrait
         }
         $result->push(ArrayData::create([
             'Title' => _t(self::class . '.VIEW_ALL', 'All'),
-            'Link' => $this->defaultListViewKey() !== '' ? $this->Link() . '?view=all' : $this->Link(),
+            'Link' => $this->listLink($this->defaultListViewKey() !== '' ? ['view' => 'all'] : []),
             'Active' => $current === '',
             'Saved' => false,
             'Report' => false,
@@ -429,7 +429,7 @@ trait ListViewsTrait
             'Key' => $view->getKey(),
             'Title' => $view->getTitle(),
             'Description' => $view->getDescription(),
-            'Link' => $this->Link() . '?view=' . rawurlencode($view->getKey()),
+            'Link' => $this->listLink(['view' => $view->getKey()]),
             'Active' => $active,
             'Saved' => $view->getSavedID() !== null,
             'Report' => $view->isReport(),
@@ -727,6 +727,9 @@ trait ListViewsTrait
     {
         $names = [];
         foreach ($this->defineFilters()->getFilters() as $filter) {
+            if ($filter->isContext()) {
+                continue;
+            }
             if ($filter instanceof DateRangeFilter) {
                 array_push($names, ...$filter->paramNames());
             } else {
@@ -804,7 +807,8 @@ trait ListViewsTrait
         if ($request->hasSession()) {
             $request->getSession()->clear('FrontdeskNewReport');
         }
-        return $this->redirect($this->Link() . '?view=saved-' . $view->ID);
+        $context = $this->defineFilters()->contextValues($vars);
+        return $this->redirect($this->Link() . '?' . http_build_query(['view' => 'saved-' . $view->ID] + $context));
     }
 
     /**
