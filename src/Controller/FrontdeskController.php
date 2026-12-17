@@ -1548,6 +1548,9 @@ class FrontdeskController extends Controller implements PermissionProvider
             $defaults = $filterCollection->getDefaults();
             $form->loadDataFrom($defaults);
         }
+        foreach ($filterCollection->contextValues($requestVars) as $name => $value) {
+            $fields->dataFieldByName($name)?->setValue($value);
+        }
         // The search is no filter: its fields keep their value either way.
         foreach ([$this->searchParam(), $this->searchParam() . '_Scope'] as $name) {
             $fields->dataFieldByName($name)?->setValue($this->getRequest()->getVar($name));

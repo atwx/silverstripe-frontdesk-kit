@@ -71,6 +71,9 @@ class FilterCollection
     public function hasAnyRequestParam(HTTPRequest $request): bool
     {
         foreach ($this->filters as $filter) {
+            if ($filter->isContext()) {
+                continue;
+            }
             if ($filter instanceof DateRangeFilter) {
                 foreach ($filter->paramNames() as $param) {
                     if ($request->getVar($param) !== null) {
@@ -84,6 +87,24 @@ class FilterCollection
             }
         }
         return false;
+    }
+
+    /**
+     * Request values of the context filters (see ContextFilter).
+     *
+     * @param array<string, mixed> $vars
+     * @return array<string, mixed>
+     */
+    public function contextValues(array $vars): array
+    {
+        $context = [];
+        foreach ($this->filters as $filter) {
+            $value = $vars[$filter->getName()] ?? null;
+            if ($filter->isContext() && $value !== null && $value !== '') {
+                $context[$filter->getName()] = $value;
+            }
+        }
+        return $context;
     }
 
     /**
@@ -108,6 +129,9 @@ class FilterCollection
     {
         $active = [];
         foreach ($this->filters as $filter) {
+            if ($filter->isContext()) {
+                continue;
+            }
             $name = $filter->getName();
             if ($filter instanceof DateRangeFilter) {
                 $value = $filter->rangeFrom(fn (string $param) => $request->getVar($param));
@@ -140,6 +164,9 @@ class FilterCollection
     public function isActive(HTTPRequest $request): bool
     {
         foreach ($this->filters as $filter) {
+            if ($filter->isContext()) {
+                continue;
+            }
             if ($filter instanceof DateRangeFilter) {
                 if ($filter->rangeFrom(fn (string $param) => $request->getVar($param))) {
                     return true;

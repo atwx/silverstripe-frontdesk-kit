@@ -81,6 +81,18 @@ Instead of the view chips and the bar with all filters, the list gets:
   `filtered=1` keeps a removed preset removed). Views with own logic keep
   `ListView::query()`.
 
+### Context of a list
+
+```php
+ContextFilter::create('pick')->apply(fn (DataList $list, $id) => ...)   // students?pick=12
+```
+
+A `ContextFilter` is what the list was opened for, e.g. the record others are
+picked for. It is applied, but has no field, no chip and no count; the filter
+form, views, chips and "Clear filters" keep it, saved views do not store it.
+Override `FilterPanelOpen()` to show the panel right away and
+`suggestedFilters()` for other filters in that case.
+
 ### Views as tabs
 
 ```php

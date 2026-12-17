@@ -4,6 +4,13 @@ Releases of atwx/silverstripe-frontdesk-kit. While the kit is 0.x, a new minor
 version may break; a patch version only fixes (see README, "Versions and
 releases").
 
+## 0.9.5 – 2026-12-17
+
+- `ContextFilter`: the context a list is opened for (e.g. `?pick=<ID>`, records
+  picked for another one). Applied like a filter, but without field, chip and
+  count; the filter form, views, chips and "Clear filters" keep it.
+- `FilterPanelOpen()`: override to open the filter panel without active filters.
+
 ## 0.9.4 – 2026-12-16
 
 - Tenants: config `TenantSwitch.create_roles` (none set: `[owner]`), the roles that

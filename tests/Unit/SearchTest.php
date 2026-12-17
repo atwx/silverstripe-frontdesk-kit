@@ -3,6 +3,7 @@
 namespace Atwx\SilverstripeFrontdeskKitTests\Unit;
 
 use Atwx\SilverstripeFrontdeskKit\Controller\FrontdeskController;
+use Atwx\SilverstripeFrontdeskKit\Filter\ContextFilter;
 use Atwx\SilverstripeFrontdeskKit\Filter\FilterCollection;
 use Atwx\SilverstripeFrontdeskKit\Filter\SelectFilter;
 use Atwx\SilverstripeFrontdeskKit\Filter\TextFilter;
@@ -78,7 +79,9 @@ class SearchTestController extends FrontdeskController implements TestOnly
             ->add(TextFilter::create('Street', 'Street')
                 ->apply(fn (DataList $list, $value) => $list->filter('Street:PartialMatch', $value)))
             ->add(\Atwx\SilverstripeFrontdeskKit\Filter\MultiSelectFilter::create('Towns', 'Towns')
-                ->options(['1' => 'One', '2' => 'Two'])->field('TownID')->choosableMatch());
+                ->options(['1' => 'One', '2' => 'Two'])->field('TownID')->choosableMatch())
+            ->add(ContextFilter::create('pick')
+                ->apply(fn (DataList $list, $value) => $list->exclude('ID', (int) $value)));
     }
 
     protected function defineListViews(): array
@@ -225,6 +228,29 @@ class SearchTest extends SapphireTest
         $removed = $this->controller(['view' => 'active', 'filtered' => '1']);
         $this->assertSame(0, $removed->ActiveFilterCount(), 'removed: the preset is not applied again');
         $this->assertCount(6, $removed->titles());
+    }
+
+    public function testContextIsKeptButIsNoActiveFilter(): void
+    {
+        $id = (string) SearchTestPerson::get()->filter('Surname', 'Berg')->first()->ID;
+        $controller = $this->controller(['pick' => $id]);
+        $this->assertCount(5, $controller->titles(), 'applied');
+        $this->assertSame(0, $controller->ActiveFilterCount());
+        $this->assertFalse($controller->FilterIsActive());
+        $this->assertFalse($controller->FilterPanelOpen());
+        $this->assertCount(0, $controller->ActiveFilterChips());
+        $this->assertNotContains('pick', $controller->PanelFilters()->column('Name'));
+        $this->assertStringEndsWith('?pick=' . $id, $controller->ClearFiltersLink());
+        foreach ($controller->ListViews() as $view) {
+            $this->assertStringContainsString('pick=' . $id, $view->Link);
+        }
+        $hidden = $controller->FilterHiddenFields()->find('Name', 'pick');
+        $this->assertSame($id, (string) $hidden->getValue(), 'in the filter form');
+
+        $view = $this->controller(['pick' => $id, 'view' => 'active']);
+        $this->assertSame(1, $view->ActiveFilterCount(), 'presets of the view still apply');
+        $this->assertStringContainsString('pick=' . $id, $view->ActiveFilterChips()->first()->RemoveLink);
+        $this->assertStringNotContainsString('?', $this->controller()->ClearFiltersLink());
     }
 
     public function testToolbarRendersSearchViewsAndPanel(): void

@@ -295,7 +295,7 @@ trait ListSearchTrait
         $result = ArrayList::create();
         foreach ($this->defineFilters()->getFilters() as $filter) {
             $name = $filter->getName();
-            if ($name === $this->searchParam()) {
+            if ($name === $this->searchParam() || $filter->isContext()) {
                 continue;
             }
             $field = $form ? $this->filterFormField($form, $name) : null;
@@ -351,7 +351,7 @@ trait ListSearchTrait
     {
         $active = $this->activeFilterValues();
         $request = $this->listRequest();
-        $keep = [];
+        $keep = $this->listContext();
         foreach ($active as $entry) {
             foreach ($entry['params'] as $param) {
                 $keep[$param] = $request->getVar($param);
@@ -381,6 +381,46 @@ trait ListSearchTrait
     public function ActiveFilterCount(): int
     {
         return count($this->activeFilterValues());
+    }
+
+    /**
+     * Whether the filter panel is open when the list is opened (large screens):
+     * with active filters. Override where choosing filters is the point of the list.
+     */
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- template method
+    public function FilterPanelOpen(): bool
+    {
+        return $this->ActiveFilterCount() > 0;
+    }
+
+    /**
+     * Request values of the list's context (ContextFilter), kept by all its links.
+     *
+     * @return array<string, mixed>
+     */
+    protected function listContext(): array
+    {
+        return $this->defineFilters()->contextValues($this->getRequest()?->getVars() ?? []);
+    }
+
+    /**
+     * Link to the list with the given parameters and its context.
+     *
+     * @param array<string, mixed> $vars
+     */
+    protected function listLink(array $vars = []): string
+    {
+        $vars = array_merge($vars, $this->listContext());
+        return $this->Link() . ($vars ? '?' . http_build_query($vars) : '');
+    }
+
+    /**
+     * Link "Clear filters": the list without filters, in the same context.
+     */
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- template method
+    public function ClearFiltersLink(): string
+    {
+        return $this->listLink();
     }
 
     /**
